@@ -128,7 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(updateWires);
   };
 
-  const scrollToPosition = (at, fromIntro = false) => {
+  const scrollToPosition = (at) => {
+    const targetIdx = Math.max(0, Math.min(count - 1, Number(at) || 0));
     const trigger = timeline?.scrollTrigger;
     if (timeline && trigger) {
       navButtons.forEach((btn, idx) => {
@@ -142,27 +143,39 @@ document.addEventListener('DOMContentLoaded', () => {
         top: trigger.start + (targetTime / timeline.duration()) * (trigger.end - trigger.start),
         behavior: 'smooth'
       });
-    } else if (window.innerWidth <= 900 || root.classList.contains('simple')) {
-      setMobileChapter(at);
-      if (window.innerWidth > 900) {
-        const el = root.querySelector(`[data-chapter="${at}"]`) || root;
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else if (fromIntro) {
-        const navEl = root.querySelector('.chapter-nav') || root.querySelector('.chapter-copy') || root;
-        navEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     } else {
-      const el = root.querySelector(`[data-chapter="${at}"]`) || root;
+      setMobileChapter(targetIdx);
+      const el = root.querySelector(`[data-chapter="${targetIdx}"]`) || root;
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
   const introBtn = root.querySelector('.intro .primary');
-  if (introBtn) introBtn.addEventListener('click', () => scrollToPosition(0, true));
-  navButtons.forEach((btn, i) => btn.addEventListener('click', () => scrollToPosition(i, false)));
+  if (introBtn) introBtn.addEventListener('click', () => scrollToPosition(0));
+  navButtons.forEach((btn, i) => btn.addEventListener('click', () => scrollToPosition(i)));
 
-  // Always start mobile/static layout cleanly in first active chapter
+  // Always initialize chapter 0 highlight + bidirectional mobile scroll-spy
   setMobileChapter(0);
+  if (typeof IntersectionObserver !== 'undefined') {
+    const mobileChapterObserver = new IntersectionObserver(
+      (entries) => {
+        if (timeline) return; // Desktop ScrollTrigger controls active step when timeline is active
+        let topEntry = null;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            topEntry = entry;
+            break;
+          }
+        }
+        if (topEntry) {
+          const idx = Number(topEntry.target.getAttribute('data-chapter'));
+          if (Number.isFinite(idx)) setMobileChapter(idx);
+        }
+      },
+      { rootMargin: '-28% 0px -52% 0px', threshold: 0.01 }
+    );
+    chapters.forEach((ch) => mobileChapterObserver.observe(ch));
+  }
 
   const mm = hasGsap ? gsap.matchMedia(root) : null;
   if (mm) {
