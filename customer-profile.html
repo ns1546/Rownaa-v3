@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Profile Store &amp; Observation | Rownaa</title>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    :root { --bg-base:#090b10; --bg-panel:#11141d; --bg-elevated:#171b26; --border-subtle:rgba(255,255,255,0.08); --border-strong:rgba(255,255,255,0.14); --text-primary:#f8fafc; --text-secondary:#cbd5e1; --text-tertiary:#94a3b8; --accent:#ccff00; --font-sans:'Inter',system-ui,sans-serif; --font-display:'Plus Jakarta Sans','Inter',system-ui,sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body.auth-checking { visibility: hidden; }
+    body { margin:0; background: var(--bg-base); color: var(--text-primary); font-family: var(--font-sans); min-height: 100vh; }
+    h1, h2, h3 { font-family: var(--font-display); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; font-family:var(--font-sans); font-weight:600; font-size:0.84rem; padding:9px 14px; border-radius:10px; border:1px solid transparent; cursor:pointer; transition:all 0.18s ease; text-decoration:none; color:var(--text-primary); }
+    .btn-sm { padding:7px 12px; font-size:0.78rem; border-radius:8px; }
+    .btn-primary { background:var(--accent); color:#090b10; font-weight:700; }
+    .btn-outline { background:rgba(255,255,255,0.04); border-color:var(--border-strong); color:var(--text-primary); }
+    .table { width:100%; border-collapse:collapse; text-align:left; }
+    .table th { padding:11px 14px; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-tertiary); border-bottom:1px solid var(--border-subtle); }
+    .table td { padding:12px 14px; font-size:0.84rem; border-bottom:1px solid rgba(255,255,255,0.05); }
+    .prof-topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 13, 18, 0.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .prof-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-weight: 800; font-size: 1.05rem; }
+    .prof-brand img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+    .prof-nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .prof-wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+    .prof-selector-card {
+      background: var(--bg-panel, #13161f); border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      border-radius: 16px; padding: 16px 20px; margin-bottom: 20px;
+      display: flex; align-items: end; gap: 12px; flex-wrap: wrap;
+    }
+    .prof-grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .prof-grid { grid-template-columns: 1fr; } }
+    .prof-card {
+      background: var(--bg-panel, #13161f); border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      border-radius: 16px; padding: 20px; margin-bottom: 20px;
+    }
+    .prof-avatar {
+      width: 72px; height: 72px; border-radius: 50%; background: rgba(204,255,0,0.14);
+      color: var(--accent, #ccff00); font-weight: 800; font-size: 1.4rem;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+      border: 2px solid rgba(204,255,0,0.35);
+    }
+    .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi-box {
+      background: var(--bg-panel, #13161f); border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      border-radius: 14px; padding: 14px 16px;
+    }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; font-family: var(--font-display); }
+    .kpi-lbl { font-size: 0.72rem; color: var(--text-tertiary, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+    .table-wrapper { overflow-x: auto; overflow-y: auto; max-height: 400px; border: 1px solid var(--border-subtle, rgba(255,255,255,0.08)); border-radius: 12px; }
+    .table-wrapper thead th { position: sticky; top: 0; background: var(--bg-panel, #13161f); z-index: 2; }
+    .timeline-item {
+      padding: 12px 14px; border-left: 3px solid rgba(204,255,0,0.45);
+      background: rgba(255,255,255,0.02); border-radius: 0 10px 10px 0; margin-bottom: 10px;
+    }
+    .timeline-item.is-note { border-left-color: #38bdf8; background: rgba(56,189,248,0.06); }
+    .badge-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .form-input { background: var(--bg-elevated, #181c26); color: var(--text-primary, #f8fafc); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; color-scheme: dark; height: 40px; font-family: var(--font-sans); font-size: 0.85rem; }
+    .form-input:focus { outline: none; border-color: var(--accent, #ccff00); }
+  </style>
+</head>
+<body class="auth-checking">
+  <header class="prof-topbar">
+    <a href="/admin-panel.html" class="prof-brand">
+      <img src="assets/rownaa-logo.png" alt="Rownaa Logo" />
+      <span>Rownaa Customer Profile Store</span>
+    </a>
+    <nav class="prof-nav-links" aria-label="Profile navigation">
+      <a href="/admin-panel.html?tab=cust" class="btn btn-outline btn-sm"><i class="ph ph-arrow-left"></i> Admin Panel</a>
+      <a href="/driver-profile.html" class="btn btn-outline btn-sm"><i class="ph ph-steering-wheel"></i> Driver Profiles</a>
+    </nav>
+  </header>
+
+  <main class="prof-wrap">
+    <section class="prof-selector-card" aria-label="Select Customer Profile">
+      <div style="flex:1; min-width:220px;">
+        <label for="cust-dir-search" style="display:block;font-size:0.72rem;color:var(--text-tertiary);font-weight:700;margin-bottom:4px;">SEARCH CUSTOMER</label>
+        <input type="search" id="cust-dir-search" aria-label="Search customer by name, phone, or email" class="form-input" placeholder="Filter by name, phone, email..." style="width:100%;padding:9px 12px;" oninput="filterCustomerSelector()" />
+      </div>
+      <div style="flex:1; min-width:260px;">
+        <label for="cust-dir-select" style="display:block;font-size:0.72rem;color:var(--text-tertiary);font-weight:700;margin-bottom:4px;">SELECT CUSTOMER PROFILE</label>
+        <select id="cust-dir-select" aria-label="Select customer profile to observe" class="form-input" style="width:100%;padding:9px 12px;" onchange="onSelectCustomerChange()">
+          <option value="">Loading customers...</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="reloadCurrentCustomerProfile()"><i class="ph ph-arrows-clockwise"></i> Refresh Profile</button>
+    </section>
+
+    <div id="cust-empty-state" class="prof-card" style="text-align:center; padding:42px 20px; display:none;">
+      <i class="ph ph-user-circle" style="font-size:2.8rem; color:var(--accent);"></i>
+      <h1 style="font-size:1.25rem; margin:10px 0 6px;">Select a Customer Profile</h1>
+      <p style="color:var(--text-secondary); font-size:0.9rem;">Choose any customer above to inspect their full booking history, spend KPIs, reviews, and stored observation notes.</p>
+    </div>
+
+    <div id="cust-profile-content" style="display:none;">
+      <div class="prof-grid">
+        <!-- Left Column: Profile Store Summary & Actions -->
+        <aside>
+          <div class="prof-card">
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+              <div class="prof-avatar" id="cp-avatar">CU</div>
+              <div style="min-width:0;">
+                <h1 id="cp-name" style="font-size:1.2rem; margin:0 0 4px; word-break:break-word;">Customer</h1>
+                <span id="cp-status-badge" class="badge-pill" style="background:rgba(34,197,94,0.16); color:#4ade80;">active</span>
+              </div>
+            </div>
+            <div style="display:grid; gap:10px; font-size:0.86rem; border-top:1px solid var(--border-subtle); padding-top:14px;">
+              <div><span style="color:var(--text-tertiary); display:block; font-size:0.72rem;">CUSTOMER ID</span><strong id="cp-id">—</strong></div>
+              <div><span style="color:var(--text-tertiary); display:block; font-size:0.72rem;">PHONE</span><strong id="cp-phone">—</strong></div>
+              <div><span style="color:var(--text-tertiary); display:block; font-size:0.72rem;">EMAIL</span><strong id="cp-email">—</strong></div>
+              <div><span style="color:var(--text-tertiary); display:block; font-size:0.72rem;">USERNAME</span><strong id="cp-username">—</strong></div>
+              <div><span style="color:var(--text-tertiary); display:block; font-size:0.72rem;">PREFERRED ZONES</span><strong id="cp-zones">—</strong></div>
+              <div><span style="color:var(--text-tertiary); display:block; font-size:0.72rem;">JOINED</span><strong id="cp-joined">—</strong></div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
+              <button type="button" id="cp-toggle-status-btn" class="btn btn-outline btn-sm" onclick="toggleCustomerAccountStatus()">Toggle Block</button>
+            </div>
+          </div>
+
+          <!-- Store Observation Note -->
+          <div class="prof-card">
+            <h2 style="font-size:1rem; margin:0 0 8px;">Store Observation Note</h2>
+            <p style="font-size:0.78rem; color:var(--text-secondary); margin:0 0 10px;">Record VIP preferences, behavior observations, or support follow-ups directly on this customer profile.</p>
+            <label for="cp-note-input" style="display:block;font-size:0.72rem;color:var(--text-tertiary);font-weight:700;margin-bottom:4px;">OBSERVATION NOTE</label>
+            <textarea id="cp-note-input" aria-label="Customer observation note" rows="3" class="form-input" style="width:100%; padding:10px; margin-bottom:10px;" placeholder="e.g. Prefers Sedan with English-speaking chauffeur..."></textarea>
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="saveCustomerObservationNote()"><i class="ph ph-floppy-disk"></i> Save Observation Note</button>
+          </div>
+        </aside>
+
+        <!-- Right Column: KPIs, Bookings, Reviews & Activity Store -->
+        <section>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-val" id="kpi-total">0</div><div class="kpi-lbl">Total Bookings</div></div>
+            <div class="kpi-box"><div class="kpi-val" id="kpi-completed" style="color:#4ade80;">0</div><div class="kpi-lbl">Completed</div></div>
+            <div class="kpi-box"><div class="kpi-val" id="kpi-active" style="color:#38bdf8;">0</div><div class="kpi-lbl">Active</div></div>
+            <div class="kpi-box"><div class="kpi-val" id="kpi-spent" style="color:var(--accent);">৳0</div><div class="kpi-lbl">Total Spent</div></div>
+            <div class="kpi-box"><div class="kpi-val" id="kpi-fav-svc">—</div><div class="kpi-lbl">Top Service</div></div>
+            <div class="kpi-box"><div class="kpi-val" id="kpi-rating">—</div><div class="kpi-lbl">Avg Rating Given</div></div>
+          </div>
+
+          <div class="prof-card">
+            <h2 style="font-size:1.05rem; margin:0 0 12px;">Booking &amp; Trip History</h2>
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Booking</th>
+                    <th>Schedule &amp; Countdown</th>
+                    <th>Route &amp; Vehicle</th>
+                    <th>Fare &amp; Status</th>
+                  </tr>
+                </thead>
+                <tbody id="cp-bookings-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="prof-card">
+            <h2 style="font-size:1.05rem; margin:0 0 12px;">Stored Observations &amp; Activity Timeline</h2>
+            <div id="cp-timeline"></div>
+          </div>
+
+          <div class="prof-card">
+            <h2 style="font-size:1.05rem; margin:0 0 12px;">Reviews &amp; Feedback</h2>
+            <div id="cp-reviews"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/portal-motion.js"></script>
+  <script src="js/time-utils.js"></script>
+  <script>
+    let allCustomers = [];
+    let currentCustomerId = null;
+    let currentCustomerData = null;
+
+    function escHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>'"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[c] || c));
+    }
+
+    function getHeaders(json = false) {
+      const h = {};
+      if (json) h['Content-Type'] = 'application/json';
+      try {
+        const t = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
+        if (t) h['Authorization'] = `Bearer ${t}`;
+      } catch (_) {}
+      return h;
+    }
+
+    async function initPage() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include', headers: getHeaders() });
+        if (!res.ok) throw new Error('Unauthorized');
+        const data = await res.json();
+        if (!data.user || data.user.role !== 'admin') throw new Error('Admin only');
+        document.body.classList.remove('auth-checking');
+      } catch (_) {
+        window.location.href = '/login-sliding.html';
+        return;
+      }
+
+      await loadCustomersDirectory();
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || (allCustomers[0] && allCustomers[0].id) || '';
+      if (id) {
+        document.getElementById('cust-dir-select').value = id;
+        await loadCustomerProfile(id);
+      } else {
+        document.getElementById('cust-empty-state').style.display = 'block';
+      }
+    }
+
+    async function loadCustomersDirectory() {
+      const res = await fetch('/api/users/customers', { credentials: 'include', headers: getHeaders() });
+      const data = await res.json().catch(() => ({}));
+      allCustomers = Array.isArray(data.customers) ? data.customers : [];
+      renderCustomerSelector(allCustomers);
+    }
+
+    function renderCustomerSelector(list) {
+      const sel = document.getElementById('cust-dir-select');
+      if (!sel) return;
+      if (list.length === 0) {
+        sel.innerHTML = '<option value="">No customers found</option>';
+        return;
+      }
+      sel.innerHTML = list.map(c => `<option value="${escHtml(c.id)}">${escHtml(c.name || c.username || c.id)} (${escHtml(c.phone || c.email || c.id)})</option>`).join('');
+      if (currentCustomerId) sel.value = currentCustomerId;
+    }
+
+    window.filterCustomerSelector = function () {
+      const q = (document.getElementById('cust-dir-search').value || '').trim().toLowerCase();
+      const filtered = !q ? allCustomers : allCustomers.filter(c =>
+        `${c.name || ''} ${c.phone || ''} ${c.email || ''} ${c.username || ''} ${c.id || ''}`.toLowerCase().includes(q)
+      );
+      renderCustomerSelector(filtered);
+    };
+
+    window.onSelectCustomerChange = function () {
+      const id = document.getElementById('cust-dir-select').value;
+      if (id) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('id', id);
+        window.history.replaceState({}, '', url);
+        loadCustomerProfile(id);
+      }
+    };
+
+    window.reloadCurrentCustomerProfile = function () {
+      if (currentCustomerId) loadCustomerProfile(currentCustomerId);
+    };
+
+    async function loadCustomerProfile(id) {
+      currentCustomerId = id;
+      const res = await fetch(`/api/users/customers/${encodeURIComponent(id)}/profile`, { credentials: 'include', headers: getHeaders() });
+      if (!res.ok) {
+        document.getElementById('cust-profile-content').style.display = 'none';
+        document.getElementById('cust-empty-state').style.display = 'block';
+        return;
+      }
+      const data = await res.json();
+      const p = data.profile;
+      currentCustomerData = p;
+      document.getElementById('cust-empty-state').style.display = 'none';
+      document.getElementById('cust-profile-content').style.display = 'block';
+
+      const c = p.customer || {};
+      const s = p.stats || {};
+      const initials = (c.name || 'CU').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const avEl = document.getElementById('cp-avatar');
+      avEl.innerHTML = c.avatar ? `<img src="${escHtml(c.avatar)}" alt="${escHtml(c.name || 'Customer')}" />` : escHtml(initials);
+      document.getElementById('cp-name').textContent = c.name || c.username || 'Customer';
+      document.getElementById('cp-id').textContent = c.id || '—';
+      document.getElementById('cp-phone').textContent = c.phone || '—';
+      document.getElementById('cp-email').textContent = c.email || '—';
+      document.getElementById('cp-username').textContent = c.username || '—';
+      document.getElementById('cp-zones').textContent = c.zones || '—';
+      document.getElementById('cp-joined').textContent = c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—';
+
+      const st = String(c.status || 'active').toLowerCase();
+      const badge = document.getElementById('cp-status-badge');
+      badge.textContent = st;
+      badge.style.background = st === 'blocked' ? 'rgba(239,68,68,0.18)' : 'rgba(34,197,94,0.16)';
+      badge.style.color = st === 'blocked' ? '#f87171' : '#4ade80';
+      document.getElementById('cp-toggle-status-btn').textContent = st === 'blocked' ? 'Unblock Customer' : 'Block Customer';
+
+      document.getElementById('kpi-total').textContent = String(s.totalBookings || 0);
+      document.getElementById('kpi-completed').textContent = String(s.completedTrips || 0);
+      document.getElementById('kpi-active').textContent = String(s.activeBookings || 0);
+      document.getElementById('kpi-spent').textContent = `৳${Number(s.totalSpent || 0).toLocaleString()}`;
+      document.getElementById('kpi-fav-svc').textContent = s.favoriteService || 'N/A';
+      document.getElementById('kpi-rating').textContent = s.averageRatingGiven ? `${s.averageRatingGiven} ★` : 'N/A';
+
+      const tbody = document.getElementById('cp-bookings-tbody');
+      const bookings = p.bookings || [];
+      tbody.innerHTML = bookings.length === 0
+        ? '<tr><td colspan="4" style="text-align:center;color:var(--text-tertiary);padding:20px;">No bookings recorded yet.</td></tr>'
+        : bookings.map(b => `
+          <tr>
+            <td><strong>${escHtml(b.id)}</strong><br><span style="font-size:0.75rem;color:var(--text-secondary);">${escHtml(b.service || '')}</span></td>
+            <td>${window.RownaaTime ? window.RownaaTime.renderBookingTimesHtml(b) : escHtml(b.dateTime || '')}</td>
+            <td><div style="font-size:0.82rem;">${escHtml(b.pickupLocation || '—')} → ${escHtml(b.dropoffLocation || '—')}</div><span style="font-size:0.75rem;color:var(--text-tertiary);">${escHtml(b.vehicle || '')}</span></td>
+            <td><strong>${escHtml(b.price || '৳0')}</strong><br><span style="font-size:0.75rem;color:var(--accent);">${escHtml(b.status || 'Pending')}</span></td>
+          </tr>
+        `).join('');
+
+      const tl = document.getElementById('cp-timeline');
+      const acts = p.activities || [];
+      tl.innerHTML = acts.length === 0
+        ? '<p style="color:var(--text-tertiary);font-size:0.85rem;">No observations or activities recorded yet.</p>'
+        : acts.map(a => `
+          <div class="timeline-item ${a.activityType === 'ADMIN_NOTE' ? 'is-note' : ''}">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.72rem;color:var(--text-tertiary);margin-bottom:4px;">
+              <strong>${escHtml(a.activityType || 'ACTIVITY')}</strong>
+              <span>${a.createdAt ? escHtml(new Date(a.createdAt).toLocaleString()) : ''}</span>
+            </div>
+            <div style="font-weight:700;font-size:0.86rem;">${escHtml(a.title || '')}</div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px;">${escHtml(a.description || '')}</div>
+          </div>
+        `).join('');
+
+      const rvEl = document.getElementById('cp-reviews');
+      const reviews = p.reviews || [];
+      rvEl.innerHTML = reviews.length === 0
+        ? '<p style="color:var(--text-tertiary);font-size:0.85rem;">No reviews submitted by this customer.</p>'
+        : reviews.map(r => `
+          <div style="padding:12px;border-bottom:1px solid var(--border-subtle);">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+              <strong>${'★'.repeat(Number(r.rating) || 0)} (${escHtml(r.rating)}/5)</strong>
+              <span style="color:var(--text-tertiary);">${r.createdAt ? escHtml(new Date(r.createdAt).toLocaleDateString()) : ''}</span>
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">${escHtml(r.comment || '')}</div>
+          </div>
+        `).join('');
+    }
+
+    window.saveCustomerObservationNote = async function () {
+      if (!currentCustomerId) return;
+      const input = document.getElementById('cp-note-input');
+      const note = (input.value || '').trim();
+      if (!note) { alert('Please enter an observation note.'); return; }
+      const res = await fetch(`/api/users/customers/${encodeURIComponent(currentCustomerId)}/notes`, {
+        method: 'POST', credentials: 'include', headers: getHeaders(true), body: JSON.stringify({ note })
+      });
+      if (res.ok) {
+        input.value = '';
+        await loadCustomerProfile(currentCustomerId);
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || 'Failed to save note.');
+      }
+    };
+
+    window.toggleCustomerAccountStatus = async function () {
+      if (!currentCustomerId || !currentCustomerData) return;
+      const cur = String(currentCustomerData.customer?.status || 'active').toLowerCase();
+      const next = cur === 'blocked' ? 'active' : 'blocked';
+      if (!confirm(`Change customer status to ${next}?`)) return;
+      const res = await fetch(`/api/users/${encodeURIComponent(currentCustomerId)}/status`, {
+        method: 'PUT', credentials: 'include', headers: getHeaders(true), body: JSON.stringify({ status: next })
+      });
+      if (res.ok) await loadCustomerProfile(currentCustomerId);
+    };
+
+    document.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>

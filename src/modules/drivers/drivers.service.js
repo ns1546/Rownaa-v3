@@ -14,19 +14,143 @@ class DriversService {
         this.io = io;
     }
 
-    async getAllDrivers(status) {
-        return await driversRepo.findAll(status);
+    async _resolveOwnerScope(user) {
+        if (!user || user.role === 'admin') return null;
+        const row = await db.queryOne('SELECT organizationId FROM users WHERE id = ?', [user.userId]);
+        return { ownerId: user.userId, organizationId: row?.organizationId || null };
     }
 
-    async getDriverById(id) {
+    _assertDriverScope(driver, scope) {
+        if (!scope) return;
+        const matchesOwner = driver.ownerId && driver.ownerId === scope.ownerId;
+        const matchesOrg = scope.organizationId && driver.organizationId && driver.organizationId === scope.organizationId;
+        if (!matchesOwner && !matchesOrg) {
+            throw new AppError('Forbidden: Access denied to this driver record', 403);
+        }
+    }
+
+    _redactForNonAdmin(driver, user) {
+        if (!driver || user?.role === 'admin') return driver;
+        const clean = { ...driver };
+        delete clean.nidNumber;
+        delete clean.nidFront;
+        delete clean.nidBack;
+        delete clean.tinNumber;
+        delete clean.payoutMethod;
+        delete clean.payoutDetailsJson;
+        delete clean.permanentAddress;
+        delete clean.presentAddress;
+        return clean;
+    }
+
+    async getAllDrivers(status, user = null) {
+        const scope = await this._resolveOwnerScope(user);
+        const list = await driversRepo.findAll(status, scope);
+        return list.map(d => this._redactForNonAdmin(d, user));
+    }
+
+    async getDriverById(id, user = null) {
         const driver = await driversRepo.findById(id);
         if (!driver) {
             throw new AppError('Driver not found', 404);
         }
-        return driver;
+        const scope = await this._resolveOwnerScope(user);
+        this._assertDriverScope(driver, scope);
+        return this._redactForNonAdmin(driver, user);
     }
 
-    async registerDriver(driverData) {
+    async applyPublic(driverData) {
+        const cleanName = String(driverData?.name || '').trim();
+        const cleanPhone = String(driverData?.phone || '').trim();
+        const cleanEmail = driverData?.email ? String(driverData.email).trim().toLowerCase() : null;
+        const rawPass = driverData?.password ? String(driverData.password).trim() : '';
+
+        if (!cleanName || cleanName.length < 2) {
+            throw new AppError('Driver full name is required', 400);
+        }
+        if (!cleanPhone || cleanPhone.length < 5) {
+            throw new AppError('Driver phone number is required', 400);
+        }
+
+        const existingDriver = await driversRepo.findByPhone(cleanPhone);
+        if (existingDriver) {
+            throw new AppError(`A driver application with phone ${cleanPhone} is already registered.`, 409);
+        }
+
+        const existingUser = await db.queryOne(
+            'SELECT id FROM users WHERE phone = ? OR LOWER(username) = LOWER(?)' + (cleanEmail ? ' OR LOWER(email) = LOWER(?)' : ''),
+            cleanEmail ? [cleanPhone, cleanPhone, cleanEmail] : [cleanPhone, cleanPhone]
+        );
+        if (existingUser) {
+            throw new AppError('An account with this phone number or email already exists. Please sign in instead.', 409);
+        }
+
+        const id = `drv-${randomUUID().slice(0, 8)}`;
+        const createdAt = new Date().toISOString();
+        const username = cleanPhone;
+        const passToHash = rawPass.length >= 6 ? rawPass : randomUUID();
+        const hashedPass = await bcrypt.hash(passToHash, 10);
+
+        const created = await db.transaction(async (tx) => {
+            await tx.execute(
+                `INSERT INTO users (id, name, username, email, password, role, status, emailVerified, phone, createdAt)
+                 VALUES (?, ?, ?, ?, ?, 'driver', 'pending', 1, ?, ?)`,
+                [id, cleanName, username, cleanEmail || null, hashedPass, cleanPhone, createdAt]
+            );
+
+            await tx.execute(
+                `INSERT INTO drivers (
+                    id, name, phone, licenseNumber, nidNumber, vehicleAssigned, status,
+                    rating, totalTrips, createdAt, ownerId, organizationId, userId, approvalStatus,
+                    registrationCase, photo, permanentAddress, presentAddress, nidFront, nidBack, licensePhoto, licenseExpiry, emergencyPhone
+                ) VALUES (?, ?, ?, ?, ?, ?, 'offline', 5.0, 0, ?, NULL, NULL, ?, 'pending', 'solo', ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    id,
+                    cleanName,
+                    cleanPhone,
+                    driverData.licenseNumber ? String(driverData.licenseNumber).trim().toUpperCase() : `DL-DH-${Math.floor(10000 + Math.random() * 90000)}`,
+                    driverData.nidNumber ? String(driverData.nidNumber).trim() : null,
+                    driverData.vehicleAssigned ? String(driverData.vehicleAssigned).trim() : 'Seeking Assigned Car',
+                    createdAt,
+                    id,
+                    driverData.photo || null,
+                    driverData.permanentAddress || null,
+                    driverData.presentAddress || null,
+                    driverData.nidFront || null,
+                    driverData.nidBack || null,
+                    driverData.licensePhoto || null,
+                    driverData.licenseExpiry || null,
+                    driverData.emergencyPhone || null
+                ]
+            );
+
+            await tx.execute(
+                `INSERT INTO notifications (id, userId, title, message, type, isRead, createdAt)
+                 VALUES (?, 'admin', ?, ?, 'warning', 0, ?)`,
+                [
+                    `notif-${randomUUID().slice(0, 8)}`,
+                    'New Solo Driver Application',
+                    `${cleanName} (${cleanPhone}) submitted a chauffeur application — pending Admin approval.`,
+                    createdAt
+                ]
+            );
+
+            return await tx.queryOne('SELECT * FROM drivers WHERE id = ?', [id]);
+        });
+
+        await eventBus.publish('driver:registered', created, { room: 'admin', broadcastWs: true });
+        if (this.io) {
+            this.io.to('admin').emit('driver_registered', created);
+        }
+
+        return {
+            driver: this._redactForNonAdmin(created, { role: 'public' }),
+            loginUsername: username,
+            userId: id
+        };
+    }
+
+    async registerDriver(driverData, user = null) {
         const { name, phone, licenseNumber, nidNumber, vehicleAssigned, rating = 5.0, status = 'available' } = driverData;
 
         if (!name || !name.trim()) {
@@ -43,6 +167,36 @@ class DriversService {
 
         const id = `drv-${randomUUID().slice(0, 8)}`;
         const createdAt = new Date().toISOString();
+        const isAdmin = user?.role === 'admin';
+        const scope = await this._resolveOwnerScope(user);
+
+        // Ensure linked driver login account exists and bind drivers.userId
+        let linkedUserId = null;
+        try {
+            const cleanDigits = phone.replace(/\D/g, '').slice(-8);
+            const username = `driver_${cleanDigits || randomUUID().slice(0, 6)}`;
+            const existingUser = await db.queryOne(
+                'SELECT id, role FROM users WHERE LOWER(username) = LOWER(?) OR phone = ?',
+                [username, phone.trim()]
+            );
+            if (existingUser) {
+                if (existingUser.role !== 'driver') {
+                    throw new AppError('Phone number already belongs to a non-driver account.', 409);
+                }
+                linkedUserId = existingUser.id;
+            } else {
+                const hashedPass = await bcrypt.hash(randomUUID(), 10);
+                await db.execute(
+                    `INSERT INTO users (id, name, username, password, role, status, emailVerified, phone, createdAt)
+                     VALUES (?, ?, ?, ?, 'driver', ?, 1, ?, ?)`,
+                    [id, name.trim(), username, hashedPass, isAdmin ? 'active' : 'pending', phone.trim(), createdAt]
+                );
+                linkedUserId = id;
+            }
+        } catch (e) {
+            if (e instanceof AppError) throw e;
+            console.warn('[DriversService] Driver user sync warning:', e.message);
+        }
 
         const created = await driversRepo.create({
             id,
@@ -54,23 +208,12 @@ class DriversService {
             status,
             rating: parseFloat(rating) || 5.0,
             totalTrips: 0,
-            createdAt
+            createdAt,
+            ownerId: isAdmin ? (driverData.ownerId || null) : (scope?.ownerId || null),
+            organizationId: isAdmin ? (driverData.organizationId || null) : (scope?.organizationId || null),
+            userId: linkedUserId,
+            approvalStatus: isAdmin ? 'approved' : 'pending'
         });
-
-        try {
-            const username = `driver_${phone.replace(/\D/g, '').slice(-8) || randomUUID().slice(0, 6)}`;
-            const existingUser = await db.queryOne('SELECT id FROM users WHERE username = ?', [username]);
-            if (!existingUser) {
-                const hashedPass = await bcrypt.hash(randomUUID(), 10);
-                await db.execute(
-                    `INSERT INTO users (id, name, username, password, role, status, phone, createdAt)
-                     VALUES (?, ?, ?, ?, 'driver', 'active', ?, ?)`,
-                    [id, name.trim(), username, hashedPass, phone.trim(), createdAt]
-                );
-            }
-        } catch (e) {
-            console.warn('[DriversService] Driver user sync warning:', e.message);
-        }
 
         await eventBus.publish('driver:registered', created, {
             room: 'admin',
@@ -78,24 +221,34 @@ class DriversService {
         });
 
         if (this.io) {
-            this.io.emit('driver_registered', created);
+            this.io.to('admin').emit('driver_registered', created);
         }
 
         return created;
     }
 
-    async updateStatus(id, status) {
+    async updateStatus(id, status, user = null) {
         const validStatuses = ['available', 'on_trip', 'offline', 'suspended'];
         if (!validStatuses.includes(status)) {
             throw new AppError(`Invalid status: ${status}. Must be one of: ${validStatuses.join(', ')}`, 400);
         }
+        const existing = await driversRepo.findById(id);
+        if (!existing) {
+            throw new AppError('Driver not found', 404);
+        }
+        const scope = await this._resolveOwnerScope(user);
+        this._assertDriverScope(existing, scope);
+
         const updated = await driversRepo.updateStatus(id, status);
         if (!updated) {
             throw new AppError('Driver not found', 404);
         }
 
         if (this.io) {
-            this.io.emit('driver_status_updated', updated);
+            this.io.to('admin').emit('driver_status_updated', updated);
+            if (updated.ownerId) {
+                this.io.to(`owner_${updated.ownerId}`).emit('driver_status_updated', updated);
+            }
         }
 
         return updated;

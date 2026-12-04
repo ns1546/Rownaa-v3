@@ -1,10 +1,46 @@
 const usersService = require('./users.service');
+const customerActivityService = require('./customerActivity.service');
 
 class UsersController {
+    async getAllUsers(req, res, next) {
+        try {
+            const users = await usersService.getAllUsers();
+            res.json({ success: true, count: users.length, users });
+        } catch (err) { next(err); }
+    }
+
+    async updateUserRole(req, res, next) {
+        try {
+            const updated = await usersService.updateUserRole(req.params.id, req.body?.role, req.user);
+            res.json({ success: true, message: `Role updated to ${updated.role}`, user: updated });
+        } catch (err) { next(err); }
+    }
+
+    async assignUserPassword(req, res, next) {
+        try {
+            const result = await usersService.assignUserPassword(req.params.id, req.body?.newPassword, req.user);
+            res.json({ success: true, message: `Password updated for ${result.username || result.userId}` });
+        } catch (err) { next(err); }
+    }
+
     async getCustomers(req, res, next) {
         try {
             const customers = await usersService.getCustomers();
             res.json({ success: true, count: customers.length, customers });
+        } catch (err) { next(err); }
+    }
+
+    async getCustomerFullProfile(req, res, next) {
+        try {
+            const profile = await customerActivityService.getCustomerFullProfile(req.params.id);
+            res.json({ success: true, profile });
+        } catch (err) { next(err); }
+    }
+
+    async addCustomerNote(req, res, next) {
+        try {
+            const activity = await customerActivityService.addAdminNote(req.params.id, req.body?.note, req.user);
+            res.status(201).json({ success: true, activity });
         } catch (err) { next(err); }
     }
 
@@ -52,7 +88,7 @@ class UsersController {
         try {
             const { id } = req.params;
             const { status } = req.body;
-            const updated = await usersService.updateStatus(id, status);
+            const updated = await usersService.updateStatus(id, status, req.user);
             res.json({ success: true, message: `Status updated to ${updated.status}`, user: updated });
         } catch (err) { next(err); }
     }
@@ -82,6 +118,13 @@ class UsersController {
         try {
             await usersService.deleteStaff(req.params.id);
             res.json({ success: true, message: 'Staff access revoked' });
+        } catch (err) { next(err); }
+    }
+
+    async deleteUser(req, res, next) {
+        try {
+            const result = await usersService.deleteUser(req.params.id, req.user);
+            res.json({ success: true, message: 'User account deleted permanently', ...result });
         } catch (err) { next(err); }
     }
 }

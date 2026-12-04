@@ -7,7 +7,7 @@
   function getRevHeaders(isJson = false) {
     const h = isJson ? { 'Content-Type': 'application/json' } : {};
     try {
-      const tok = localStorage.getItem('rownaa_session_token');
+      const tok = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
       if (tok && !tok.startsWith('demo-token-')) h['Authorization'] = `Bearer ${tok}`;
     } catch (_) {}
     return h;
@@ -65,20 +65,21 @@
         return rev;
       }
       try {
+        this.lastErrorMessage = null;
         const res = await fetch('/api/reviews', {
           method: 'POST',
           headers: getRevHeaders(true),
           credentials: 'include',
           body: JSON.stringify(reviewData)
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.review) {
-            this.reviews.push(data.review);
-            return data.review;
-          }
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.review) {
+          this.reviews.push(data.review);
+          return data.review;
         }
+        this.lastErrorMessage = data.error || data.message || `Failed to submit review (HTTP ${res.status})`;
       } catch (e) {
+        this.lastErrorMessage = 'Network error submitting review.';
         console.error('Failed to submit review to server:', e);
       }
       return null;

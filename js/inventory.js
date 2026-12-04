@@ -7,7 +7,7 @@ const DEFAULT_FLEET = window.DEFAULT_FLEET = [
     id: 'veh-001',
     name: 'Toyota Axio',
     category: 'Sedan (Economy)',
-    image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/real/toyota-axio.jpg',
     seats: 4,
     bags: 2,
     hasAc: 1,
@@ -23,7 +23,7 @@ const DEFAULT_FLEET = window.DEFAULT_FLEET = [
     id: 'veh-002',
     name: 'Toyota Premio',
     category: 'Sedan (Premium)',
-    image: 'https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/real/toyota-premio.jpg',
     seats: 4,
     bags: 2,
     hasAc: 1,
@@ -39,7 +39,7 @@ const DEFAULT_FLEET = window.DEFAULT_FLEET = [
     id: 'veh-003',
     name: 'Toyota Noah',
     category: 'Microbus',
-    image: 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/real/toyota-noah.jpg',
     seats: 7,
     bags: 4,
     hasAc: 1,
@@ -55,7 +55,7 @@ const DEFAULT_FLEET = window.DEFAULT_FLEET = [
     id: 'veh-004',
     name: 'Toyota HiAce',
     category: 'Van / Microbus',
-    image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/real/toyota-hiace.jpg',
     seats: 11,
     bags: 6,
     hasAc: 1,
@@ -71,7 +71,7 @@ const DEFAULT_FLEET = window.DEFAULT_FLEET = [
     id: 'veh-005',
     name: 'Toyota Prado',
     category: 'Luxury SUV',
-    image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/real/toyota-prado.jpg',
     seats: 5,
     bags: 3,
     hasAc: 1,
@@ -88,7 +88,7 @@ const DEFAULT_FLEET = window.DEFAULT_FLEET = [
 function getInvAuthHeaders(isJson = false) {
   const h = isJson ? { 'Content-Type': 'application/json' } : {};
   try {
-    const tok = localStorage.getItem('rownaa_session_token');
+    const tok = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
     if (tok && !tok.startsWith('demo-token-')) h['Authorization'] = `Bearer ${tok}`;
   } catch (_) {}
   return h;
@@ -225,8 +225,8 @@ class InventoryManagerClass {
       let valA = a[sortBy];
       let valB = b[sortBy];
       if (sortBy === 'rating') {
-        valA = Number(a.rating || 4.9);
-        valB = Number(b.rating || 4.9);
+        valA = Number(a.rating || 0);
+        valB = Number(b.rating || 0);
       } else if (sortBy === 'baseRate' || sortBy === 'seats') {
         valA = Number(valA || 0);
         valB = Number(valB || 0);

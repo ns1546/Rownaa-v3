@@ -63,7 +63,8 @@ class InventoryService {
         }, 120);
 
         const isAdmin = user?.role === 'admin';
-        if (!isAdmin) {
+        const isOwningPartner = Boolean(user?.userId && car.ownerId && car.ownerId === user.userId);
+        if (!isAdmin && !isOwningPartner) {
             if (car.deletedAt || (car.approvalStatus && car.approvalStatus !== 'approved')) {
                 throw new AppError('Vehicle not found', 404);
             }
@@ -74,6 +75,7 @@ class InventoryService {
 
     async addCar(carData, user) {
         const id = carData.id || `veh-${randomUUID().slice(0, 8)}`;
+        const isAdmin = user && user.role === 'admin';
         const ownerId = (user && user.role === 'owner') ? user.userId : (carData.ownerId || null);
 
         const serializeMaybe = (val) => {
@@ -81,20 +83,32 @@ class InventoryService {
             return typeof val === 'string' ? val : JSON.stringify(val);
         };
 
+        const safeData = { ...carData };
+        if (!isAdmin) {
+            delete safeData.approvalStatus;
+            delete safeData.organizationId;
+            delete safeData.adminCategoryOverride;
+        }
+
+        // Force Admin approval gate in production for owner-submitted vehicles
+        const defaultApproval = isAdmin
+            ? (carData.approvalStatus || 'approved')
+            : (process.env.NODE_ENV === 'production' ? 'pending' : 'approved');
+
         const created = await inventoryRepo.create({
-            ...carData,
+            ...safeData,
             id,
             ownerId,
-            vehicleType: carData.vehicleType || 'car',
-            registrationCase: carData.registrationCase || 'case_3',
-            primaryDriverId: carData.primaryDriverId || null,
-            model: carData.model || null,
-            year: carData.year !== undefined && carData.year !== null ? String(carData.year) : null,
-            color: carData.color || null,
-            equipmentChecklist: serializeMaybe(carData.equipmentChecklist),
-            photosJson: carData.photosJson || serializeMaybe(carData.photos),
-            documentsJson: carData.documentsJson || serializeMaybe(carData.documents),
-            approvalStatus: carData.approvalStatus || 'approved'
+            vehicleType: safeData.vehicleType || 'car',
+            registrationCase: safeData.registrationCase || 'case_3',
+            primaryDriverId: safeData.primaryDriverId || null,
+            model: safeData.model || null,
+            year: safeData.year !== undefined && safeData.year !== null ? String(safeData.year) : null,
+            color: safeData.color || null,
+            equipmentChecklist: serializeMaybe(safeData.equipmentChecklist),
+            photosJson: safeData.photosJson || serializeMaybe(safeData.photos),
+            documentsJson: safeData.documentsJson || serializeMaybe(safeData.documents),
+            approvalStatus: defaultApproval
         });
 
         await cache.delPattern('inventory:*');
@@ -113,6 +127,8 @@ class InventoryService {
         if (user && user.role !== 'admin') {
             delete safeUpdates.approvalStatus;
             delete safeUpdates.adminCategoryOverride;
+            delete safeUpdates.ownerId;
+            delete safeUpdates.organizationId;
         }
 
         const updated = await inventoryRepo.update(id, safeUpdates);
@@ -164,4 +180,6 @@ class InventoryService {
     }
 }
 
-module.exports = new InventoryService();
+const inst = new InventoryService();
+inst.redactInventoryForRole = redactInventoryForRole;
+module.exports = inst;

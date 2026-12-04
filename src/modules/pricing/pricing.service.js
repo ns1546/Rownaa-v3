@@ -1,4 +1,6 @@
 const pricingRepo = require('./pricing.repository');
+const vouchersService = require('../vouchers/vouchers.service');
+const platformRepo = require('../platform/platform.repository');
 const cache = require('../../infrastructure/cache');
 const { AppError } = require('../../middlewares/errorHandler');
 
@@ -61,33 +63,16 @@ class PricingService {
         return id;
     }
 
-    _computePromoDiscount(amount, promoCode) {
-        const code = promoCode ? String(promoCode).trim().toUpperCase() : '';
-        if (code === 'ROWNAA20' || code === 'VIP20') {
-            return Math.round(amount * 0.20);
-        }
-        if (code === 'INTERCITY15') {
-            return Math.round(amount * 0.15);
-        }
-        if (code === 'ROWNAA10' || code === 'INTERCITY10') {
-            return Math.round(amount * 0.10);
-        }
-        if (code === 'AIRPORTVIP') {
-            return Math.min(amount, 300);
-        }
-        if (code === 'WELCOME50') {
-            return Math.min(amount, 250);
-        }
-        if (code === 'EID100') {
-            return Math.min(amount, 500);
-        }
-        if (code === 'CASHBACK100') {
-            return Math.min(amount, 100);
-        }
-        if (code === 'WELCOME5') {
-            return Math.round(amount * 0.05);
-        }
-        return 0;
+    async _evaluatePromoDiscount(amount, promoCode, service = '', userId = null) {
+        const cleanCode = promoCode ? String(promoCode).trim().toUpperCase() : '';
+        if (!cleanCode) return { discount: 0, promoValid: false, promoError: null, voucher: null };
+        const res = await vouchersService.evaluateVoucher(cleanCode, { amount, service, userId });
+        return {
+            discount: res.valid ? res.discountAmount : 0,
+            promoValid: res.valid,
+            promoError: res.valid ? null : res.error,
+            voucher: res.voucher || null
+        };
     }
 
     _matchesInsideDhakaArea(locationStr, areas) {
@@ -122,7 +107,7 @@ class PricingService {
         }
         if (hasPickup && hasDropoff) {
             return Boolean(this._matchesInsideDhakaArea(pickupTrimmed, areas)) &&
-                   Boolean(this._matchesInsideDhakaArea(dropoffTrimmed, areas));
+                Boolean(this._matchesInsideDhakaArea(dropoffTrimmed, areas));
         }
         return Boolean(this._matchesInsideDhakaArea(hasPickup ? pickupTrimmed : dropoffTrimmed, areas));
     }
@@ -192,7 +177,8 @@ class PricingService {
 
             const intercityRules = config.intercity || {};
             const calc = this._computeDistanceTierFare(cat, { ...intercityRules, extraKmEnabled: true }, distance, isRoundTrip, nights);
-            const discount = this._computePromoDiscount(calc.total, promoCode);
+            const promoEval = await this._evaluatePromoDiscount(calc.total, promoCode, 'ambulance', params.userId || null);
+            const discount = promoEval.discount;
             const netPayable = Math.max(0, calc.total - discount);
 
             return {
@@ -289,7 +275,8 @@ class PricingService {
                 pricingSource = subType === 'wedding_groom' ? 'groom_inside_dhaka' : 'guest_inside_dhaka';
             }
 
-            const discount = this._computePromoDiscount(rawCarFare, promoCode);
+            const promoEval = await this._evaluatePromoDiscount(rawCarFare, promoCode, 'event_wedding', params.userId || null);
+            const discount = promoEval.discount;
             const carFare = Math.max(0, rawCarFare - discount);
             const decorationCharge = (subType === 'wedding_groom' && isInsideDhaka && decTier !== 'none')
                 ? Number(ew.decoration?.[decTier] || 0)
@@ -393,35 +380,68 @@ class PricingService {
                 total: dailyRate * days
             };
         } else if (service === 'tour') {
-            const route = config.tour.routes.find(r => r.id === routeId) || config.tour.routes[0];
-            const baseFare = (route.rates && route.rates[normCat] !== undefined) ? route.rates[normCat] : 24000;
-            const hCat = config.hourly.categories.find(c => c.id === normCat);
-            const extraDayRate = hCat ? hCat.rate10h : 2800;
-            const extraCharge = extraDays * extraDayRate;
-            result = {
-                service: 'Travel & Tour',
-                route: route.name,
-                days: route.days,
-                baseFare,
-                extraDays,
-                extraCharge,
-                total: baseFare + extraCharge
-            };
+            const preset = routeId && routeId !== 'custom'
+                ? config.tour.routes.find(r => r.id === routeId)
+                : null;
+            if (preset) {
+                const baseFare = (preset.rates && preset.rates[normCat] !== undefined) ? preset.rates[normCat] : 24000;
+                const hCat = config.hourly.categories.find(c => c.id === normCat);
+                const extraDayRate = hCat ? hCat.rate10h : 2800;
+                const extraCharge = extraDays * extraDayRate;
+                result = {
+                    service: 'Travel & Tour',
+                    route: preset.name,
+                    days: preset.days,
+                    baseFare,
+                    extraDays,
+                    extraCharge,
+                    total: baseFare + extraCharge
+                };
+            } else {
+                const tourDist = Math.max(20, Number(distance) || 180);
+                const tourDays = Math.max(1, Number(days) || (1 + Math.max(0, Number(extraDays) || 0)));
+                const tourNights = Math.max(0, tourDays - 1);
+                const tier = config.intercity.tiers.find(t => t.id === normCat) || config.intercity.tiers[0];
+                const calc = this._computeDistanceTierFare(tier, config.intercity, tourDist, true, tourNights);
+                const hCat = config.hourly.categories.find(c => c.id === normCat);
+                const extraDayRate = hCat ? hCat.rate10h : 2800;
+                const extraCharge = extraDays * extraDayRate;
+                result = {
+                    service: 'Travel & Tour (Custom Route)',
+                    route: `${pickupLocation || 'Origin'} ↔ ${dropoffLocation || 'Custom Destination'}`,
+                    days: tourDays,
+                    distance: tourDist,
+                    baseFare: calc.total,
+                    extraDays,
+                    extraCharge,
+                    total: calc.total + extraCharge
+                };
+            }
         }
 
         if (!result) {
             result = { service: service || 'Standard', total: 2000 };
         }
 
-        // Apply Promo Code
-        const discount = this._computePromoDiscount(result.total, promoCode);
-        const vat = Math.round((result.total - discount) * 0.05);
+        // Apply Admin-managed DB Voucher Code + Configurable Financials (VAT %)
+        const promoEval = await this._evaluatePromoDiscount(result.total, promoCode, service, params.userId || null);
+        const discount = Math.min(result.total, promoEval.discount);
+        const rawSettings = await platformRepo.getAllSettings().catch(() => ({}));
+        const finCfg = rawSettings.financials || {};
+        const vatEnabled = finCfg.vatEnabled !== false;
+        const vatPct = vatEnabled ? (Number(finCfg.vatPercent) >= 0 ? Number(finCfg.vatPercent) : 5) : 0;
+        const subtotalAfterDisc = Math.max(0, result.total - discount);
+        const vat = vatEnabled ? Math.round(subtotalAfterDisc * (vatPct / 100)) : 0;
 
         return {
             ...result,
             discount,
             vat,
-            netPayable: result.total - discount + vat
+            vatPercent: vatPct,
+            netPayable: Math.max(0, subtotalAfterDisc + vat),
+            promoValid: promoCode ? promoEval.promoValid : undefined,
+            promoError: promoCode ? promoEval.promoError : undefined,
+            appliedVoucher: promoEval.voucher ? { id: promoEval.voucher.id, code: promoEval.voucher.code, title: promoEval.voucher.title } : undefined
         };
     }
 }

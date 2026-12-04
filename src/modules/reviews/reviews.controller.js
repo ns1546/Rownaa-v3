@@ -1,9 +1,19 @@
 const reviewsService = require('./reviews.service');
 
+function redactReview(r, req) {
+    if (!r) return r;
+    const isAdmin = req?.user?.role === 'admin';
+    if (isAdmin) return r;
+    const isAuthor = req?.user?.userId && r.customerId && r.customerId === req.user.userId;
+    if (isAuthor) return r;
+    const { customerId: _cid, adminRespondedBy: _arb, userFeeling: _uf, ...safe } = r;
+    return safe;
+}
+
 class ReviewsController {
     async getAll(req, res, next) {
         try {
-            const reviews = await reviewsService.getAll();
+            const reviews = (await reviewsService.getAll()).map(r => redactReview(r, req));
             res.json({ success: true, count: reviews.length, reviews });
         } catch (err) {
             next(err);
@@ -16,7 +26,7 @@ class ReviewsController {
             if (!review) {
                 return res.status(404).json({ success: false, message: 'Review not found' });
             }
-            res.json({ success: true, review });
+            res.json({ success: true, review: redactReview(review, req) });
         } catch (err) {
             next(err);
         }
@@ -25,7 +35,7 @@ class ReviewsController {
     async getByBookingId(req, res, next) {
         try {
             const review = await reviewsService.getByBookingId(req.params.bookingId);
-            res.json({ success: true, review });
+            res.json({ success: true, review: redactReview(review, req) });
         } catch (err) {
             next(err);
         }

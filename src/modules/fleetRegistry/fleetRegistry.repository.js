@@ -1,10 +1,12 @@
 const db = require('../../config/db');
+const cryptoVault = require('../../utils/cryptoVault');
 
 function safeParseJson(val, fallback) {
     if (!val) return fallback;
     if (typeof val !== 'string') return val;
+    const plain = cryptoVault.decryptField(val);
     try {
-        return JSON.parse(val);
+        return JSON.parse(plain);
     } catch (_) {
         return fallback;
     }
@@ -20,6 +22,8 @@ function formatVehicleRow(r) {
     if (!r) return null;
     return {
         ...r,
+        ownerNidNumber: cryptoVault.decryptField(r.ownerNidNumber),
+        ownerTin: cryptoVault.decryptField(r.ownerTin),
         hasAc: Boolean(r.hasAc),
         isActive: Boolean(r.isActive),
         serviceTags: r.serviceTags
@@ -36,6 +40,8 @@ function formatDriverRow(r) {
     if (!r) return null;
     return {
         ...r,
+        nidNumber: cryptoVault.decryptField(r.nidNumber),
+        tinNumber: cryptoVault.decryptField(r.tinNumber),
         isOwnerDriver: Boolean(r.isOwnerDriver),
         payoutDetails: safeParseJson(r.payoutDetailsJson, null)
     };
@@ -66,12 +72,12 @@ class FleetRegistryRepository {
                 org.tradeLicenseNumber,
                 org.tradeLicensePhoto || null,
                 org.tradeLicenseExpiry || null,
-                org.ownerNidNumber || null,
+                org.ownerNidNumber ? cryptoVault.encryptField(org.ownerNidNumber) : null,
                 org.ownerNidFront || null,
                 org.ownerNidBack || null,
-                org.ownerTin || null,
+                org.ownerTin ? cryptoVault.encryptField(org.ownerTin) : null,
                 org.payoutMethod || null,
-                serializeJson(org.payoutDetailsJson || org.payoutDetails),
+                org.payoutDetailsJson || org.payoutDetails ? cryptoVault.encryptField(serializeJson(org.payoutDetailsJson || org.payoutDetails)) : null,
                 org.registrationCase || 'case_3',
                 org.serviceDomain || 'car',
                 org.approvalStatus || 'pending',
@@ -100,7 +106,7 @@ class FleetRegistryRepository {
                 drv.name,
                 drv.phone,
                 drv.licenseNumber || null,
-                drv.nidNumber || null,
+                drv.nidNumber ? cryptoVault.encryptField(drv.nidNumber) : null,
                 drv.vehicleAssigned || null,
                 drv.status || 'available',
                 drv.rating ?? 5.0,
@@ -122,8 +128,8 @@ class FleetRegistryRepository {
                 drv.licenseExpiry || null,
                 drv.emergencyPhone || null,
                 drv.payoutMethod || null,
-                serializeJson(drv.payoutDetailsJson || drv.payoutDetails),
-                drv.tinNumber || null
+                (drv.payoutDetailsJson || drv.payoutDetails) ? cryptoVault.encryptField(serializeJson(drv.payoutDetailsJson || drv.payoutDetails)) : null,
+                drv.tinNumber ? cryptoVault.encryptField(drv.tinNumber) : null
             ]
         );
         return formatDriverRow(await exec.queryOne('SELECT * FROM drivers WHERE id = ?', [drv.id]));
@@ -181,12 +187,12 @@ class FleetRegistryRepository {
                 veh.ownerPhoto || null,
                 veh.ownerPermanentAddress || null,
                 veh.ownerPresentAddress || null,
-                veh.ownerNidNumber || null,
+                veh.ownerNidNumber ? cryptoVault.encryptField(veh.ownerNidNumber) : null,
                 veh.ownerNidFront || null,
                 veh.ownerNidBack || null,
-                veh.ownerTin || null,
+                veh.ownerTin ? cryptoVault.encryptField(veh.ownerTin) : null,
                 veh.payoutMethod || null,
-                serializeJson(veh.payoutDetailsJson || veh.payoutDetails),
+                (veh.payoutDetailsJson || veh.payoutDetails) ? cryptoVault.encryptField(serializeJson(veh.payoutDetailsJson || veh.payoutDetails)) : null,
                 veh.registeredByAdminId || null
             ]
         );
@@ -248,14 +254,7 @@ class FleetRegistryRepository {
         sql += ' ORDER BY i.createdAt DESC';
         const rows = await db.queryAll(sql, params);
         return rows.map(r => ({
-            ...r,
-            hasAc: Boolean(r.hasAc),
-            isActive: Boolean(r.isActive),
-            serviceTags: r.serviceTags ? (r.serviceTags.startsWith('[') ? safeParseJson(r.serviceTags, []) : r.serviceTags.split(',')) : [],
-            equipmentChecklist: safeParseJson(r.equipmentChecklist, []),
-            photos: safeParseJson(r.photosJson, []),
-            documents: safeParseJson(r.documentsJson, {}),
-            payoutDetails: safeParseJson(r.payoutDetailsJson, null),
+            ...formatVehicleRow(r),
             primaryDriver: r.primaryDriverId ? {
                 id: r.primaryDriverId,
                 name: r.primaryDriverName,
@@ -305,11 +304,7 @@ class FleetRegistryRepository {
 
         sql += ' ORDER BY d.createdAt DESC';
         const rows = await db.queryAll(sql, params);
-        return rows.map(r => ({
-            ...r,
-            isOwnerDriver: Boolean(r.isOwnerDriver),
-            payoutDetails: safeParseJson(r.payoutDetailsJson, null)
-        }));
+        return rows.map(r => formatDriverRow(r));
     }
 
     async findOrganizations() {
@@ -322,6 +317,8 @@ class FleetRegistryRepository {
         `);
         return rows.map(r => ({
             ...r,
+            ownerNidNumber: cryptoVault.decryptField(r.ownerNidNumber),
+            ownerTin: cryptoVault.decryptField(r.ownerTin),
             otpVerified: Boolean(r.otpVerified),
             payoutDetails: safeParseJson(r.payoutDetailsJson, null)
         }));
@@ -332,6 +329,8 @@ class FleetRegistryRepository {
         if (!org) return null;
         return {
             ...org,
+            ownerNidNumber: cryptoVault.decryptField(org.ownerNidNumber),
+            ownerTin: cryptoVault.decryptField(org.ownerTin),
             otpVerified: Boolean(org.otpVerified),
             payoutDetails: safeParseJson(org.payoutDetailsJson, null)
         };
@@ -372,22 +371,25 @@ class FleetRegistryRepository {
     async createOwnerUser(tx, user) {
         const exec = tx || db;
         await exec.execute(
-            `INSERT INTO users (id, name, username, password, role, status, phone, organizationId, createdAt)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO users (id, name, username, email, emailVerified, password, role, status, phone, organizationId, payoutMethodsJson, createdAt)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 user.id,
                 user.name,
                 user.username,
+                user.email || null,
+                user.emailVerified !== undefined ? user.emailVerified : 1,
                 user.password,
                 user.role || 'owner',
                 user.status || 'pending',
                 user.phone || null,
                 user.organizationId || null,
+                user.payoutMethodsJson || null,
                 user.createdAt
             ]
         );
         return await exec.queryOne(
-            'SELECT id, name, username, role, status, phone, organizationId, createdAt FROM users WHERE id = ?',
+            'SELECT id, name, username, email, emailVerified, role, status, phone, organizationId, payoutMethodsJson, createdAt FROM users WHERE id = ?',
             [user.id]
         );
     }

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090a0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rownaa Alerts" />
+  <title>Rownaa Admin Alerts — Mobile Notification Portal</title>
+  <link rel="manifest" href="/admin-notify-manifest.json" />
+  <link rel="icon" type="image/png" href="/assets/rownaa-logo.png" />
+  <link rel="apple-touch-icon" href="/assets/rownaa-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    :root {
+      --bg: #090a0d;
+      --surface: #12141a;
+      --surface-2: #191c24;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ccff00;
+      --accent-dark: #090a0d;
+      --booking: #38bdf8;
+      --payment: #22c55e;
+      --reg: #f59e0b;
+      --alert: #ef4444;
+      --system: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 10, 13, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; background: #fff; padding: 2px; }
+    .brand-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1rem; letter-spacing: -0.02em; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.72rem; font-weight: 700; padding: 5px 10px;
+      border-radius: 999px; background: rgba(34, 197, 94, 0.14); color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .live-pill.offline { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px 14px 40px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 40px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); font-weight: 700; }
+    .btn-danger { color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 7px 11px; font-size: 0.76rem; min-height: 34px; }
+    .f-input {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 0.92rem; margin-bottom: 12px;
+    }
+    .f-label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .controls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .chips {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); font-weight: 700; }
+    .notif-list { display: flex; flex-direction: column; gap: 10px; }
+    .notif-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--system);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .notif-item.unread { background: rgba(204, 255, 0, 0.05); border-color: rgba(204, 255, 0, 0.25); }
+    .notif-item[data-cat="booking"] { border-left-color: var(--booking); }
+    .notif-item[data-cat="payment"] { border-left-color: var(--payment); }
+    .notif-item[data-cat="registration"] { border-left-color: var(--reg); }
+    .notif-item[data-cat="alert"] { border-left-color: var(--alert); }
+    .notif-item[data-cat="system"] { border-left-color: var(--system); }
+    .notif-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .type-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; padding: 3px 8px; border-radius: 6px;
+    }
+    .type-booking { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .type-payment { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .type-registration { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .type-alert { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .type-system { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
+    .notif-time { font-size: 0.72rem; color: var(--muted); }
+    .notif-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .notif-msg { font-size: 0.83rem; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    @keyframes notifyBlink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.06); } }
+    .blink-unread { animation: notifyBlink 1.1s ease-in-out infinite; }
+    .stat-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.25rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/assets/rownaa-logo.png" alt="Rownaa" />
+      <div>
+        <div class="brand-title">Rownaa Admin Alerts</div>
+        <div style="font-size:0.7rem;color:var(--muted);" id="admin-account-label">Connecting...</div>
+      </div>
+    </div>
+    <div class="live-pill offline" id="socket-status-pill">
+      <span class="live-dot"></span>
+      <span id="socket-status-text">Offline</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Login View (shown when not authenticated as Admin) -->
+    <section id="notify-login-view" class="card" style="display:none;">
+      <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;margin-bottom:6px;">Sign in to Admin Alerts</h1>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">Connect your Rownaa Admin account to receive real-time phone notifications.</p>
+      <div id="login-err" style="display:none;background:rgba(239,68,68,0.16);color:#f87171;padding:10px;border-radius:8px;font-size:0.82rem;margin-bottom:12px;"></div>
+      <form id="notify-login-form">
+        <label class="f-label" for="nl-username">Admin Email or Username</label>
+        <input class="f-input" id="nl-username" type="text" autocomplete="username" placeholder="radiantreverie.dress@gmail.com" required />
+        <label class="f-label" for="nl-password">Password</label>
+        <input class="f-input" id="nl-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="nl-submit-btn">
+          <i class="ph-bold ph-sign-in"></i> Connect Admin Account
+        </button>
+      </form>
+    </section>
+
+    <!-- Authenticated Mobile Notification App View -->
+    <section id="notify-app-view" style="display:none;">
+      <!-- Install & Phone Permissions Card -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;font-size:0.92rem;">Mobile App &amp; Phone Alerts</div>
+            <div style="font-size:0.75rem;color:var(--muted);" id="perm-status-text">Checking notification permission...</div>
+          </div>
+          <a href="/admin-panel.html" class="btn btn-sm"><i class="ph ph-squares-four"></i> Full Panel</a>
+        </div>
+        <div class="controls-grid">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-install-pwa" onclick="triggerInstallApp()">
+            <i class="ph-bold ph-download-simple"></i> Download / Install App
+          </button>
+          <button type="button" class="btn btn-sm" id="btn-enable-notif" onclick="requestPhoneNotificationPermission()">
+            <i class="ph-bold ph-bell-ringing"></i> Enable Phone Alerts
+          </button>
+          <button type="button" class="btn btn-sm" id="btn-sound-toggle" onclick="toggleSoundAlert()">
+            <i class="ph-bold ph-speaker-high"></i> Sound &amp; Vibrate: ON
+          </button>
+          <button type="button" class="btn btn-sm" onclick="sendTestPhoneAlert()">
+            <i class="ph-bold ph-lightning"></i> Test Phone Alert
+          </button>
+        </div>
+        <div id="ios-install-hint" style="display:none;margin-top:10px;font-size:0.76rem;color:var(--muted);background:var(--surface-2);padding:10px;border-radius:8px;">
+          <strong>iPhone / iPad:</strong> Tap the Safari <strong>Share</strong> icon and select <strong>Add to Home Screen</strong> to install this notification app.
+        </div>
+      </div>
+
+      <!-- Summary Counters -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-unread" style="color:var(--accent);">0</div>
+          <div class="stat-lbl">Unread</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="stat-lbl">Total</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-critical" style="color:#f87171;">0</div>
+          <div class="stat-lbl">Urgent / Pay</div>
+        </div>
+      </div>
+
+      <!-- Type Filter Chips -->
+      <div class="chips" id="type-filter-chips">
+        <button type="button" class="chip active" data-filter="all">All</button>
+        <button type="button" class="chip" data-filter="unread">Unread</button>
+        <button type="button" class="chip" data-filter="booking">Bookings</button>
+        <button type="button" class="chip" data-filter="payment">Payments</button>
+        <button type="button" class="chip" data-filter="registration">Registrations</button>
+        <button type="button" class="chip" data-filter="alert">Alerts</button>
+      </div>
+
+      <!-- Date & Search Filters -->
+      <div class="card" style="padding:12px;margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;">
+          <div>
+            <label for="notify-from-date" style="display:block;font-size:0.68rem;color:var(--muted);font-weight:700;margin-bottom:3px;">FROM DATE</label>
+            <input id="notify-from-date" type="date" aria-label="From date" class="f-input" style="margin:0;padding:7px 9px;font-size:0.8rem;" onchange="loadNotifications(true)" />
+          </div>
+          <div>
+            <label for="notify-to-date" style="display:block;font-size:0.68rem;color:var(--muted);font-weight:700;margin-bottom:3px;">TO DATE</label>
+            <input id="notify-to-date" type="date" aria-label="To date" class="f-input" style="margin:0;padding:7px 9px;font-size:0.8rem;" onchange="loadNotifications(true)" />
+          </div>
+          <div>
+            <label for="notify-search" style="display:block;font-size:0.68rem;color:var(--muted);font-weight:700;margin-bottom:3px;">SEARCH</label>
+            <input id="notify-search" type="search" aria-label="Search notifications" class="f-input" placeholder="Keyword..." style="margin:0;padding:7px 9px;font-size:0.8rem;" onkeydown="if(event.key==='Enter') loadNotifications(true)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions Bar -->
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="loadNotifications(true)"><i class="ph ph-arrows-clockwise"></i> Refresh</button>
+          <button type="button" class="btn btn-sm" onclick="markAllRead()"><i class="ph ph-checks"></i> Mark All Read</button>
+          <button type="button" class="btn btn-sm" onclick="resetNotifyFilters()">Reset Dates</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-danger" onclick="clearFilteredNotifications()"><i class="ph ph-trash"></i> Delete Filtered / Date Range</button>
+          <button type="button" class="btn btn-sm" onclick="logoutAdminNotify()"><i class="ph ph-sign-out"></i></button>
+        </div>
+      </div>
+
+      <!-- Notification Feed -->
+      <div class="notif-list" id="notif-feed"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      let currentFilter = 'all';
+      let soundEnabled = true;
+      let notificationsCache = [];
+      let seenIds = new Set();
+      let initialLoadDone = false;
+      let deferredPrompt = null;
+      let socket = null;
+      let swRegistration = null;
+
+      try {
+        const savedSound = localStorage.getItem('rownaa_admin_notify_sound');
+        if (savedSound === 'off') soundEnabled = false;
+      } catch (_) {}
+
+      function escHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getAuthHeaders() {
+        const h = { 'Content-Type': 'application/json' };
+        try {
+          const tok = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
+          if (tok && !tok.startsWith('demo-token-')) h.Authorization = 'Bearer ' + tok;
+        } catch (_) {}
+        return h;
+      }
+
+      function classifyNotification(n) {
+        const rawType = String(n.type || '').toLowerCase();
+        const hay = `${n.title || ''} ${n.message || ''} ${rawType}`.toLowerCase();
+        if (rawType.includes('payment') || /bkash|nagad|rocket|sslcommerz|payment|trx|paid|payout/.test(hay)) {
+          return { key: 'payment', label: 'Payment', icon: 'ph-currency-circle-dollar', cls: 'type-payment' };
+        }
+        if (rawType.includes('booking') || /booking|trip|airport|hourly|intercity|ambulance|dispatch|ride/.test(hay)) {
+          return { key: 'booking', label: 'Booking', icon: 'ph-car-profile', cls: 'type-booking' };
+        }
+        if (rawType.includes('driver') || rawType.includes('owner') || rawType.includes('reg') || /driver|owner|chauffeur|kyc|nid|license|registration|vehicle/.test(hay)) {
+          return { key: 'registration', label: 'Registration', icon: 'ph-identification-card', cls: 'type-registration' };
+        }
+        if (rawType.includes('alert') || rawType.includes('error') || rawType.includes('security') || /urgent|alert|sos|failed|tamper|security|wipe/.test(hay)) {
+          return { key: 'alert', label: 'Urgent Alert', icon: 'ph-warning-octagon', cls: 'type-alert' };
+        }
+        return { key: 'system', label: 'System', icon: 'ph-bell', cls: 'type-system' };
+      }
+
+      function formatTimeAgo(iso) {
+        if (!iso) return 'Just now';
+        const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+        if (diff < 60) return `${diff}s ago`;
+        if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+        return new Date(iso).toLocaleDateString();
+      }
+
+      function playChimeAndVibrate() {
+        if (!soundEnabled) return;
+        try {
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        } catch (_) {}
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const now = ctx.currentTime;
+          [880, 1174.66].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.26);
+          });
+        } catch (_) {}
+      }
+
+      async function fireSystemNotification(title, body, tag, catLabel) {
+        playChimeAndVibrate();
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const fullTitle = `[${catLabel}] ${title}`;
+        const opts = {
+          body: body || '',
+          icon: '/assets/rownaa-logo.png',
+          badge: '/assets/rownaa-logo.png',
+          tag: tag || `rownaa-${Date.now()}`,
+          renotify: true,
+          vibrate: [200, 100, 200],
+          data: { url: '/admin-notify.html' }
+        };
+        try {
+          if (swRegistration && swRegistration.showNotification) {
+            await swRegistration.showNotification(fullTitle, opts);
+            return;
+          }
+        } catch (_) {}
+        try {
+          new Notification(fullTitle, opts);
+        } catch (_) {}
+      }
+
+      function updateSoundButton() {
+        const btn = document.getElementById('btn-sound-toggle');
+        if (!btn) return;
+        btn.innerHTML = soundEnabled
+          ? '<i class="ph-bold ph-speaker-high"></i> Sound &amp; Vibrate: ON'
+          : '<i class="ph-bold ph-speaker-slash"></i> Sound &amp; Vibrate: OFF';
+      }
+
+      window.toggleSoundAlert = function () {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem('rownaa_admin_notify_sound', soundEnabled ? 'on' : 'off'); } catch (_) {}
+        updateSoundButton();
+        if (soundEnabled) playChimeAndVibrate();
+      };
+
+      function updatePermissionUI() {
+        const el = document.getElementById('perm-status-text');
+        if (!el) return;
+        if (!('Notification' in window)) {
+          el.textContent = 'Browser notifications unavailable on this device (in-app live feed active).';
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          el.textContent = 'Phone notifications ENABLED — alerts will pop up automatically.';
+          el.style.color = '#4ade80';
+        } else if (Notification.permission === 'denied') {
+          el.textContent = 'Notifications blocked in browser settings — allow them in Site Settings.';
+          el.style.color = '#f87171';
+        } else {
+          el.textContent = 'Tap "Enable Phone Alerts" to receive popups on your phone.';
+          el.style.color = '#fbbf24';
+        }
+      }
+
+      window.requestPhoneNotificationPermission = async function () {
+        if (!('Notification' in window)) {
+          alert('This browser does not support system notifications.');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        updatePermissionUI();
+        if (perm === 'granted') {
+          await fireSystemNotification('Phone Alerts Enabled', 'You will now receive live Rownaa Admin notifications.', 'rownaa-perm-ok', 'System');
+        }
+      };
+
+      window.sendTestPhoneAlert = async function () {
+        if ('Notification' in window && Notification.permission === 'default') {
+          await Notification.requestPermission();
+          updatePermissionUI();
+        }
+        await fireSystemNotification('Test Booking Alert', 'Airport Transfer #TEST-101 · ৳1,600 (Manual bKash verification pending)', `test-${Date.now()}`, 'Booking');
+      };
+
+      window.triggerInstallApp = async function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice.catch(() => {});
+          deferredPrompt = null;
+          return;
+        }
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const hint = document.getElementById('ios-install-hint');
+        if (isIos && hint) {
+          hint.style.display = 'block';
+        } else {
+          alert('To install on Android/Chrome: tap the browser menu (⋮) and choose "Install app" or "Add to Home screen".');
+        }
+      };
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      function renderFeed() {
+        const feed = document.getElementById('notif-feed');
+        if (!feed) return;
+        let unreadCount = 0;
+        let urgentCount = 0;
+        notificationsCache.forEach(n => {
+          if (!n.isRead) unreadCount++;
+          const cat = classifyNotification(n);
+          if (!n.isRead && (cat.key === 'payment' || cat.key === 'alert')) urgentCount++;
+        });
+        const unreadEl = document.getElementById('stat-unread');
+        unreadEl.textContent = String(unreadCount);
+        unreadEl.classList.toggle('blink-unread', unreadCount > 0);
+        document.getElementById('stat-total').textContent = String(notificationsCache.length);
+        document.getElementById('stat-critical').textContent = String(urgentCount);
+
+        const list = notificationsCache.filter(n => {
+          if (currentFilter === 'unread') return !n.isRead;
+          if (currentFilter === 'all') return true;
+          return classifyNotification(n).key === currentFilter;
+        });
+
+        if (list.length === 0) {
+          feed.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:28px;">No notifications in this category yet.</div>';
+          return;
+        }
+
+        feed.innerHTML = list.map((n, idx) => {
+          const cat = classifyNotification(n);
+          return `
+            <article class="notif-item ${n.isRead ? '' : 'unread'}" data-cat="${cat.key}" onclick="markOneRead('${escHtml(n.id)}')">
+              <div class="notif-head">
+                <span class="type-badge ${cat.cls}"><i class="ph-bold ${cat.icon}"></i> ${escHtml(cat.label)}</span>
+                <span class="notif-time">${escHtml(formatTimeAgo(n.createdAt))}</span>
+              </div>
+              <div class="notif-title">
+                ${n.isRead ? '' : '<span class="unread-dot"></span>'}
+                <span>${escHtml(n.title || 'Notification')}</span>
+              </div>
+              <div class="notif-msg">${escHtml(n.message || '')}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+                <button type="button" class="btn btn-sm" style="padding:4px 10px;font-size:0.74rem;" onclick="event.stopPropagation(); openNotifyTarget(${idx})">
+                  <i class="ph ph-arrow-square-out"></i> Open Section
+                </button>
+                <button type="button" class="btn btn-sm btn-danger" style="padding:4px 10px;font-size:0.74rem;" onclick="event.stopPropagation(); deleteOneNotify('${escHtml(n.id)}')">
+                  <i class="ph ph-trash"></i> Delete
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function getNotifyFilterParams() {
+        const params = new URLSearchParams();
+        const fromDate = document.getElementById('notify-from-date')?.value || '';
+        const toDate = document.getElementById('notify-to-date')?.value || '';
+        const search = (document.getElementById('notify-search')?.value || '').trim();
+        if (fromDate) params.set('fromDate', fromDate);
+        if (toDate) params.set('toDate', toDate);
+        if (search) params.set('search', search);
+        if (currentFilter === 'unread') params.set('status', 'unread');
+        else if (currentFilter !== 'all') params.set('type', currentFilter);
+        params.set('limit', '500');
+        return params;
+      }
+
+      window.resetNotifyFilters = function () {
+        if (document.getElementById('notify-from-date')) document.getElementById('notify-from-date').value = '';
+        if (document.getElementById('notify-to-date')) document.getElementById('notify-to-date').value = '';
+        if (document.getElementById('notify-search')) document.getElementById('notify-search').value = '';
+        loadNotifications(true);
+      };
+
+      window.openNotifyTarget = async function (idx) {
+        const list = notificationsCache.filter(n => {
+          if (currentFilter === 'unread') return !n.isRead;
+          if (currentFilter === 'all') return true;
+          return classifyNotification(n).key === currentFilter;
+        });
+        const n = list[idx];
+        if (!n) return;
+        await markOneRead(n.id);
+        const cat = classifyNotification(n);
+        const tabMap = { payment: 'pay', booking: 'books', registration: 'regs', alert: 'roles', system: 'notif' };
+        const tab = tabMap[cat.key] || 'notif';
+        window.location.href = `/admin-panel.html?tab=${encodeURIComponent(tab)}`;
+      };
+
+      window.loadNotifications = async function (manual) {
+        try {
+          const qs = getNotifyFilterParams().toString();
+          const res = await fetch(`/api/notifications?${qs}`, { credentials: 'include', headers: getAuthHeaders() });
+          if (res.status === 401 || res.status === 403) {
+            showLoginView();
+            return;
+          }
+          const data = await res.json();
+          const list = Array.isArray(data.notifications) ? data.notifications : [];
+          if (initialLoadDone && !manual) {
+            const fresh = list.filter(n => n.id && !seenIds.has(n.id) && !n.isRead);
+            for (const item of fresh.slice(0, 3)) {
+              const cat = classifyNotification(item);
+              await fireSystemNotification(item.title || 'New Alert', item.message || '', item.id, cat.label);
+            }
+          }
+          list.forEach(n => { if (n.id) seenIds.add(n.id); });
+          initialLoadDone = true;
+          notificationsCache = list;
+          renderFeed();
+        } catch (_) {}
+      };
+
+      window.markOneRead = async function (id) {
+        if (!id) return;
+        const target = notificationsCache.find(n => n.id === id);
+        if (target && !target.isRead) {
+          target.isRead = true;
+          renderFeed();
+          await fetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
+            method: 'PATCH', credentials: 'include', headers: getAuthHeaders()
+          }).catch(() => {});
+        }
+      };
+
+      window.markAllRead = async function () {
+        notificationsCache.forEach(n => { n.isRead = true; });
+        renderFeed();
+        await fetch('/api/notifications/read-all', {
+          method: 'PATCH', credentials: 'include', headers: getAuthHeaders()
+        }).catch(() => {});
+      };
+
+      window.deleteOneNotify = async function (id) {
+        if (!id || !confirm('Delete this notification?')) return;
+        notificationsCache = notificationsCache.filter(n => n.id !== id);
+        renderFeed();
+        await fetch(`/api/notifications/${encodeURIComponent(id)}`, {
+          method: 'DELETE', credentials: 'include', headers: getAuthHeaders()
+        }).catch(() => {});
+      };
+
+      window.clearFilteredNotifications = async function () {
+        const params = getNotifyFilterParams();
+        params.delete('limit');
+        const fromDate = params.get('fromDate') || '';
+        const toDate = params.get('toDate') || '';
+        const hasFilter = Boolean(fromDate || toDate || params.get('type') || params.get('status') || params.get('search'));
+        const msg = hasFilter
+          ? `Delete all notifications matching your current filter (${fromDate || 'start'} to ${toDate || 'today'})?`
+          : 'Delete ALL notifications?';
+        if (!confirm(msg)) return;
+        await fetch(`/api/notifications?${params.toString()}`, {
+          method: 'DELETE', credentials: 'include', headers: getAuthHeaders()
+        }).catch(() => {});
+        await loadNotifications(true);
+      };
+      window.clearAllNotifications = window.clearFilteredNotifications;
+
+      window.logoutAdminNotify = async function () {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include', headers: getAuthHeaders() }).catch(() => {});
+        try { localStorage.removeItem('rownaa_token'); localStorage.removeItem('rownaa_session_token'); } catch (_) {}
+        if (socket) { try { socket.disconnect(); } catch (_) {} socket = null; }
+        showLoginView();
+      };
+
+      function connectRealtimeSocket() {
+        if (typeof io !== 'function') return;
+        if (socket) { try { socket.disconnect(); } catch (_) {} }
+        let token = null;
+        try { token = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token'); } catch (_) {}
+        socket = io({ withCredentials: true, auth: token ? { token } : {} });
+
+        const pill = document.getElementById('socket-status-pill');
+        const txt = document.getElementById('socket-status-text');
+        socket.on('connect', () => {
+          if (pill) pill.classList.remove('offline');
+          if (txt) txt.textContent = 'Live';
+        });
+        socket.on('disconnect', () => {
+          if (pill) pill.classList.add('offline');
+          if (txt) txt.textContent = 'Reconnecting';
+        });
+
+        const handleLiveEvent = (fallbackTitle, fallbackType) => (payload) => {
+          loadNotifications(false);
+          if (payload && payload.title) {
+            const cat = classifyNotification({ title: payload.title, message: payload.message || '', type: payload.type || fallbackType });
+            fireSystemNotification(payload.title, payload.message || '', payload.id || `evt-${Date.now()}`, cat.label);
+          } else if (fallbackTitle) {
+            const cat = classifyNotification({ title: fallbackTitle, message: JSON.stringify(payload || {}).slice(0, 120), type: fallbackType });
+            fireSystemNotification(fallbackTitle, (payload && (payload.message || payload.bookingId || payload.customerName)) || 'Tap to view details', `evt-${Date.now()}`, cat.label);
+          }
+        };
+
+        socket.on('notification:new', handleLiveEvent(null, 'system'));
+        socket.on('booking:created', handleLiveEvent('New Booking Received', 'booking'));
+        socket.on('payment:submitted', handleLiveEvent('Manual Payment Submitted', 'payment'));
+        socket.on('driver:applied', handleLiveEvent('New Driver Application', 'registration'));
+        socket.on('owner:registered', handleLiveEvent('New Fleet Owner Registration', 'registration'));
+        socket.on('alert:created', handleLiveEvent('System Alert', 'alert'));
+      }
+
+      function showLoginView() {
+        document.getElementById('notify-login-view').style.display = 'block';
+        document.getElementById('notify-app-view').style.display = 'none';
+        document.getElementById('admin-account-label').textContent = 'Not signed in';
+      }
+
+      function showAppView(user) {
+        document.getElementById('notify-login-view').style.display = 'none';
+        document.getElementById('notify-app-view').style.display = 'block';
+        document.getElementById('admin-account-label').textContent = `${user.name || 'Admin'} (${user.email || user.username})`;
+        updateSoundButton();
+        updatePermissionUI();
+        if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches) {
+          document.getElementById('ios-install-hint').style.display = 'block';
+        }
+        loadNotifications(false);
+        connectRealtimeSocket();
+      }
+
+      document.getElementById('type-filter-chips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        document.querySelectorAll('#type-filter-chips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter || 'all';
+        renderFeed();
+      });
+
+      document.getElementById('notify-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('login-err');
+        const btn = document.getElementById('nl-submit-btn');
+        errEl.style.display = 'none';
+        btn.disabled = true;
+        try {
+          const username = document.getElementById('nl-username').value.trim();
+          const password = document.getElementById('nl-password').value;
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ username, password })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            errEl.textContent = data.error || 'Login failed.';
+            errEl.style.display = 'block';
+            btn.disabled = false;
+            return;
+          }
+          if (data.role !== 'admin') {
+            errEl.textContent = 'This portal is restricted to Admin accounts.';
+            errEl.style.display = 'block';
+            btn.disabled = false;
+            return;
+          }
+          if (data.token) {
+            try { localStorage.setItem('rownaa_token', data.token); } catch (_) {}
+          }
+          showAppView(data.user || { name: 'Admin', username });
+        } catch (_) {
+          errEl.textContent = 'Connection error signing in.';
+          errEl.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      async function boot() {
+        if ('serviceWorker' in navigator) {
+          try { swRegistration = await navigator.serviceWorker.register('/sw-notify.js'); } catch (_) {}
+        }
+        try {
+          const res = await fetch('/api/auth/me', { credentials: 'include', headers: getAuthHeaders() });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.user && data.user.role === 'admin') {
+              showAppView(data.user);
+              setInterval(() => loadNotifications(false), 20000);
+              return;
+            }
+          }
+        } catch (_) {}
+        showLoginView();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

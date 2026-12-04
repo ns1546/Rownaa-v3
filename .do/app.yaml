@@ -1,0 +1,54 @@
+name: rownaa-platform
+region: sgp
+services:
+  - name: web
+    github:
+      repo: ns1546/Rownaa-Website
+      branch: main
+      deploy_on_push: true
+    environment_slug: node-js
+    build_command: npm ci --omit=dev
+    run_command: npm start
+    http_port: 3000
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check:
+      http_path: /api/health
+      initial_delay_seconds: 15
+      period_seconds: 30
+      timeout_seconds: 5
+      success_threshold: 1
+      failure_threshold: 3
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_ENGINE
+        value: postgres
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_URL}
+      - key: APP_URL
+        value: ${APP_URL}
+      - key: ALLOWED_ORIGINS
+        value: ${APP_URL}
+      - key: JWT_SECRET
+        scope: RUN_TIME
+        type: SECRET
+        value: REPLACE_WITH_64_CHAR_RANDOM_HEX
+      - key: COOKIE_SECRET
+        scope: RUN_TIME
+        type: SECRET
+        value: REPLACE_WITH_64_CHAR_RANDOM_HEX
+      - key: KYC_ENCRYPTION_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: REPLACE_WITH_64_CHAR_RANDOM_HEX
+databases:
+  - name: db
+    engine: PG
+    version: "15"
+    production: false

@@ -1,120 +1,236 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rownaa - Invoice</title>
-<script type="module" src="https://unpkg.com/@phosphor-icons/web"></script>
-<style>
-  :root {
-    --bg-base: #111;
-    --bg-panel: #1A1A1A;
-    --text-primary: #FFF;
-    --text-secondary: #AAA;
-    --text-tertiary: #666;
-    --border-subtle: #222;
-    --accent: #E5FE40;
-    --font-sans: 'Inter', -apple-system, sans-serif;
-    --font-display: 'Outfit', sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-sans); }
-  body { background: var(--bg-base); color: var(--text-primary); padding: 40px; display: flex; justify-content: center; }
-  
-  .invoice-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); width: 100%; max-width: 800px; padding: 40px; border-radius: 8px; position: relative; }
-  
-  .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-subtle); padding-bottom: 24px; margin-bottom: 24px; }
-  .brand { font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: var(--text-primary); letter-spacing: -1px; }
-  .brand span { color: var(--accent); }
-  .status { font-weight: 700; color: var(--accent); font-size: 1.2rem; }
-  
-  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px; }
-  .meta-block h4 { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
-  .meta-block p { font-size: 1rem; line-height: 1.5; }
-  
-  .table { width: 100%; border-collapse: collapse; margin-bottom: 32px; }
-  .table th { text-align: left; padding: 12px; color: var(--text-secondary); font-size: 0.85rem; border-bottom: 1px solid var(--border-subtle); }
-  .table td { padding: 16px 12px; border-bottom: 1px solid var(--border-subtle); }
-  
-  .summary { width: 300px; margin-left: auto; }
-  .sum-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 0.9rem; }
-  .sum-total { border-top: 1px solid var(--border-subtle); margin-top: 8px; padding-top: 12px; font-size: 1.2rem; font-weight: 700; }
-  
-  .btn-print { position: absolute; top: 40px; right: 40px; background: var(--accent); color: #000; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; text-decoration: none; display: flex; gap: 8px; align-items: center; border:none; }
-  
-  @media print {
-    body { background: #FFF; color: #000; padding: 0; }
-    .invoice-card { border: none; box-shadow: none; padding: 0; }
-    .btn-print { display: none; }
-    :root {
-        --bg-panel: #FFF;
-        --text-primary: #000;
-        --text-secondary: #333;
-        --border-subtle: #CCC;
-        --accent: #000;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111315" />
+  <title>Trip invoice — Rownaa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/mobile-app.css?v=5" />
+  <link rel="stylesheet" href="css/uber-theme.css?v=4" />
+  <script src="js/mobile-ux.js?v=4" defer></script>
+  <style>
+    body.uber-theme.inv-body {
+      background: #f7f7f5;
+      color: #111315;
+      padding: 32px 20px 80px;
+      display: flex;
+      justify-content: center;
     }
-  }
-</style>
+    .invoice-card {
+      background: #ffffff;
+      border: 1px solid rgba(17, 19, 21, 0.1);
+      width: 100%;
+      max-width: 780px;
+      padding: 36px;
+      border-radius: 16px;
+      position: relative;
+      box-shadow: 0 6px 24px rgba(17, 19, 21, 0.04);
+    }
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(17, 19, 21, 0.09);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .inv-brand {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #111315;
+    }
+    .inv-status {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: #0a6847;
+      background: rgba(10, 104, 71, 0.09);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      display: inline-block;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+    .meta-block h4 {
+      color: #6e747c;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .meta-block p {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: #111315;
+    }
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 24px;
+    }
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .inv-table th {
+      text-align: left;
+      padding: 10px 12px;
+      color: #6e747c;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(17, 19, 21, 0.1);
+    }
+    .inv-table td {
+      padding: 14px 12px;
+      font-size: 0.875rem;
+      border-bottom: 1px solid rgba(17, 19, 21, 0.07);
+      font-variant-numeric: tabular-nums;
+    }
+    .summary {
+      width: 280px;
+      margin-left: auto;
+    }
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.875rem;
+      color: #4a4f56;
+      font-variant-numeric: tabular-nums;
+    }
+    .sum-total {
+      border-top: 1px solid rgba(17, 19, 21, 0.12);
+      margin-top: 8px;
+      padding-top: 12px;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #111315;
+    }
+    .btn-print {
+      background: #111315;
+      color: #ffffff;
+      padding: 0 14px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      border: none;
+    }
+    .btn-print:hover { background: #0a6847; }
+    .inv-mobile-bar { display: none; }
+    .inv-lookup-row { display: flex; gap: 8px; max-width: 400px; margin: 0 auto; flex-wrap: wrap; }
+    .inv-lookup-row input { flex: 1 1 200px; min-width: 0; height: 42px; font-size: 16px; }
+    .inv-lookup-row button { height: 42px; flex: 0 0 auto; }
+
+    @media (max-width: 768px) {
+      body.uber-theme.inv-body { padding: 14px 14px calc(86px + env(safe-area-inset-bottom)); }
+      .invoice-card { padding: 20px 16px; }
+      .btn-print { display: none; }
+      .summary { width: 100%; margin-left: 0; }
+      .meta-grid { grid-template-columns: 1fr; gap: 14px; }
+      .inv-mobile-bar {
+        display: flex !important;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 940;
+        background: #ffffff;
+        border-top: 1px solid rgba(17, 19, 21, 0.1);
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        gap: 10px;
+      }
+      .inv-mobile-btn {
+        flex: 1;
+        height: 44px;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .inv-mobile-btn.back { background: #f2f2ef; color: #111315; border: 1px solid rgba(17,19,21,0.1); }
+      .inv-mobile-btn.print { background: #0a6847; color: #ffffff; border: none; }
+    }
+    @media print {
+      body.uber-theme.inv-body { background: #ffffff; padding: 0; }
+      .invoice-card { border: none; box-shadow: none; padding: 0; }
+      .btn-print, .inv-mobile-bar { display: none !important; }
+    }
+  </style>
 </head>
-<body>
+<body class="uber-theme inv-body">
 
 <div class="invoice-card" id="invoiceArea">
-  <button class="btn-print" onclick="window.print()"><i class="ph ph-printer"></i> Print</button>
-  
-  <div class="header">
+  <div class="inv-header">
     <div>
-      <h1 class="brand" style="margin:0;">ROWNAA<span>®</span></h1>
-      <div style="color:var(--text-secondary); margin-top:4px;">Invoice / Receipt</div>
+      <h1 class="inv-brand">Rownaa</h1>
+      <div style="color:#4a4f56; font-size:0.875rem; margin-top:2px;">Official trip receipt</div>
     </div>
-    <div style="text-align:right">
-      <div class="status" id="inv-status">PAID</div>
-      <div style="color:var(--text-secondary); font-size:0.9rem; margin-top:4px;">Date: <span id="inv-date"></span></div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div style="text-align:right">
+        <div class="inv-status" id="inv-status">PAID</div>
+        <div style="color:#6e747c; font-size:0.8125rem; margin-top:4px;">Date: <span id="inv-date"></span></div>
+      </div>
+      <button type="button" class="btn-print" onclick="window.print()">Print</button>
     </div>
   </div>
-  
+
   <div class="meta-grid">
     <div class="meta-block">
-      <h4>Billed To</h4>
-      <p id="inv-customer">
-        Name<br>
-        Email
-      </p>
+      <h4>Billed to</h4>
+      <p id="inv-customer">Name<br>Contact</p>
     </div>
     <div class="meta-block">
-      <h4>Booking Reference</h4>
-      <p id="inv-ref">#BK-XXXX<br>Service Type</p>
+      <h4>Booking reference</h4>
+      <p id="inv-ref" style="font-family:var(--font-mono);">#BK-XXXX<br>Service</p>
     </div>
   </div>
-  
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Description</th>
-        <th>Date & Time</th>
-        <th>Amount</th>
-      </tr>
-    </thead>
-    <tbody id="inv-items">
-      <!-- Injected by JS -->
-    </tbody>
-  </table>
-  
+
+  <div class="table-scroll-wrap">
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Date and time</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody id="inv-items"></tbody>
+    </table>
+  </div>
+
   <div class="summary">
     <div class="sum-row">
       <span>Subtotal</span>
       <span id="inv-subtotal">৳0</span>
     </div>
-    <div class="sum-row" style="color:var(--text-secondary)">
+    <div class="sum-row">
       <span id="inv-vat-label">VAT (5%)</span>
       <span id="inv-vat">৳0</span>
     </div>
     <div class="sum-row sum-total">
-      <span>Total Payable</span>
+      <span>Total payable</span>
       <span id="inv-total">৳0</span>
     </div>
   </div>
-  
-  <div style="margin-top:64px; text-align:center; color:var(--text-secondary); font-size:0.85rem;">
-    Thank you for riding with Rownaa. For support, contact info@rownaa.com.
+
+  <div id="inv-footer-identity" style="margin-top:40px; padding-top:16px; border-top:1px solid rgba(17,19,21,0.08); text-align:center; color:#6e747c; font-size:0.8125rem;">
+    Rownaa Mobility · Official Digital Tax Invoice
   </div>
 </div>
 
@@ -127,63 +243,75 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     const urlParams = new URLSearchParams(window.location.search);
-    const id = urlParams.get('id');
-    
-    if(!id || !window.BookingsManager) {
-        document.getElementById('invoiceArea').innerHTML = `
-          <div style="text-align:center; padding: 40px 20px;">
-            <i class="ph ph-receipt" style="font-size: 3rem; color: var(--accent); margin-bottom: 16px; display:inline-block;"></i>
-            <h2 style="margin-bottom: 8px;">Rownaa Invoice Lookup</h2>
-            <p style="color:var(--text-secondary); margin-bottom: 24px;">Please enter your Booking ID to view and download your verified receipt.</p>
-            <div style="display:flex; gap:8px; max-width:400px; margin: 0 auto;">
-              <input type="text" id="manual-inv-id" placeholder="Enter Booking ID" style="background:var(--bg-base); border:1px solid var(--border-subtle); padding:10px 14px; border-radius:6px; color:#fff; width:100%; outline:none;" />
-              <button type="button" id="btn-manual-inv-lookup" style="background:var(--accent); color:#000; font-weight:700; border:none; padding:10px 18px; border-radius:6px; cursor:pointer;">Lookup</button>
-            </div>
-            <div style="margin-top:24px;">
-              <a href="customer-panel.html" style="color:var(--accent); text-decoration:underline; font-size:0.9rem;">Return to Customer Portal →</a>
-            </div>
+    const id = urlParams.get('id') || urlParams.get('bookingId');
+
+    if (!id || !window.BookingsManager) {
+      document.getElementById('invoiceArea').innerHTML = `
+        <div style="text-align:center; padding: 32px 16px;">
+          <h2 style="margin-bottom: 6px; font-size:1.35rem;">Invoice lookup</h2>
+          <p style="color:#4a4f56; margin-bottom: 20px; font-size:0.875rem;">Enter your Booking ID to view and print your trip receipt.</p>
+          <div class="inv-lookup-row">
+            <input type="text" id="manual-inv-id" placeholder="Booking ID" style="background:#f2f2ef; border:1px solid rgba(17,19,21,0.12); padding:0 12px; border-radius:8px; color:#111315; outline:none;" />
+            <button type="button" id="btn-manual-inv-lookup" style="background:#0a6847; color:#ffffff; font-weight:500; border:none; padding:0 18px; border-radius:8px; cursor:pointer;">Lookup</button>
           </div>
-        `;
-        const lookupBtn = document.getElementById('btn-manual-inv-lookup');
-        if (lookupBtn) {
-          lookupBtn.addEventListener('click', () => {
-            const val = document.getElementById('manual-inv-id')?.value.trim();
-            if (val) window.location.href = 'invoice.html?id=' + encodeURIComponent(val);
-          });
-        }
-        return;
+          <div style="margin-top:20px;">
+            <a href="customer-panel.html" style="color:#0a6847; font-size:0.875rem; font-weight:500;">Return to customer portal →</a>
+          </div>
+        </div>
+      `;
+      const lookupBtn = document.getElementById('btn-manual-inv-lookup');
+      if (lookupBtn) {
+        lookupBtn.addEventListener('click', () => {
+          const val = document.getElementById('manual-inv-id')?.value.trim();
+          if (val) window.location.href = 'invoice.html?id=' + encodeURIComponent(val);
+        });
+      }
+      return;
     }
 
     const b = await window.BookingsManager.getById(id);
-    if(!b) {
-        const isAuthRequired = window.BookingsManager.lastErrorStatus === 401 || window.BookingsManager.lastErrorStatus === 403;
-        const redirectTarget = 'invoice.html?id=' + encodeURIComponent(id);
-        document.getElementById('invoiceArea').innerHTML = isAuthRequired ? `
-          <div style="text-align:center; padding: 40px 20px;">
-            <i class="ph ph-lock-key" style="font-size: 3rem; color: var(--accent); margin-bottom: 16px; display:inline-block;"></i>
-            <h2 style="margin-bottom: 8px;">Sign In Required</h2>
-            <p style="color:var(--text-secondary); margin-bottom: 24px;">Please sign in to your Rownaa account to view invoice #${escHtml(id)}.</p>
-            <a href="login-sliding.html?redirect=${encodeURIComponent(redirectTarget)}" style="background:var(--accent); color:#000; font-weight:700; padding:10px 20px; border-radius:6px; text-decoration:none; display:inline-block;">Sign In to View Invoice</a>
-          </div>
-        ` : `
-          <div style="text-align:center; padding: 40px 20px;">
-            <i class="ph ph-warning-circle" style="font-size: 3rem; color: var(--accent); margin-bottom: 16px; display:inline-block;"></i>
-            <h2 style="margin-bottom: 8px;">Booking Not Found</h2>
-            <p style="color:var(--text-secondary); margin-bottom: 24px;">No reservation records found matching ID "${escHtml(id)}".</p>
-            <a href="customer-panel.html" style="background:var(--accent); color:#000; font-weight:700; padding:10px 20px; border-radius:6px; text-decoration:none; display:inline-block;">View My Bookings</a>
-          </div>
-        `;
-        return;
+    if (!b) {
+      const errStatus = window.BookingsManager.lastErrorStatus;
+      const isAuthRequired = errStatus === 401 || errStatus === 403;
+      const isServerOrNetErr = errStatus === 0 || (errStatus >= 500);
+      const redirectTarget = 'invoice.html?id=' + encodeURIComponent(id);
+      document.getElementById('invoiceArea').innerHTML = isAuthRequired ? `
+        <div style="text-align:center; padding: 32px 16px;">
+          <h2 style="margin-bottom: 6px;">Sign in required</h2>
+          <p style="color:#4a4f56; margin-bottom: 20px; font-size:0.875rem;">Please log in to your Rownaa account to view invoice #${escHtml(id)}.</p>
+          <a href="login-sliding.html?redirect=${encodeURIComponent(redirectTarget)}" style="background:#0a6847; color:#ffffff; font-weight:500; padding:10px 20px; border-radius:8px; display:inline-block;">Log in to view invoice</a>
+        </div>
+      ` : isServerOrNetErr ? `
+        <div style="text-align:center; padding: 32px 16px;">
+          <h2 style="margin-bottom: 6px;">Unable to load invoice</h2>
+          <p style="color:#4a4f56; margin-bottom: 20px; font-size:0.875rem;">${escHtml(window.BookingsManager.lastErrorMessage || 'Could not reach the server. Please retry in a moment.')}</p>
+          <button type="button" onclick="window.location.reload()" style="background:#0a6847; color:#ffffff; font-weight:500; padding:10px 20px; border-radius:8px; border:none; cursor:pointer;">Retry</button>
+        </div>
+      ` : `
+        <div style="text-align:center; padding: 32px 16px;">
+          <h2 style="margin-bottom: 6px;">Booking not found</h2>
+          <p style="color:#4a4f56; margin-bottom: 20px; font-size:0.875rem;">No reservation records found matching ID "${escHtml(id)}".</p>
+          <a href="customer-panel.html" style="background:#0a6847; color:#ffffff; font-weight:500; padding:10px 20px; border-radius:8px; display:inline-block;">View my bookings</a>
+        </div>
+      `;
+      return;
     }
-    
+
     document.getElementById('inv-date').textContent = new Date().toLocaleDateString();
     document.getElementById('inv-customer').innerHTML = `<b>${escHtml(b.customerName || 'Valued Customer')}</b><br>${escHtml(b.customerPhone || b.customerEmail || 'Contact on file')}`;
-    document.getElementById('inv-ref').innerHTML = `<b>${escHtml(String(b.id || '').slice(0, 8).toUpperCase())}</b><br>${escHtml((b.service || 'Rental').toUpperCase())}`;
-    
+    const payMetaLine = b.paymentMethod
+      ? `<br><span style="color:#4a4f56;font-size:0.78rem;">Method: ${escHtml(b.paymentMethod)}${b.transactionRef ? ' · Ref: ' + escHtml(b.transactionRef) : ''}</span>`
+      : '';
+    document.getElementById('inv-ref').innerHTML = `<b>${escHtml(String(b.id || '').slice(0, 8).toUpperCase())}</b><br>${escHtml((b.service || 'Rental').toUpperCase())}${payMetaLine}`;
+
     if (b.quoteStatus === 'awaiting_quote') document.getElementById('inv-status').textContent = 'AWAITING QUOTE';
-    else if (b.status === 'Pending') document.getElementById('inv-status').textContent = 'PAYMENT DUE';
+    else if (b.paymentStatus === 'paid') document.getElementById('inv-status').textContent = 'PAID';
+    else if (b.paymentStatus === 'pending_verification') document.getElementById('inv-status').textContent = 'PENDING VERIFICATION';
+    else if (b.paymentStatus === 'rejected') document.getElementById('inv-status').textContent = 'PAYMENT REJECTED';
     else if (b.status === 'Cancelled') document.getElementById('inv-status').textContent = 'CANCELLED';
-    else document.getElementById('inv-status').textContent = 'PAID (CONFIRMED)';
+    else if (b.paymentMode === 'cash' || String(b.paymentMethod || '').toLowerCase().includes('cash')) document.getElementById('inv-status').textContent = 'CASH ON COMPLETION';
+    else if (b.status === 'Pending' || (b.paymentStatus || 'unpaid') === 'unpaid') document.getElementById('inv-status').textContent = 'PAYMENT DUE';
+    else document.getElementById('inv-status').textContent = 'CONFIRMED';
 
     const isAmbulance = b.serviceType === 'ambulance' || String(b.service || '').toLowerCase().includes('ambulance');
     const isEventWedding = b.serviceType === 'event_wedding' || String(b.service || '').toLowerCase().includes('event') || String(b.service || '').toLowerCase().includes('wedding');
@@ -192,13 +320,9 @@
     const hasExplicitCustomerTotal = b.customerTotalPrice !== undefined && b.customerTotalPrice !== null && !isNaN(Number(b.customerTotalPrice));
 
     let total = 0;
-    if (hasExplicitCustomerTotal) {
-      total = Number(b.customerTotalPrice);
-    } else if (hasExplicitCarFare) {
-      total = Number(b.carFare) + decCharge;
-    } else {
-      total = parseInt(String(b.price || '0').replace(/[^0-9]/g, ''), 10) || 0;
-    }
+    if (hasExplicitCustomerTotal) total = Number(b.customerTotalPrice);
+    else if (hasExplicitCarFare) total = Number(b.carFare) + decCharge;
+    else total = parseInt(String(b.price || '0').replace(/[^0-9]/g, ''), 10) || 0;
 
     const vatLabelEl = document.getElementById('inv-vat-label');
     let base = total;
@@ -207,80 +331,58 @@
 
     if (isAmbulance) {
       if (vatLabelEl) vatLabelEl.textContent = 'VAT (0%)';
-      base = total;
-      vat = 0;
       itemsHtml = `
         <tr>
-          <td>
-            <b>${escHtml(b.vehicle || b.service || 'Ambulance Service')}</b><br>
-            <span style="color:var(--text-secondary);font-size:0.85rem">Route: ${escHtml(b.pickupLocation || 'Pickup')} → ${escHtml(b.dropoffLocation || 'Hospital')}</span>
-          </td>
+          <td><b>${escHtml(b.vehicle || b.service || 'Ambulance Service')}</b><br><span style="color:#4a4f56;font-size:0.8125rem">Route: ${escHtml(b.pickupLocation || 'Pickup')} → ${escHtml(b.dropoffLocation || 'Hospital')}</span></td>
           <td>${escHtml(b.dateTime || 'Immediate')}</td>
           <td>৳${total.toLocaleString()}</td>
-        </tr>
-      `;
+        </tr>`;
     } else if (isEventWedding) {
       if (vatLabelEl) vatLabelEl.textContent = 'VAT (0%)';
       const carFare = hasExplicitCarFare ? Number(b.carFare) : Math.max(0, total - decCharge);
       base = carFare + decCharge;
-      vat = 0;
       if (b.quoteStatus === 'awaiting_quote') {
-        itemsHtml = `
-          <tr>
-            <td>
-              <b>${escHtml(b.vehicle || b.service || 'Event & Wedding Fleet')}</b><br>
-              <span style="color:var(--text-secondary);font-size:0.85rem">Route: ${escHtml(b.pickupLocation || 'Pickup')} → ${escHtml(b.dropoffLocation || 'Venue')}</span>
-            </td>
-            <td>${escHtml(b.dateTime || 'Scheduled')}</td>
-            <td>Awaiting Quote</td>
-          </tr>
-        `;
+        itemsHtml = `<tr><td><b>${escHtml(b.vehicle || b.service || 'Event & Wedding Fleet')}</b><br><span style="color:#4a4f56;font-size:0.8125rem">Route: ${escHtml(b.pickupLocation || 'Pickup')} → ${escHtml(b.dropoffLocation || 'Venue')}</span></td><td>${escHtml(b.dateTime || 'Scheduled')}</td><td>Awaiting quote</td></tr>`;
       } else {
-        itemsHtml = `
-          <tr>
-            <td>
-              <b>${escHtml(b.vehicle || 'Event & Wedding Fleet')}</b><br>
-              <span style="color:var(--text-secondary);font-size:0.85rem">Car Fare · Route: ${escHtml(b.pickupLocation || 'Pickup')} → ${escHtml(b.dropoffLocation || 'Venue')}</span>
-            </td>
-            <td>${escHtml(b.dateTime || 'Scheduled')}</td>
-            <td>৳${carFare.toLocaleString()}</td>
-          </tr>
-        `;
+        itemsHtml = `<tr><td><b>${escHtml(b.vehicle || 'Event & Wedding Fleet')}</b><br><span style="color:#4a4f56;font-size:0.8125rem">Route: ${escHtml(b.pickupLocation || 'Pickup')} → ${escHtml(b.dropoffLocation || 'Venue')}</span></td><td>${escHtml(b.dateTime || 'Scheduled')}</td><td>৳${carFare.toLocaleString()}</td></tr>`;
         if (decCharge > 0) {
-          itemsHtml += `
-            <tr>
-              <td>
-                <b>Floral Car Decoration (${escHtml((b.decorationTier || 'standard').toUpperCase())})</b><br>
-                <span style="color:var(--text-secondary);font-size:0.85rem">100% Advance Payable</span>
-              </td>
-              <td>${escHtml(b.dateTime || 'Scheduled')}</td>
-              <td>৳${decCharge.toLocaleString()}</td>
-            </tr>
-          `;
+          itemsHtml += `<tr><td><b>Floral Car Decoration (${escHtml((b.decorationTier || 'standard').toUpperCase())})</b><br><span style="color:#4a4f56;font-size:0.8125rem">100% advance</span></td><td>${escHtml(b.dateTime || 'Scheduled')}</td><td>৳${decCharge.toLocaleString()}</td></tr>`;
         }
       }
     } else {
-      if (vatLabelEl) vatLabelEl.textContent = 'VAT (5%)';
-      if (!total) total = 2500;
-      base = Math.round(total / 1.05);
+      let vatPct = 5;
+      try {
+        const sr = await fetch('/api/settings');
+        if (sr.ok) {
+          const sd = await sr.json();
+          const fin = sd?.settings?.financials;
+          if (fin) vatPct = fin.vatEnabled === false ? 0 : Number(fin.vatPercent ?? 5);
+          const idt = sd?.settings?.identity;
+          const footerEl = document.getElementById('inv-footer-identity');
+          if (footerEl && idt) {
+            const parts = [idt.companyName || 'Rownaa Mobility'];
+            if (idt.supportEmail) parts.push(`Support: ${idt.supportEmail}`);
+            if (idt.supportPhone) parts.push(idt.supportPhone);
+            footerEl.textContent = parts.join(' · ');
+          }
+        }
+      } catch (_) {}
+      if (vatLabelEl) vatLabelEl.textContent = `VAT (${vatPct}%)`;
+      base = vatPct > 0 ? Math.round(total / (1 + vatPct / 100)) : total;
       vat = total - base;
-      itemsHtml = `
-        <tr>
-          <td>
-            <b>${escHtml(b.vehicle || 'Assigned Vehicle')}</b><br>
-            <span style="color:var(--text-secondary);font-size:0.85rem">Zone: ${escHtml(b.zone || b.pickupLocation || 'N/A')}</span>
-          </td>
-          <td>${escHtml(b.dateTime || '')}</td>
-          <td>৳${base.toLocaleString()}</td>
-        </tr>
-      `;
+      itemsHtml = `<tr><td><b>${escHtml(b.vehicle || 'Assigned Vehicle')}</b><br><span style="color:#4a4f56;font-size:0.8125rem">Zone: ${escHtml(b.zone || b.pickupLocation || 'Dhaka')}</span></td><td>${escHtml(b.dateTime || '')}</td><td>${total > 0 ? '৳' + base.toLocaleString() : 'Pending fare'}</td></tr>`;
     }
-    
+
     document.getElementById('inv-items').innerHTML = itemsHtml;
-    document.getElementById('inv-subtotal').textContent = b.quoteStatus === 'awaiting_quote' ? 'Pending Quote' : `৳${base.toLocaleString()}`;
-    document.getElementById('inv-vat').textContent = `৳${vat.toLocaleString()}`;
-    document.getElementById('inv-total').textContent = b.quoteStatus === 'awaiting_quote' ? 'Pending Quote' : `৳${total.toLocaleString()}`;
+    document.getElementById('inv-subtotal').textContent = b.quoteStatus === 'awaiting_quote' ? 'Pending quote' : `৳${base.toLocaleString()}`;
+    document.getElementById('inv-vat').textContent = b.quoteStatus === 'awaiting_quote' ? 'Pending quote' : `৳${vat.toLocaleString()}`;
+    document.getElementById('inv-total').textContent = b.quoteStatus === 'awaiting_quote' ? 'Pending quote' : `৳${total.toLocaleString()}`;
   });
 </script>
+
+<div class="inv-mobile-bar" id="inv-mobile-bar">
+  <a href="customer-panel.html" class="inv-mobile-btn back">Back</a>
+  <button type="button" class="inv-mobile-btn print" onclick="window.print()">Print invoice</button>
+</div>
 </body>
 </html>

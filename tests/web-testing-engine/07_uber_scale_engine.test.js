@@ -292,4 +292,101 @@ describe('PILLAR 6: ENTERPRISE UBER / PATHAO SCALE ENGINE', () => {
             expect(res.body.fareBreakdown.estimatedTotal).toBeGreaterThan(0);
         });
     });
+
+    // =========================================================================
+    // 6.7 ENTERPRISE MAP ROUTING, QUERY ALIASES & ADMIN GOVERNANCE
+    // =========================================================================
+    describe('6.7 Enterprise Map Routing & Admin Role Governance', () => {
+        let adminCookie;
+
+        beforeAll(async () => {
+            const loginRes = await request(app)
+                .post('/api/auth/login')
+                .send({ username: 'admin', password: process.env.SEED_ADMIN_PASSWORD || 'admin123' });
+            adminCookie = loginRes.headers['set-cookie'];
+        });
+
+        afterAll(async () => {
+            if (adminCookie) {
+                await request(app)
+                    .put('/api/settings')
+                    .set('Cookie', adminCookie)
+                    .send({
+                        maps: {
+                            enabled: true,
+                            defaultLayer: 'google_streets',
+                            roles: { public: true, customer: true, driver: true, owner: true, admin: true },
+                            features: {
+                                autocompleteSearch: true,
+                                routeDistanceCalc: true,
+                                tapToPinOnMap: true,
+                                gpsCurrentLocation: true,
+                                liveCarMarkers: true,
+                                satelliteHybridView: true
+                            },
+                            dailySearchLimit: 100
+                        }
+                    });
+            }
+        });
+
+        test('POST /api/dispatch/route returns pickup/dropoff coordinates, road distance, ETA and polyline', async () => {
+            const res = await request(app)
+                .post('/api/dispatch/route')
+                .send({
+                    pickupLocation: 'Gulshan 2 Circle, Dhaka',
+                    dropoffLocation: 'Hazrat Shahjalal International Airport'
+                });
+
+            expect(res.status).toBe(200);
+            expect(res.body.success).toBe(true);
+            expect(res.body.route.pickup).toBeDefined();
+            expect(res.body.route.dropoff).toBeDefined();
+            expect(res.body.route.distanceKm).toBeGreaterThan(4);
+            expect(res.body.route.estimatedMinutes).toBeGreaterThan(8);
+            expect(Array.isArray(res.body.route.polyline)).toBe(true);
+            expect(res.body.route.polyline.length).toBeGreaterThanOrEqual(2);
+        });
+
+        test('GET /api/dispatch/geocode expands common Bangladesh spelling aliases cleanly', async () => {
+            const res = await request(app)
+                .get('/api/dispatch/geocode?q=chittagong');
+
+            expect(res.status).toBe(200);
+            expect(res.body.success).toBe(true);
+            expect(Array.isArray(res.body.results)).toBe(true);
+            expect(res.body.results.length).toBeGreaterThan(0);
+            expect(res.body.results.some(r => String(r.name + r.area).toLowerCase().includes('chattogram'))).toBe(true);
+        });
+
+        test('Admin can disable maps globally or per feature via PUT /api/settings and block non-admin geo access', async () => {
+            if (!adminCookie) return;
+            const offRes = await request(app)
+                .put('/api/settings')
+                .set('Cookie', adminCookie)
+                .send({ maps: { enabled: false } });
+            expect(offRes.status).toBe(200);
+            expect(offRes.body.settings.maps.enabled).toBe(false);
+
+            const blockedPub = await request(app).get('/api/dispatch/geocode?q=gulshan');
+            expect(blockedPub.status).toBe(403);
+
+            const adminAllowed = await request(app)
+                .get('/api/dispatch/geocode?q=gulshan')
+                .set('Cookie', adminCookie);
+            expect(adminAllowed.status).toBe(200);
+
+            const featOffRes = await request(app)
+                .put('/api/settings')
+                .set('Cookie', adminCookie)
+                .send({ maps: { enabled: true, features: { routeDistanceCalc: false } } });
+            expect(featOffRes.status).toBe(200);
+            expect(featOffRes.body.settings.maps.features.routeDistanceCalc).toBe(false);
+
+            const blockedRoute = await request(app)
+                .post('/api/dispatch/route')
+                .send({ pickupLocation: 'Gulshan 2', dropoffLocation: 'Banani' });
+            expect(blockedRoute.status).toBe(403);
+        });
+    });
 });

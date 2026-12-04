@@ -198,7 +198,8 @@ class PricingRepository {
 
     _deepMerge(target, source) {
         const out = { ...target };
-        for (const key of Object.keys(source)) {
+        for (const key of Object.keys(source || {})) {
+            if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
             if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
                 out[key] = this._deepMerge(target[key] || {}, source[key]);
             } else {

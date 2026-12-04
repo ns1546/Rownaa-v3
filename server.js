@@ -5,7 +5,13 @@ const app = require('./src/app');
 const { PORT, NODE_ENV, JWT_SECRET, ALLOWED_ORIGINS } = require('./src/config/env');
 const bookingsService = require('./src/modules/bookings/bookings.service');
 const driversService = require('./src/modules/drivers/drivers.service');
+const paymentsService = require('./src/modules/payments/payments.service');
 const eventBus = require('./src/infrastructure/eventBus');
+const db = require('./src/config/db');
+const backupManager = require('./src/infrastructure/backupManager');
+const emailService = require('./src/infrastructure/emailService');
+const authService = require('./src/modules/auth/auth.service');
+const { resolveVerifiedSession } = require('./src/middlewares/authGuard');
 
 const server = http.createServer(app);
 
@@ -25,8 +31,8 @@ const io = new SocketIOServer(server, {
     }
 });
 
-// Parse JWT from Socket.IO cookie or auth handshake
-function extractSocketUser(socket) {
+// Parse and verify JWT from Socket.IO cookie or auth handshake against live DB session & tokenVersion
+async function extractSocketUser(socket) {
     try {
         let token = socket.handshake?.auth?.token || null;
         if (!token && socket.handshake?.headers?.cookie) {
@@ -35,20 +41,21 @@ function extractSocketUser(socket) {
             if (match) token = decodeURIComponent(match[1]);
         }
         if (!token) return null;
-        return jwt.verify(token, JWT_SECRET);
+        return await resolveVerifiedSession(token);
     } catch (_) {
         return null;
     }
 }
 
-io.use((socket, next) => {
-    socket.user = extractSocketUser(socket);
+io.use(async (socket, next) => {
+    socket.user = await extractSocketUser(socket);
     next();
 });
 
 // Inject IO into services & EventBus
 bookingsService.setSocketIO(io);
 driversService.setSocketIO(io);
+paymentsService.setSocketIO(io);
 eventBus.setSocketIO(io);
 
 io.on('connection', (socket) => {
@@ -60,6 +67,9 @@ io.on('connection', (socket) => {
         socket.join(`user_${socket.user.userId}`);
         if (socket.user.role === 'owner') {
             socket.join(`owner_${socket.user.userId}`);
+            socket.join(`driver_${socket.user.userId}`);
+        } else if (socket.user.role === 'driver') {
+            socket.join(`driver_${socket.user.userId}`);
         } else if (socket.user.role === 'admin') {
             socket.join('admin');
         }
@@ -87,27 +97,49 @@ io.on('connection', (socket) => {
 });
 
 if (require.main === module) {
-    server.listen(PORT, () => {
-        console.log('================================================================');
-        console.log(`🚀 ROWNAA ENTERPRISE ENGINE ACTIVE`);
-        console.log(`📡 HTTP Server & REST API: http://127.0.0.1:${PORT}`);
-        console.log(`⚡ WebSocket Server: Ready for real-time fleet events`);
-        console.log(`🔒 Security: HttpOnly Cookies, Helmet, CORS, Rate Limit, BCrypt`);
-        console.log(`💾 Database: SQLite3 persistence connected at rownaa.db`);
-        console.log('================================================================');
-    });
+    (async () => {
+        try {
+            const dbCheck = await db.verifyConnection();
+            backupManager.startScheduler();
+            const authStatus = await authService.getAuthProviders();
 
-    // Graceful Shutdown Handler
+            server.listen(PORT, () => {
+                console.log('================================================================');
+                console.log(`🚀 ROWNAA ENTERPRISE ENGINE ACTIVE (${NODE_ENV})`);
+                console.log(`📡 HTTP Server & REST API: http://127.0.0.1:${PORT}`);
+                console.log(`⚡ WebSocket Server: Ready for real-time fleet events`);
+                console.log(`💾 Primary Database: ${dbCheck.engine}`);
+                console.log(`🛡️  Hot Backups: Automated scheduler active`);
+                console.log(`📧 Official Email (SMTP): ${emailService.isConfigured() ? 'Configured' : 'NOT CONFIGURED (Set SMTP_* in .env)'}`);
+                console.log(`🔑 Google OAuth Sign-In: ${authStatus.googleEnabled ? 'Configured' : 'NOT CONFIGURED (Set GOOGLE_CLIENT_ID in .env)'}`);
+                console.log('================================================================');
+            });
+        } catch (err) {
+            console.error('[FATAL] Startup failed:', err.message);
+            process.exit(1);
+        }
+    })();
+
+    // Graceful Shutdown Handler (checkpoints SQLite WAL before exit)
     const shutdown = () => {
         console.log('\n[Server] Gracefully shutting down...');
-        server.close(() => {
-            console.log('[Server] HTTP and Socket server closed.');
+        backupManager.stopScheduler();
+        server.close(async () => {
+            try { await db.close(); } catch (_) {}
+            console.log('[Server] HTTP, Socket & Database closed cleanly.');
             process.exit(0);
         });
     };
 
     process.on('SIGTERM', shutdown);
     process.on('SIGINT', shutdown);
+    process.on('unhandledRejection', (reason) => {
+        console.error('[Server] Unhandled Promise Rejection:', reason?.message || reason);
+    });
+    process.on('uncaughtException', (err) => {
+        console.error('[Server] Uncaught Exception:', err?.message || err);
+        shutdown();
+    });
 }
 
 module.exports = server;

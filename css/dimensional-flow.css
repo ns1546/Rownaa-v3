@@ -1,0 +1,971 @@
+/* ==========================================================================
+   ROWNAA DIMENSIONAL WORKFLOW SECTION (Scoped to .af-experience)
+   Inspired by GSAP 3D ScrollTrigger Workflow Deck, themed for Rownaa (#0c0a09 + Figtree + Emerald)
+   ========================================================================== */
+.af-experience {
+  --af-background: #ffffff;
+  --af-foreground: #1c1917;
+  --af-muted: #57534e;
+  --af-border: rgba(28, 25, 23, 0.12);
+  --af-panel: #ffffff;
+  --af-panel-ink: #1c1917;
+  --af-panel-muted: #57534e;
+  --af-canvas: #f8faf9;
+  --af-depth: rgba(28, 25, 23, 0.08);
+  --af-signal: #0a6847;
+  --af-code-purple: #6d28d9;
+  --af-code-blue: #0a6847;
+  --af-code-gold: #b45309;
+  --mint: #0a6847;
+  --accent: #0a6847;
+
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+  font-family: var(--font-body, 'Figtree', sans-serif);
+  color: var(--af-foreground);
+  background: var(--af-background);
+  border-top: 1px solid rgba(28, 25, 23, 0.1);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.1);
+  color-scheme: light;
+}
+
+.af-experience *,
+.af-experience *::before,
+.af-experience *::after {
+  box-sizing: border-box;
+}
+
+.af-experience a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.af-experience button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+}
+
+.af-experience svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+}
+
+.af-experience .viewport {
+  height: 100svh;
+  min-height: 650px;
+  position: relative;
+  overflow: clip;
+}
+
+.af-experience .scene {
+  position: absolute;
+  inset: 0;
+}
+
+.af-experience .ambient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 74% 58%, rgba(10, 104, 71, 0.08), transparent 55%),
+    linear-gradient(135deg, #f5f9f7 0%, #ffffff 62%);
+  pointer-events: none;
+}
+
+.af-experience .intro {
+  position: absolute;
+  left: 6%;
+  top: 22%;
+  z-index: 5;
+  max-width: 600px;
+}
+
+.af-experience .eyebrow {
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--af-muted);
+  margin: 0 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.af-experience .eyebrow > span {
+  width: 6px;
+  height: 6px;
+  background: var(--af-signal);
+  border-radius: 50%;
+}
+
+.af-experience h2.af-intro-title {
+  font-family: var(--font-display, 'Figtree', sans-serif);
+  font-size: clamp(42px, 5.2vw, 76px);
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #1c1917;
+  margin: 0 0 22px;
+}
+
+.af-experience h2.af-intro-title em {
+  font-style: normal;
+  color: #0a6847;
+  font-weight: 500;
+}
+
+.af-experience .intro-description {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--af-muted);
+  margin: 0 0 28px;
+}
+
+.af-experience .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding: 15px 24px;
+  border: 1px solid #1c1917;
+  background: #1c1917;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.af-experience .primary:hover {
+  background: #0a6847;
+  color: #ffffff;
+  border-color: #0a6847;
+}
+
+.af-experience .stage {
+  position: absolute;
+  left: 70%;
+  top: 44%;
+  width: 800px;
+  height: 500px;
+  transform: translate(-50%, -50%);
+  perspective: 1500px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.af-experience .service-chapter:nth-child(1) .stage { z-index: 5; }
+.af-experience .service-chapter:nth-child(2) .stage { z-index: 4; }
+.af-experience .service-chapter:nth-child(3) .stage { z-index: 3; }
+
+.af-experience .world {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.af-experience .flow-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 800px;
+  height: 470px;
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  border-radius: 15px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 8px 0 rgba(28, 25, 23, 0.05),
+    0 9px 0 rgba(28, 25, 23, 0.1),
+    0 32px 64px rgba(28, 25, 23, 0.14);
+  --accent: #0a6847;
+  color: #1c1917;
+}
+
+.af-experience .panel-top {
+  height: 55px;
+  border-bottom: 1px solid var(--af-border);
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  gap: 12px;
+  background: linear-gradient(rgba(10, 104, 71, 0.06), #ffffff);
+  border-radius: 14px 14px 0 0;
+}
+
+.af-experience .panel-top strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.af-experience .panel-mark {
+  color: var(--accent);
+  display: flex;
+}
+
+.af-experience .panel-status {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--af-panel-muted);
+  background: #f4f6f5;
+  padding: 6px 10px;
+  border: 1px solid var(--af-border);
+  border-radius: 5px;
+}
+
+.af-experience .panel-status b {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-right: 7px;
+}
+
+.af-experience .panel-menu {
+  font-size: 20px;
+  margin-left: 10px;
+  color: var(--af-panel-muted);
+}
+
+.af-experience .panel-body {
+  height: 370px;
+  display: flex;
+  transform-style: preserve-3d;
+}
+
+.af-experience .rail {
+  width: 47px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--af-border);
+  padding: 23px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  color: var(--af-panel-muted);
+  background: var(--af-panel);
+}
+
+.af-experience .rail svg {
+  width: 17px;
+  height: 17px;
+}
+
+.af-experience .rail > svg:nth-child(2) {
+  color: var(--accent);
+}
+
+.af-experience .rail span {
+  flex: 1;
+}
+
+.af-experience .panel-bottom {
+  height: 44px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 0 18px;
+  color: var(--af-panel-muted);
+  font-size: 10px;
+  border-top: 1px solid var(--af-border);
+}
+
+.af-experience .panel-bottom > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.af-experience .panel-bottom svg {
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+}
+
+.af-experience .panel-bottom > span:nth-child(2) {
+  margin-left: auto;
+}
+
+.af-experience .run-mark {
+  border: 1px solid var(--af-border);
+  border-radius: 4px;
+  padding: 5px;
+}
+
+.af-experience .canvas {
+  position: relative;
+  flex: 1;
+  background-color: var(--af-canvas);
+  background-image: radial-gradient(rgba(28, 25, 23, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+  transform-style: preserve-3d;
+}
+
+.af-experience .canvas-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 24px;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  color: var(--af-panel-ink);
+}
+
+.af-experience .canvas-caption svg {
+  width: 13px;
+  height: 13px;
+}
+
+.af-experience .connections {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.af-experience .connections .main-wire {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.af-experience .connections .signal {
+  stroke: #1c1917;
+  stroke-dasharray: 6 140;
+  stroke-width: 2.8;
+}
+
+.af-experience .nodes {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.af-experience .node {
+  position: absolute;
+  display: block;
+  width: 152px;
+  height: 92px;
+  border-radius: 9px;
+  transform-style: preserve-3d;
+}
+
+.af-experience .node-face {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--node-color);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #ffffff;
+  box-shadow: 0 5px 0 rgba(28, 25, 23, 0.08), 0 12px 24px rgba(28, 25, 23, 0.07);
+  transform-style: preserve-3d;
+}
+
+.af-experience .node-glow {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.55), 0 0 24px var(--af-border);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.af-experience .node-icon {
+  color: var(--node-color);
+  margin-bottom: 5px;
+}
+
+.af-experience .node-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.af-experience .node strong {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--af-panel-ink);
+}
+
+.af-experience .node small {
+  font-size: 7px;
+  letter-spacing: 1.4px;
+  margin-top: 4px;
+  color: var(--af-panel-muted);
+}
+
+.af-experience .port {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--af-signal);
+  border-radius: 50%;
+  z-index: 2;
+}
+
+.af-experience .port.left { left: -4px; }
+.af-experience .port.right { right: -4px; }
+.af-experience .port.top { top: -4px; left: calc(50% - 3.5px); }
+.af-experience .port.bottom { top: auto; bottom: -4px; left: 50%; margin-left: -3.5px; }
+.af-experience .port[hidden] { display: none; }
+
+.af-experience .diagram-note {
+  position: absolute;
+  bottom: 10px;
+  left: 5%;
+  margin: 0;
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  color: var(--af-panel-muted);
+}
+
+/* Build / Ledger Multi-Scene Panel */
+.af-experience .development-panel {
+  overflow: hidden;
+}
+
+.af-experience .build-scenes {
+  position: relative;
+  height: 370px;
+  background: var(--af-canvas);
+}
+
+.af-experience .build-scene {
+  position: absolute;
+  inset: 0;
+  padding: 24px 30px;
+  background: var(--af-canvas);
+  overflow: hidden;
+}
+
+.af-experience .build-scene:not(:first-child) {
+  visibility: hidden;
+}
+
+.af-experience .build-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  color: var(--af-code-blue);
+  margin-bottom: 18px;
+}
+
+.af-experience .build-label span {
+  color: var(--af-panel-muted);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+
+.af-experience .data-scene h3 {
+  font-size: 22px;
+  font-weight: 400;
+  color: #1c1917;
+  margin: 0 0 16px;
+  letter-spacing: -0.02em;
+}
+
+.af-experience .db-toolbar {
+  padding: 10px 14px;
+  background: rgba(10, 104, 71, 0.08);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  border: 1px solid var(--af-border);
+}
+
+.af-experience .db-toolbar span {
+  color: var(--af-panel-muted);
+  font-size: 10px;
+}
+
+.af-experience .data-scene table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font: 12px var(--font-mono, monospace);
+}
+
+.af-experience .data-scene th,
+.af-experience .data-scene td {
+  padding: 11px 14px;
+  border: 1px solid var(--af-border);
+}
+
+.af-experience .data-scene th {
+  color: var(--af-panel-muted);
+  background: var(--af-panel);
+}
+
+.af-experience .data-scene td b {
+  font-size: 10px;
+  color: var(--af-signal);
+  font-weight: 500;
+}
+
+.af-experience .code-scene pre {
+  font: 13px/1.6 var(--font-mono, Consolas, monospace);
+  margin: 14px 0;
+  color: #1c1917;
+}
+
+.af-experience .code-purple { color: var(--af-code-purple); }
+.af-experience .code-blue, .af-experience .code-mint { color: var(--af-code-blue); }
+.af-experience .code-gold { color: var(--af-code-gold); }
+
+.af-experience .invoice-mock {
+  background: #ffffff;
+  border: 1px solid var(--af-border);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.af-experience .invoice-mock-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--af-border);
+  padding-bottom: 12px;
+}
+
+.af-experience .invoice-mock-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--af-panel-muted);
+}
+
+.af-experience .invoice-mock-row strong {
+  color: #1c1917;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chapter Copy & Bottom Navigation */
+.af-experience .chapter-copy,
+.af-experience .service-chapter {
+  display: contents;
+}
+
+.af-experience .flow-copy {
+  position: absolute;
+  inset: 16% auto auto 6%;
+  width: 29%;
+}
+
+.af-experience .flow-copy .eyebrow {
+  color: var(--af-signal);
+  font-size: 10px;
+}
+
+.af-experience .flow-copy h2 {
+  font-family: var(--font-display, 'Figtree', sans-serif);
+  font-size: clamp(28px, 2.8vw, 42px);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #1c1917;
+  margin-bottom: 16px;
+}
+
+.af-experience .flow-description {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--af-muted);
+  max-width: 360px;
+}
+
+.af-experience .flow-copy ol {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+}
+
+.af-experience .flow-copy li {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--af-border);
+}
+
+.af-experience .flow-copy li > span {
+  font-size: 10px;
+  color: var(--af-signal);
+  padding-top: 3px;
+}
+
+.af-experience .flow-copy li h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 3px;
+}
+
+.af-experience .flow-copy li p {
+  font-size: 12px;
+  color: var(--af-muted);
+  line-height: 1.5;
+  margin: 0;
+  max-width: 300px;
+}
+
+.af-experience .chapter-nav {
+  position: absolute;
+  bottom: 84px;
+  left: 6%;
+  right: 6%;
+  display: flex;
+  gap: 36px;
+  z-index: 12;
+}
+
+.af-experience .chapter-nav button {
+  background: none;
+  text-align: left;
+  border-top: 1px solid var(--af-border);
+  padding: 16px 0 10px;
+  position: relative;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--af-muted);
+  flex: 1;
+  min-height: 44px;
+}
+
+.af-experience .chapter-nav button i {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 2px;
+  width: 0;
+  background: var(--af-signal);
+  transition: width 0.35s ease;
+}
+
+.af-experience .chapter-nav button.active {
+  color: #1c1917;
+  font-weight: 600;
+}
+
+.af-experience .chapter-nav button.active i {
+  width: 100%;
+}
+
+.af-experience .experience-footer {
+  position: absolute;
+  bottom: 28px;
+  left: 6%;
+  right: 6%;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  color: var(--af-muted);
+  z-index: 12;
+}
+
+.af-experience .scroll-hint {
+  margin-left: auto;
+}
+
+.af-experience .flow-finale {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 70px 5%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.af-experience .flow-finale a {
+  pointer-events: auto;
+}
+
+.af-experience .flow-finale h2 {
+  font-family: var(--font-display, 'Figtree', sans-serif);
+  font-size: clamp(36px, 5vw, 72px);
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #1c1917;
+  margin: 0 0 32px;
+}
+
+.af-experience .flow-finale h2 em {
+  font-style: normal;
+  color: var(--af-signal);
+}
+
+/* Fallback / Reduced-motion static layout (.simple) */
+.af-experience.simple .viewport {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.af-experience.simple .scene {
+  position: relative;
+  inset: auto;
+  display: contents;
+}
+
+.af-experience.simple .intro {
+  position: relative;
+  left: auto;
+  top: auto;
+  padding: 80px 6% 40px;
+  max-width: none;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+.af-experience.simple .chapter-copy {
+  display: block;
+  position: relative;
+  padding: 0 6%;
+}
+
+.af-experience.simple .service-chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 40px;
+  align-items: start;
+  padding: 48px 0;
+  border-top: 1px solid var(--af-border);
+}
+
+.af-experience.simple .flow-copy {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+.af-experience.simple .flow-copy li {
+  opacity: 1 !important;
+}
+
+.af-experience.simple .stage {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: auto;
+  transform: none !important;
+  perspective: none;
+}
+
+.af-experience.simple .flow-panel {
+  position: relative;
+  left: auto;
+  top: auto;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  zoom: var(--panel-scale, 1);
+}
+
+.af-experience.simple .build-scenes {
+  height: auto;
+}
+
+.af-experience.simple .build-scene {
+  position: relative;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  min-height: 240px;
+  border-bottom: 1px solid var(--af-border);
+}
+
+.af-experience.simple .chapter-nav,
+.af-experience.simple .scroll-hint {
+  display: none;
+}
+
+.af-experience.simple .experience-footer {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  margin: 0 6%;
+  padding: 24px 0 36px;
+}
+
+.af-experience.simple .flow-finale {
+  position: relative;
+  inset: auto;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  padding: 64px 6% 40px;
+}
+
+@media (max-width: 900px) {
+  .af-experience.simple .viewport {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .af-experience.simple .intro {
+    padding: 40px 16px 20px;
+  }
+
+  .af-experience.simple .intro .primary {
+    display: none;
+  }
+
+  .af-experience.simple .chapter-nav {
+    display: grid;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 16px 20px;
+  }
+
+  .af-experience.simple .chapter-nav button {
+    padding: 10px 4px;
+    font-size: 11px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
+    border-top: 2px solid var(--af-border);
+  }
+
+  .af-experience.simple .chapter-nav button.active {
+    border-top-color: #0a6847;
+    color: #1c1917;
+  }
+
+  .af-experience.simple .chapter-copy {
+    padding: 0 16px 40px;
+  }
+
+  .af-experience.simple .service-chapter {
+    display: none;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px 0 0;
+    border-top: none;
+  }
+
+  .af-experience.simple .service-chapter.is-mobile-active {
+    display: grid;
+  }
+
+  .af-experience.simple .stage {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+
+  .af-experience.simple .flow-panel {
+    width: 660px;
+    height: auto;
+    min-height: 390px;
+  }
+
+  .af-experience.simple .flow-finale {
+    padding: 36px 16px 44px;
+    border-top: 1px solid var(--af-border);
+  }
+
+  .af-experience.simple .experience-footer {
+    display: none;
+  }
+}
+
+/* Phone layout when animated */
+.af-experience[data-layout="phone"]:not(.simple) .intro,
+.af-experience[data-layout="phone"]:not(.simple) .flow-copy {
+  left: 6%;
+  top: 24px;
+  width: 88%;
+  max-width: none;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) h2.af-intro-title,
+.af-experience[data-layout="phone"]:not(.simple) .flow-copy h2 {
+  font-size: clamp(30px, 8vw, 38px);
+  margin-bottom: 12px;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .flow-copy ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .flow-copy li {
+  display: block;
+  padding: 6px 0;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .flow-copy li > span,
+.af-experience[data-layout="phone"]:not(.simple) .flow-copy li p,
+.af-experience[data-layout="phone"]:not(.simple) .node small,
+.af-experience[data-layout="phone"]:not(.simple) .canvas-caption,
+.af-experience[data-layout="phone"]:not(.simple) .diagram-note,
+.af-experience[data-layout="phone"]:not(.simple) .experience-footer {
+  display: none;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .stage {
+  left: 50%;
+  top: var(--stage-y, 60%);
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .chapter-nav {
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .chapter-nav button {
+  padding: 10px 2px 6px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+  color: #57534e;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .chapter-nav button.active {
+  color: #1c1917;
+  font-weight: 600;
+}

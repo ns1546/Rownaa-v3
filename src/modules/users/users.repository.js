@@ -14,49 +14,69 @@ function formatUserRow(r) {
         id: r.id,
         name: r.name,
         username: r.username,
+        email: r.email || null,
+        emailVerified: r.emailVerified === undefined || r.emailVerified === null ? true : Boolean(r.emailVerified),
+        authProvider: r.authProvider || 'local',
         role: r.role,
         phone: r.phone,
         status: r.status,
         zones: r.zones || 'Dhaka',
+        avatar: r.avatar || null,
         payoutMethods,
         createdAt: r.createdAt
     };
 }
 
 class UsersRepository {
+    async findAll() {
+        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users ORDER BY createdAt DESC, name ASC");
+        return rows.map(formatUserRow);
+    }
+
     async findCustomers() {
-        const rows = await db.queryAll("SELECT id, name, username, role, phone, status, zones, payoutMethodsJson, createdAt FROM users WHERE role = 'customer' ORDER BY name ASC");
+        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'customer' ORDER BY name ASC");
         return rows.map(formatUserRow);
     }
 
     async findOwners() {
-        const rows = await db.queryAll("SELECT id, name, username, role, phone, status, zones, payoutMethodsJson, createdAt FROM users WHERE role = 'owner' ORDER BY name ASC");
+        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'owner' ORDER BY name ASC");
         return rows.map(formatUserRow);
     }
 
     async findRegistrations() {
-        const rows = await db.queryAll("SELECT id, name, username, role, phone, status, zones, payoutMethodsJson, createdAt FROM users WHERE role = 'owner' ORDER BY createdAt DESC");
+        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'owner' ORDER BY createdAt DESC");
         return rows.map(formatUserRow);
     }
 
     async findById(id) {
-        const row = await db.queryOne("SELECT id, name, username, role, phone, status, zones, payoutMethodsJson, createdAt FROM users WHERE id = ?", [id]);
+        const row = await db.queryOne("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE id = ?", [id]);
         return formatUserRow(row);
     }
 
-    async updateProfile(id, { name, phone, zones, payoutMethods }) {
+    async updateProfile(id, { name, email, username, emailVerified, phone, zones, avatar, payoutMethods }) {
         const payoutJson = payoutMethods !== undefined ? JSON.stringify(payoutMethods) : undefined;
+        const avatarParam = avatar === '' ? '__CLEAR__' : (avatar !== undefined ? avatar : null);
         await db.execute(
             `UPDATE users
              SET name = COALESCE(?, name),
+                 email = COALESCE(?, email),
+                 username = COALESCE(?, username),
+                 emailVerified = COALESCE(?, emailVerified),
                  phone = COALESCE(?, phone),
                  zones = COALESCE(?, zones),
+                 avatar = CASE WHEN ? = '__CLEAR__' THEN NULL WHEN ? IS NOT NULL THEN ? ELSE avatar END,
                  payoutMethodsJson = COALESCE(?, payoutMethodsJson)
              WHERE id = ?`,
             [
                 name !== undefined ? name : null,
+                email !== undefined ? email : null,
+                username !== undefined ? username : null,
+                emailVerified !== undefined ? emailVerified : null,
                 phone !== undefined ? phone : null,
                 zones !== undefined ? zones : null,
+                avatarParam,
+                avatarParam,
+                avatarParam,
                 payoutJson !== undefined ? payoutJson : null,
                 id
             ]
@@ -66,6 +86,11 @@ class UsersRepository {
 
     async updateStatus(id, status) {
         await db.execute("UPDATE users SET status = ? WHERE id = ?", [status, id]);
+        return this.findById(id);
+    }
+
+    async updateRole(id, role) {
+        await db.execute("UPDATE users SET role = ? WHERE id = ?", [role, id]);
         return this.findById(id);
     }
 

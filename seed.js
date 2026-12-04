@@ -10,7 +10,17 @@ const sqlite3 = require('sqlite3').verbose();
 const bcrypt = require('bcryptjs');
 const path = require('path');
 
-const dbPath = path.resolve(__dirname, 'rownaa.db');
+const isProd = process.env.NODE_ENV === 'production';
+const forceProd = process.argv.includes('--force-prod');
+if (isProd && !forceProd) {
+    console.error('[Seed] Refusing to seed default demo credentials in production mode. Pass --force-prod only if bootstrapping an empty initial system.');
+    process.exit(1);
+}
+
+const isTest = process.env.NODE_ENV === 'test';
+const dbPath = process.env.DB_PATH
+    ? path.resolve(process.env.DB_PATH)
+    : path.resolve(__dirname, isTest ? 'rownaa.test.db' : 'rownaa.db');
 const db = new sqlite3.Database(dbPath);
 
 async function seed() {
@@ -44,11 +54,11 @@ async function seed() {
                 createdAt TEXT,
                 deletedAt TEXT
             )`);
-            
-            db.run(`ALTER TABLE bookings ADD COLUMN vehicle TEXT`, () => {});
-            db.run(`ALTER TABLE bookings ADD COLUMN pickupLocation TEXT`, () => {});
-            db.run(`ALTER TABLE bookings ADD COLUMN dropoffLocation TEXT`, () => {});
-            db.run(`ALTER TABLE bookings ADD COLUMN customerPhone TEXT`, () => {});
+
+            db.run(`ALTER TABLE bookings ADD COLUMN vehicle TEXT`, () => { });
+            db.run(`ALTER TABLE bookings ADD COLUMN pickupLocation TEXT`, () => { });
+            db.run(`ALTER TABLE bookings ADD COLUMN dropoffLocation TEXT`, () => { });
+            db.run(`ALTER TABLE bookings ADD COLUMN customerPhone TEXT`, () => { });
 
             db.run(`CREATE TABLE IF NOT EXISTS inventory (
                 id TEXT PRIMARY KEY,
@@ -107,7 +117,7 @@ async function seed() {
             id: 'veh-001',
             name: 'Toyota Axio',
             category: 'Sedan (Economy)',
-            image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80',
+            image: 'assets/real/toyota-axio.jpg',
             seats: 4,
             bags: 2,
             hasAc: 1,
@@ -120,7 +130,7 @@ async function seed() {
             id: 'veh-002',
             name: 'Toyota Premio',
             category: 'Sedan (Premium)',
-            image: 'https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=800&q=80',
+            image: 'assets/real/toyota-premio.jpg',
             seats: 4,
             bags: 2,
             hasAc: 1,
@@ -133,7 +143,7 @@ async function seed() {
             id: 'veh-003',
             name: 'Toyota Noah',
             category: 'Microbus',
-            image: 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=800&q=80',
+            image: 'assets/real/toyota-noah.jpg',
             seats: 7,
             bags: 4,
             hasAc: 1,
@@ -146,7 +156,7 @@ async function seed() {
             id: 'veh-004',
             name: 'Toyota HiAce',
             category: 'Van / Microbus',
-            image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80',
+            image: 'assets/real/toyota-hiace.jpg',
             seats: 11,
             bags: 6,
             hasAc: 1,
@@ -159,7 +169,7 @@ async function seed() {
             id: 'veh-005',
             name: 'Toyota Prado',
             category: 'Luxury SUV',
-            image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',
+            image: 'assets/real/toyota-prado.jpg',
             seats: 5,
             bags: 3,
             hasAc: 1,
@@ -249,6 +259,51 @@ async function seed() {
                     resolve();
                 }
             );
+        });
+    }
+
+    // Seed vouchers ONLY in non-production test/dev environments
+    if (!isProd) {
+        await new Promise((resolve) => {
+            db.serialize(() => {
+                db.run(`CREATE TABLE IF NOT EXISTS vouchers (
+                    id TEXT PRIMARY KEY,
+                    code TEXT UNIQUE NOT NULL,
+                    title TEXT NOT NULL,
+                    description TEXT,
+                    badgeText TEXT,
+                    discountType TEXT NOT NULL DEFAULT 'flat',
+                    discountValue REAL NOT NULL DEFAULT 0,
+                    maxDiscount REAL DEFAULT 0,
+                    minFare REAL DEFAULT 0,
+                    applicableServices TEXT DEFAULT 'all',
+                    firstRideOnly INTEGER DEFAULT 0,
+                    usageLimitTotal INTEGER DEFAULT 0,
+                    usageLimitPerUser INTEGER DEFAULT 0,
+                    usedCount INTEGER DEFAULT 0,
+                    startsAt TEXT,
+                    expiresAt TEXT,
+                    isActive INTEGER DEFAULT 1,
+                    isPublicInHub INTEGER DEFAULT 1,
+                    createdBy TEXT,
+                    createdAt TEXT NOT NULL,
+                    updatedAt TEXT
+                )`);
+                const nowIso = new Date().toISOString();
+                db.run(
+                    `INSERT INTO vouchers (id, code, title, description, badgeText, discountType, discountValue, maxDiscount, minFare, applicableServices, isActive, isPublicInHub, createdBy, createdAt, updatedAt)
+                     VALUES ('vch-test-20', 'ROWNAA20', '20% Test Voucher', '20% automated test discount', 'Test', 'pct', 20, 0, 0, 'all', 1, 1, 'seed', ?, ?)
+                     ON CONFLICT(code) DO UPDATE SET discountType='pct', discountValue=20, isActive=1`,
+                    [nowIso, nowIso]
+                );
+                db.run(
+                    `INSERT INTO vouchers (id, code, title, description, badgeText, discountType, discountValue, maxDiscount, minFare, applicableServices, isActive, isPublicInHub, createdBy, createdAt, updatedAt)
+                     VALUES ('vch-test-100', 'CASHBACK100', '৳100 Test Cashback', '৳100 automated test discount', 'Test', 'flat', 100, 0, 0, 'all', 1, 1, 'seed', ?, ?)
+                     ON CONFLICT(code) DO UPDATE SET discountType='flat', discountValue=100, isActive=1`,
+                    [nowIso, nowIso],
+                    () => resolve()
+                );
+            });
         });
     }
 

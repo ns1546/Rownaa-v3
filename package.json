@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "seed": "node seed.js",
-    "test": "cross-env NODE_ENV=test JWT_SECRET=super_secret_local_dev_key_123 jest --detectOpenHandles --forceExit",
+    "test": "cross-env NODE_ENV=test JWT_SECRET=super_secret_local_dev_key_123 node seed.js && cross-env NODE_ENV=test JWT_SECRET=super_secret_local_dev_key_123 jest --detectOpenHandles --forceExit",
     "postinstall": "prisma skills sync || exit 0"
   },
   "keywords": [],
@@ -29,6 +29,7 @@
     "joi": "^18.2.9",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1",
+    "nodemailer": "^10.6.2",
     "pg": "^8.23.1",
     "socket.io": "^4.8.4",
     "sqlite3": "^6.0.1",

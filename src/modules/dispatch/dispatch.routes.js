@@ -1,13 +1,19 @@
 const express = require('express');
 const router = express.Router();
 const dispatchController = require('./dispatch.controller');
-const { authGuard, requireRole } = require('../../middlewares/authGuard');
+const { authGuard, optionalAuth, requireRole } = require('../../middlewares/authGuard');
+const { validate } = require('../../middlewares/validator');
+const { dispatchNearbySchema, dispatchEstimateSchema, telemetryPingSchema } = require('../../../shared/validations');
 
-// Public or Customer: find closest cars and get trip estimate
-router.post('/nearby', dispatchController.findNearby);
-router.post('/estimate', dispatchController.estimate);
+// Public or Authenticated: Admin-governed POI geocoding, reverse geocoding, road routing & nearby cars
+router.get('/geocode', optionalAuth, dispatchController.geocode);
+router.get('/reverse', optionalAuth, dispatchController.reverse);
+router.post('/route', optionalAuth, dispatchController.route);
+router.post('/nearby', optionalAuth, validate(dispatchNearbySchema), dispatchController.findNearby);
+router.post('/estimate', optionalAuth, validate(dispatchEstimateSchema), dispatchController.estimate);
 
-// Driver / Fleet Partner / Admin: send vehicle GPS telemetry ping
-router.post('/telemetry/ping', authGuard, requireRole('owner', 'admin'), dispatchController.telemetryPing);
+// Authenticated: live fleet & customer locations snapshot + GPS telemetry ping
+router.get('/live-map', authGuard, dispatchController.liveMap);
+router.post('/telemetry/ping', authGuard, requireRole('driver', 'owner', 'admin'), validate(telemetryPingSchema), dispatchController.telemetryPing);
 
 module.exports = router;

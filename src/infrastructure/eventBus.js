@@ -16,6 +16,7 @@ class EnterpriseEventBus {
         this.emitter = new EventEmitter();
         this.emitter.setMaxListeners(100);
         this.io = null;
+        this._handlerWrappers = new WeakMap();
 
         // Metric instrumentation
         this.metrics = {
@@ -45,14 +46,18 @@ class EnterpriseEventBus {
      * @param {Function} handler 
      */
     subscribe(event, handler) {
-        this.emitter.on(event, async (data) => {
+        const wrapper = async (data) => {
             try {
                 await handler(data);
             } catch (err) {
                 this.metrics.errorsCount++;
                 console.error(`[EventBus] Error executing subscriber for '${event}':`, err.message);
             }
-        });
+        };
+        if (typeof handler === 'function') {
+            this._handlerWrappers.set(handler, wrapper);
+        }
+        this.emitter.on(event, wrapper);
         return this;
     }
 
@@ -67,14 +72,18 @@ class EnterpriseEventBus {
      * Subscribe once to a domain event
      */
     once(event, handler) {
-        this.emitter.once(event, async (data) => {
+        const wrapper = async (data) => {
             try {
                 await handler(data);
             } catch (err) {
                 this.metrics.errorsCount++;
                 console.error(`[EventBus] Error executing once-subscriber for '${event}':`, err.message);
             }
-        });
+        };
+        if (typeof handler === 'function') {
+            this._handlerWrappers.set(handler, wrapper);
+        }
+        this.emitter.once(event, wrapper);
         return this;
     }
 
@@ -82,7 +91,8 @@ class EnterpriseEventBus {
      * Unsubscribe a handler
      */
     unsubscribe(event, handler) {
-        this.emitter.off(event, handler);
+        const wrapped = (typeof handler === 'function' && this._handlerWrappers.get(handler)) || handler;
+        this.emitter.off(event, wrapped);
         return this;
     }
 

@@ -1,11 +1,5 @@
 const fleetRegistryService = require('./fleetRegistry.service');
-
-const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-};
+const { getCookieOptions } = require('../../utils/cookieOptions');
 
 class FleetRegistryController {
     async staffRegister(req, res, next) {
@@ -25,8 +19,9 @@ class FleetRegistryController {
         try {
             const result = await fleetRegistryService.publicRegister(req.body, req.user);
             if (result.token) {
-                res.cookie('token', result.token, cookieOptions);
-                res.cookie('rownaa_token', result.token, cookieOptions);
+                const opts = getCookieOptions(req);
+                res.cookie('token', result.token, opts);
+                res.cookie('rownaa_token', result.token, opts);
             }
             res.status(201).json({
                 success: true,

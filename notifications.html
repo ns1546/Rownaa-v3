@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notification Center &amp; All-Time Archive | Rownaa</title>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    :root {
+      --bg-base: #090b10;
+      --bg-panel: #11141d;
+      --bg-elevated: #171b26;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-tertiary: #94a3b8;
+      --accent: #ccff00;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body.auth-checking { visibility: hidden; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(204, 255, 0, 0.05), transparent 42%), var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+    a { color: inherit; text-decoration: none; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-family: var(--font-sans); font-weight: 600; font-size: 0.84rem;
+      padding: 9px 15px; border-radius: 10px; border: 1px solid transparent;
+      cursor: pointer; transition: all 0.18s ease; text-decoration: none; white-space: nowrap;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-primary {
+      background: var(--accent); color: #090b10; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(204, 255, 0, 0.18);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04); color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255,255,255,0.24); }
+    .btn-danger-outline {
+      background: rgba(239, 68, 68, 0.08); color: #f87171;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.55); }
+
+    .ntf-topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 11, 16, 0.88); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 13px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .ntf-brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.05rem; font-family: var(--font-display); }
+    .ntf-brand img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; border: 1px solid var(--border-strong); }
+    .ntf-wrap { max-width: 1300px; margin: 0 auto; padding: 26px 22px 56px; }
+
+    @keyframes ntfFadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ntf-card {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: 18px; padding: 22px; margin-bottom: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      animation: ntfFadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi-box {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 16px 18px;
+      animation: ntfFadeSlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; font-family: var(--font-display); line-height: 1.15; }
+    .kpi-lbl { font-size: 0.71rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 5px; font-weight: 600; }
+
+    .f-input {
+      background: var(--bg-elevated); color: var(--text-primary);
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.85rem; font-family: var(--font-sans);
+      color-scheme: dark; width: 100%; height: 40px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .f-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(204, 255, 0, 0.12); }
+
+    .chip-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .ntf-chip {
+      border: 1px solid var(--border-strong); background: rgba(255,255,255,0.03);
+      color: var(--text-secondary); padding: 6px 14px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; font-family: var(--font-sans);
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .ntf-chip:hover { background: rgba(255,255,255,0.07); color: var(--text-primary); }
+    .ntf-chip.active {
+      background: rgba(204,255,0,0.14); border-color: var(--accent); color: var(--accent); font-weight: 700;
+    }
+
+    .table-wrapper { overflow-x: auto; overflow-y: auto; max-height: 560px; border: 1px solid var(--border-subtle); border-radius: 14px; background: rgba(9, 11, 16, 0.45); }
+    .table { width: 100%; border-collapse: collapse; text-align: left; }
+    .table thead th {
+      position: sticky; top: 0; background: #141824; z-index: 2;
+      padding: 12px 16px; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .table tbody td {
+      padding: 14px 16px; font-size: 0.85rem; vertical-align: middle;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    .table tbody tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body class="auth-checking">
+  <header class="ntf-topbar">
+    <a href="/admin-panel.html" class="ntf-brand">
+      <img src="assets/rownaa-logo.png" alt="Rownaa Logo" />
+      <span>Rownaa Notification Center</span>
+    </a>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <a href="/admin-panel.html" id="ntf-back-link" class="btn btn-outline btn-sm"><i class="ph ph-arrow-left"></i> Back to Portal</a>
+      <a href="/admin-notify.html" class="btn btn-outline btn-sm"><i class="ph ph-device-mobile"></i> Mobile Alert App</a>
+      <button type="button" class="btn btn-primary btn-sm" id="ntf-push-btn" onclick="enableBrowserPushAlerts()"><i class="ph ph-bell-ringing"></i> Enable Alerts</button>
+    </div>
+  </header>
+
+  <main class="ntf-wrap">
+    <div class="kpi-grid">
+      <div class="kpi-box"><div class="kpi-val" id="nkpi-total">0</div><div class="kpi-lbl">Stored (View)</div></div>
+      <div class="kpi-box"><div class="kpi-val" id="nkpi-unread" style="color:var(--accent);">0</div><div class="kpi-lbl">Unread</div></div>
+      <div class="kpi-box"><div class="kpi-val" id="nkpi-pay" style="color:#4ade80;">0</div><div class="kpi-lbl">Payments</div></div>
+      <div class="kpi-box"><div class="kpi-val" id="nkpi-book" style="color:#38bdf8;">0</div><div class="kpi-lbl">Bookings</div></div>
+      <div class="kpi-box"><div class="kpi-val" id="nkpi-reg" style="color:#fbbf24;">0</div><div class="kpi-lbl">Registrations</div></div>
+      <div class="kpi-box"><div class="kpi-val" id="nkpi-alert" style="color:#f87171;">0</div><div class="kpi-lbl">Alerts</div></div>
+    </div>
+
+    <section class="ntf-card" aria-label="Notification Filters and Actions">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div>
+          <h1 style="font-size:1.3rem; margin:0 0 4px;">All-Time Notifications &amp; Date-Range Manager</h1>
+          <p style="font-size:0.84rem; color:var(--text-tertiary); margin:0;" id="ntf-summary">Live feed &amp; complete archive. Click Go on any notification to jump directly to its section.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="markAllNotifsReadPage()"><i class="ph ph-checks"></i> Mark All Read</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadNotificationsPage()"><i class="ph ph-arrows-clockwise"></i> Refresh</button>
+        </div>
+      </div>
+
+      <div class="chip-bar" id="ntf-type-chips">
+        <button type="button" class="ntf-chip active" data-type="all">All</button>
+        <button type="button" class="ntf-chip" data-type="payment">Payments</button>
+        <button type="button" class="ntf-chip" data-type="booking">Bookings</button>
+        <button type="button" class="ntf-chip" data-type="registration">Registrations</button>
+        <button type="button" class="ntf-chip" data-type="alert">Alerts</button>
+        <button type="button" class="ntf-chip" data-type="system">System</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px; margin-bottom:16px; align-items:end;">
+        <div>
+          <label for="ntf-status" style="display:block;font-size:0.7rem;color:var(--text-tertiary);font-weight:700;margin-bottom:5px;letter-spacing:0.05em;">STATUS</label>
+          <select id="ntf-status" aria-label="Filter by read status" class="f-input" onchange="loadNotificationsPage()">
+            <option value="all">All Statuses</option>
+            <option value="unread">Unread Only</option>
+            <option value="read">Read Only</option>
+          </select>
+        </div>
+        <div>
+          <label for="ntf-from" style="display:block;font-size:0.7rem;color:var(--text-tertiary);font-weight:700;margin-bottom:5px;letter-spacing:0.05em;">FROM DATE</label>
+          <input type="date" id="ntf-from" aria-label="From date" class="f-input" onchange="loadNotificationsPage()" />
+        </div>
+        <div>
+          <label for="ntf-to" style="display:block;font-size:0.7rem;color:var(--text-tertiary);font-weight:700;margin-bottom:5px;letter-spacing:0.05em;">TO DATE</label>
+          <input type="date" id="ntf-to" aria-label="To date" class="f-input" onchange="loadNotificationsPage()" />
+        </div>
+        <div>
+          <label for="ntf-search" style="display:block;font-size:0.7rem;color:var(--text-tertiary);font-weight:700;margin-bottom:5px;letter-spacing:0.05em;">SEARCH</label>
+          <input type="search" id="ntf-search" aria-label="Search notifications" class="f-input" placeholder="Title, message, ID..." oninput="debouncedNotifPageSearch()" onkeydown="if(event.key==='Enter') loadNotificationsPage()" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="loadNotificationsPage()"><i class="ph ph-funnel"></i> Apply Filters</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetNotifPageFilters()">Reset Filters</button>
+        </div>
+        <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteFilteredNotifsPage()">
+          <i class="ph ph-trash"></i> Delete Matching / Date Range
+        </button>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Category</th>
+              <th>Notification</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ntf-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-tertiary);">Loading notifications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/portal-motion.js"></script>
+  <script src="js/notifications.js"></script>
+  <script>
+    let currentUser = null;
+    let activeTypeFilter = 'all';
+    let notificationsList = [];
+    let _searchTimer = null;
+
+    function escHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>'"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[c] || c));
+    }
+
+    function classifyLocal(n) {
+      if (typeof window.classifyRownaaNotif === 'function') return window.classifyRownaaNotif(n);
+      const raw = String(n?.type || '').toLowerCase();
+      const hay = `${n?.title || ''} ${n?.message || ''} ${raw}`.toLowerCase();
+      if (/payment|bkash|nagad|rocket|sslcommerz|trx|payout/.test(hay)) return { label: 'Payment', bg: 'rgba(34,197,94,0.16)', color: '#4ade80' };
+      if (/booking|trip|airport|dispatch|ambulance/.test(hay)) return { label: 'Booking', bg: 'rgba(56,189,248,0.16)', color: '#38bdf8' };
+      if (/driver|owner|kyc|registration/.test(hay)) return { label: 'Registration', bg: 'rgba(245,158,11,0.16)', color: '#fbbf24' };
+      if (/alert|urgent|lock|fail|warning|error/.test(hay)) return { label: 'Alert', bg: 'rgba(239,68,68,0.18)', color: '#f87171' };
+      return { label: 'System', bg: 'rgba(167,139,250,0.16)', color: '#c4b5fd' };
+    }
+
+    function resolveTargetUrl(n) {
+      const target = typeof window.resolveNotificationTarget === 'function'
+        ? window.resolveNotificationTarget(n)
+        : { tab: 'notif' };
+      const role = currentUser?.role || 'admin';
+      if (role === 'owner') return `/owner-panel.html?tab=${encodeURIComponent(target.tab)}`;
+      if (role === 'driver') return '/driver-panel.html';
+      if (role === 'customer') return '/customer-panel.html';
+      return `/admin-panel.html?tab=${encodeURIComponent(target.tab)}`;
+    }
+
+    async function initNotificationsPage() {
+      try {
+        const token = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await fetch('/api/auth/me', { credentials: 'include', headers });
+        if (!res.ok) throw new Error('Unauthorized');
+        const data = await res.json();
+        if (!data.user) throw new Error('No user');
+        currentUser = data.user;
+        const back = document.getElementById('ntf-back-link');
+        if (back) {
+          if (currentUser.role === 'owner') back.href = '/owner-panel.html';
+          else if (currentUser.role === 'driver') back.href = '/driver-panel.html';
+          else if (currentUser.role === 'customer') back.href = '/customer-panel.html';
+          else back.href = '/admin-panel.html';
+        }
+        document.body.classList.remove('auth-checking');
+      } catch (_) {
+        window.location.href = '/login-sliding.html';
+        return;
+      }
+
+      document.querySelectorAll('#ntf-type-chips .ntf-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#ntf-type-chips .ntf-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTypeFilter = btn.dataset.type || 'all';
+          loadNotificationsPage();
+        });
+      });
+
+      await loadNotificationsPage();
+      setInterval(() => {
+        if (document.visibilityState !== 'hidden') loadNotificationsPage();
+      }, 10000);
+    }
+
+    function getFilters() {
+      return {
+        type: activeTypeFilter,
+        status: document.getElementById('ntf-status')?.value || 'all',
+        fromDate: document.getElementById('ntf-from')?.value || '',
+        toDate: document.getElementById('ntf-to')?.value || '',
+        search: (document.getElementById('ntf-search')?.value || '').trim(),
+        limit: 1000
+      };
+    }
+
+    window.debouncedNotifPageSearch = function () {
+      clearTimeout(_searchTimer);
+      _searchTimer = setTimeout(() => loadNotificationsPage(), 250);
+    };
+
+    window.loadNotificationsPage = async function () {
+      if (!window.NotificationsManager || !currentUser) return;
+      const filters = getFilters();
+      const uid = currentUser.role === 'admin' ? 'admin' : currentUser.userId;
+      notificationsList = await window.NotificationsManager.fetchAll(uid, filters);
+
+      let unread = 0, pay = 0, book = 0, reg = 0, alrt = 0;
+      notificationsList.forEach(n => {
+        if (!n.isRead) unread++;
+        const lbl = classifyLocal(n).label.toLowerCase();
+        if (lbl === 'payment') pay++;
+        else if (lbl === 'booking') book++;
+        else if (lbl === 'registration') reg++;
+        else if (lbl === 'alert') alrt++;
+      });
+      document.getElementById('nkpi-total').textContent = String(notificationsList.length);
+      document.getElementById('nkpi-unread').textContent = String(unread);
+      document.getElementById('nkpi-pay').textContent = String(pay);
+      document.getElementById('nkpi-book').textContent = String(book);
+      document.getElementById('nkpi-reg').textContent = String(reg);
+      document.getElementById('nkpi-alert').textContent = String(alrt);
+      document.getElementById('ntf-summary').textContent = `Showing ${notificationsList.length} notification(s) (${unread} unread in current view).`;
+
+      const tbody = document.getElementById('ntf-tbody');
+      if (notificationsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-tertiary);">No notifications match your filters.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = notificationsList.map((n, idx) => {
+        const cat = classifyLocal(n);
+        const dt = n.createdAt ? new Date(n.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+        const statusBadge = n.isRead
+          ? '<span style="font-size:0.71rem;padding:4px 9px;border-radius:999px;background:rgba(148,163,184,0.14);color:#94a3b8;font-weight:700;">Read</span>'
+          : '<span style="font-size:0.71rem;padding:4px 9px;border-radius:999px;background:rgba(204,255,0,0.16);color:var(--accent);font-weight:800;">Unread</span>';
+        return `
+          <tr style="${n.isRead ? '' : 'background:rgba(204,255,0,0.03);'}">
+            <td style="white-space:nowrap;font-size:0.8rem;color:var(--text-tertiary);">${escHtml(dt)}</td>
+            <td><span style="font-size:0.71rem;font-weight:800;padding:4px 9px;border-radius:7px;background:${cat.bg};color:${cat.color};">${escHtml(cat.label)}</span></td>
+            <td>
+              <div style="font-weight:700;font-size:0.88rem;color:var(--text-primary);">${escHtml(n.title || 'Notification')}</div>
+              <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:3px;line-height:1.4;">${escHtml(n.message || '')}</div>
+            </td>
+            <td>${statusBadge}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <div style="display:inline-flex;gap:6px;align-items:center;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="jumpToNotifSection(${idx})"><i class="ph ph-arrow-square-out"></i> Go</button>
+                ${!n.isRead ? `<button type="button" class="btn btn-outline btn-sm" onclick="markOneNotifPage('${escHtml(n.id)}')">Read</button>` : ''}
+                <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteOneNotifPage('${escHtml(n.id)}')" aria-label="Delete notification"><i class="ph ph-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.resetNotifPageFilters = function () {
+      activeTypeFilter = 'all';
+      document.querySelectorAll('#ntf-type-chips .ntf-chip').forEach(b => b.classList.toggle('active', b.dataset.type === 'all'));
+      document.getElementById('ntf-status').value = 'all';
+      document.getElementById('ntf-from').value = '';
+      document.getElementById('ntf-to').value = '';
+      document.getElementById('ntf-search').value = '';
+      loadNotificationsPage();
+    };
+
+    window.jumpToNotifSection = async function (idx) {
+      const n = notificationsList[idx];
+      if (!n) return;
+      if (!n.isRead && window.NotificationsManager) {
+        const uid = currentUser.role === 'admin' ? 'admin' : currentUser.userId;
+        await window.NotificationsManager.markAsRead(uid, n.id);
+      }
+      window.location.href = resolveTargetUrl(n);
+    };
+
+    window.markOneNotifPage = async function (id) {
+      const uid = currentUser.role === 'admin' ? 'admin' : currentUser.userId;
+      await window.NotificationsManager.markAsRead(uid, id);
+      await loadNotificationsPage();
+    };
+
+    window.markAllNotifsReadPage = async function () {
+      const uid = currentUser.role === 'admin' ? 'admin' : currentUser.userId;
+      await window.NotificationsManager.markAllAsRead(uid);
+      await loadNotificationsPage();
+    };
+
+    window.deleteOneNotifPage = async function (id) {
+      if (!confirm('Delete this notification permanently?')) return;
+      const uid = currentUser.role === 'admin' ? 'admin' : currentUser.userId;
+      await window.NotificationsManager.deleteOne(uid, id);
+      await loadNotificationsPage();
+    };
+
+    window.deleteFilteredNotifsPage = async function () {
+      const filters = getFilters();
+      const hasFilter = Boolean(filters.fromDate || filters.toDate || filters.type !== 'all' || filters.status !== 'all' || filters.search);
+      const msg = hasFilter
+        ? `Delete ALL notifications matching your current filter (${filters.fromDate || 'start'} to ${filters.toDate || 'today'})?`
+        : 'No filters are active. Delete ALL stored notifications?';
+      if (!confirm(msg)) return;
+      const uid = currentUser.role === 'admin' ? 'admin' : currentUser.userId;
+      await window.NotificationsManager.clearAll(uid, filters);
+      await loadNotificationsPage();
+    };
+
+    window.enableBrowserPushAlerts = async function () {
+      if (!('Notification' in window)) { alert('Browser notifications are not supported.'); return; }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') alert('Live browser alerts enabled!');
+    };
+
+    document.addEventListener('DOMContentLoaded', initNotificationsPage);
+  </script>
+</body>
+</html>

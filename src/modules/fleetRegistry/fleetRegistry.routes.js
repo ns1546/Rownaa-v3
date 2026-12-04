@@ -7,7 +7,8 @@ const {
     ownerAddVehicleSchema,
     approveVehicleSchema,
     approveDriverSchema,
-    approveOrganizationSchema
+    approveOrganizationSchema,
+    renewDocumentSchema
 } = require('../../../shared/validations');
 
 const router = express.Router();
@@ -25,7 +26,7 @@ router.get('/organizations', authGuard, requireRole('admin'), (req, res, next) =
 router.get('/organizations/:id', authGuard, requireRole('admin'), (req, res, next) => fleetRegistryController.getOrganizationDetail(req, res, next));
 
 router.patch('/vehicles/:id/approve', authGuard, requireRole('admin'), validate(approveVehicleSchema), (req, res, next) => fleetRegistryController.approveVehicle(req, res, next));
-router.patch('/vehicles/:id/renew-document', authGuard, requireRole('owner', 'admin'), (req, res, next) => fleetRegistryController.renewVehicleDocument(req, res, next));
+router.patch('/vehicles/:id/renew-document', authGuard, requireRole('owner', 'admin'), validate(renewDocumentSchema), (req, res, next) => fleetRegistryController.renewVehicleDocument(req, res, next));
 router.patch('/drivers/:id/approve', authGuard, requireRole('admin'), validate(approveDriverSchema), (req, res, next) => fleetRegistryController.approveDriver(req, res, next));
 router.patch('/organizations/:id/approve', authGuard, requireRole('admin'), validate(approveOrganizationSchema), (req, res, next) => fleetRegistryController.approveOrganization(req, res, next));
 

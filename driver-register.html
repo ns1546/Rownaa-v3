@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Drive with Rownaa® — Driver & Car Registration</title>
   <meta name="description" content="Apply to join Bangladesh's elite chauffeur network. High-paying corporate & VIP trips, guaranteed weekly settlements, and 24/7 dedicated dispatch support."/>
 
@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <script type="module" src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="css/mobile-app.css?v=2"/>
+  <script src="js/mobile-ux.js?v=2" defer></script>
 
   <style>
     /* =========================================================
@@ -1223,24 +1225,36 @@
         /* =========================================================
        WORLD-CLASS LUXURY MOBILE ARCHITECTURE (FAANG AESTHETIC)
        ========================================================= */
+    @media (max-width: 1024px) {
+      .page-container {
+        padding: 24px 18px 64px;
+      }
+      .form-core {
+        padding: 24px 20px;
+      }
+      .services-spec-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 768px) {
       /* Smooth Scrolling & Responsive Root */
       html, body {
-        overflow-x: hidden !important;
+        overflow-x: clip !important;
         -webkit-text-size-adjust: 100%;
         touch-action: manipulation;
         background: #09090b !important;
       }
       .page-container {
-        padding: 14px 12px 64px !important;
+        padding: 14px 12px calc(84px + env(safe-area-inset-bottom)) !important;
         max-width: 100% !important;
       }
 
       /* Navigation Header */
       .site-nav {
-        height: 56px !important;
-        padding: 0 14px !important;
-        background: rgba(9, 9, 11, 0.85) !important;
+        height: 58px !important;
+        padding: 0 12px !important;
+        background: rgba(9, 9, 11, 0.9) !important;
         backdrop-filter: blur(16px) !important;
         -webkit-backdrop-filter: blur(16px) !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
@@ -1249,40 +1263,47 @@
         gap: 8px !important;
       }
       .brand-group {
-        gap: 8px !important;
+        gap: 6px !important;
+        min-width: 0;
+        flex-shrink: 1;
       }
       .brand-icon {
-        width: 32px !important;
-        height: 32px !important;
-        font-size: 1.05rem !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 0.95rem !important;
         border-radius: 8px !important;
+        flex-shrink: 0;
       }
       .wordmark {
-        font-size: 1.15rem !important;
+        font-size: 0.96rem !important;
         font-weight: 800 !important;
+        white-space: nowrap;
       }
       .nav-actions {
-        gap: 8px !important;
+        gap: 6px !important;
+        flex-shrink: 0;
       }
-      .lang-toggle-btn {
-        height: 32px !important;
-        padding: 0 10px !important;
-        font-size: 0.74rem !important;
-        font-weight: 600 !important;
-        border-radius: 8px !important;
-        gap: 5px !important;
-        background: rgba(255, 255, 255, 0.04) !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      }
+      .lang-toggle-btn,
       .form-settings-btn {
-        height: 32px !important;
-        padding: 0 10px !important;
-        font-size: 0.74rem !important;
+        min-height: 40px !important;
+        height: auto !important;
+        padding: 6px 8px !important;
+        font-size: 0.68rem !important;
         font-weight: 600 !important;
-        border-radius: 8px !important;
-        gap: 5px !important;
-        background: rgba(255, 255, 255, 0.04) !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 10px !important;
+        gap: 4px !important;
+        white-space: nowrap !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      }
+      @media (max-width: 440px) {
+        .wordmark sup,
+        .lang-toggle-btn i {
+          display: none !important;
+        }
+        .wordmark {
+          font-size: 0.9rem !important;
+        }
       }
       .settings-active-badge {
         font-size: 0.58rem !important;
@@ -1311,14 +1332,19 @@
         letter-spacing: -0.02em !important;
       }
 
-      /* Modern Linear-Style Segmented Stepper */
+      /* Modern Linear-Style Segmented Stepper (Sticky below nav) */
       .stepper-container {
-        padding: 12px 14px !important;
+        position: sticky !important;
+        top: 58px !important;
+        z-index: 90 !important;
+        padding: 10px 12px !important;
         margin-bottom: 14px !important;
         border-radius: 14px !important;
-        background: rgba(18, 19, 24, 0.7) !important;
+        background: rgba(16, 17, 22, 0.94) !important;
         backdrop-filter: blur(16px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
       }
       .stepper-nav {
         display: none !important;
@@ -1381,16 +1407,20 @@
         margin-top: 2px !important;
       }
       .m-pill {
-        padding: 5px 2px !important;
+        min-height: 44px !important;
+        padding: 6px 4px !important;
         background: rgba(255, 255, 255, 0.03) !important;
         border: 1px solid rgba(255, 255, 255, 0.06) !important;
         color: #71717a !important;
         font-size: 0.68rem !important;
         font-weight: 600 !important;
-        border-radius: 6px !important;
+        border-radius: 8px !important;
         cursor: pointer !important;
         text-align: center !important;
         white-space: nowrap !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         transition: all 0.2s ease !important;
       }
       .m-pill.active {
@@ -1467,7 +1497,7 @@
         height: 46px !important;
         min-height: 46px !important;
         padding: 10px 14px 10px 42px !important;
-        font-size: 14px !important;
+        font-size: 16px !important;
         border-radius: 12px !important;
         background: rgba(255, 255, 255, 0.035) !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -1681,32 +1711,41 @@
         color: #a1a1aa !important;
       }
 
-      /* Bottom Navigation Actions (Tactile 48px Buttons) */
+      /* Bottom Navigation Actions (Sticky Mobile Bottom Wizard Bar) */
       .form-nav-actions {
+        position: sticky !important;
+        bottom: 0 !important;
+        z-index: 80 !important;
         display: flex !important;
-        flex-direction: column-reverse !important;
+        flex-direction: row !important;
         gap: 10px !important;
-        margin-top: 20px !important;
-        padding-top: 14px !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+        margin: 18px -14px -22px !important;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom)) !important;
+        background: rgba(11, 11, 14, 0.96) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 0 0 15px 15px !important;
       }
       .btn-step-prev {
-        width: 100% !important;
-        min-height: 44px !important;
-        padding: 10px 16px !important;
+        flex: 1 1 38% !important;
+        width: auto !important;
+        min-height: 46px !important;
+        padding: 10px 14px !important;
         border-radius: 12px !important;
         font-size: 0.84rem !important;
         font-weight: 600 !important;
         justify-content: center !important;
-        background: rgba(255, 255, 255, 0.04) !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        color: #a1a1aa !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: #d4d4d8 !important;
       }
       .btn-step-next,
       .btn-submit-app {
-        width: 100% !important;
+        flex: 2 1 62% !important;
+        width: auto !important;
         min-height: 48px !important;
-        padding: 12px 18px !important;
+        padding: 12px 16px !important;
         border-radius: 12px !important;
         font-size: 0.90rem !important;
         font-weight: 700 !important;
@@ -1715,11 +1754,38 @@
         color: #000000 !important;
         box-shadow: 0 4px 16px rgba(212, 255, 0, 0.22) !important;
       }
+      .upload-card {
+        min-height: 86px !important;
+      }
+      .btn-add-fleet-item,
+      .btn-remove-fleet-item,
+      .banner-quick-restore-btn,
+      .btn-success-action {
+        min-height: 44px !important;
+      }
+      .bypass-notice-banner {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        padding: 12px 14px !important;
+      }
+      #success-correction-container {
+        padding: 16px 14px !important;
+        min-width: 0 !important;
+      }
+      #success-correction-container > div > div {
+        min-width: 0 !important;
+      }
+      #btn-succ-correction-act {
+        white-space: normal !important;
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
 
-      /* Settings Modal Overlay on Mobile */
+      /* Settings Modal Overlay as Bottom Sheet on Mobile */
       .settings-modal-overlay {
-        padding: 8px !important;
-        align-items: center !important;
+        padding: 0 !important;
+        align-items: flex-end !important;
         justify-content: center !important;
       }
       .settings-modal-card {
@@ -1727,8 +1793,10 @@
         max-width: 100% !important;
         box-sizing: border-box !important;
         overflow-x: hidden !important;
-        max-height: 92vh !important;
-        border-radius: 14px !important;
+        overflow-y: auto !important;
+        max-height: 90dvh !important;
+        border-radius: 22px 22px 0 0 !important;
+        padding-bottom: env(safe-area-inset-bottom) !important;
       }
       .sm-header {
         padding: 12px 14px !important;
@@ -1765,9 +1833,11 @@
       }
       .sm-close-btn {
         flex-shrink: 0 !important;
-        width: 30px !important;
-        height: 30px !important;
-        font-size: 1rem !important;
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        font-size: 1.15rem !important;
       }
       .sm-body {
         padding: 12px !important;
@@ -1827,7 +1897,24 @@
       .sm-footer > div > button {
         flex: 1 !important;
         justify-content: center !important;
-        height: 40px !important;
+        min-height: 44px !important;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .upload-subgrid {
+        grid-template-columns: 1fr !important;
+      }
+      .mobile-step-pills {
+        gap: 3px !important;
+      }
+      .m-pill {
+        font-size: 0.62rem !important;
+        padding: 6px 2px !important;
+      }
+      .banner-quick-restore-btn {
+        width: 100% !important;
+        justify-content: center !important;
       }
     }
   </style>
@@ -1839,15 +1926,18 @@
   <!-- NAVIGATION -->
   <header class="site-nav" id="site-nav">
     <div class="nav-wrap">
-      <a href="index.html" class="brand-group">
-        <div class="brand-icon"><i class="ph-fill ph-steering-wheel"></i></div>
-        <div class="wordmark">ROWNAA<sup>®</sup></div>
+      <a href="index.html" class="brand-group" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;">
+        <img src="assets/rownaa-logo.png" alt="Rownaa" style="height:34px;width:auto;object-fit:contain;" />
       </a>
-      <div class="nav-actions">
+      <div class="nav-actions" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="index.html" style="color:var(--text-secondary);text-decoration:none;font-size:0.85rem;font-weight:600;">Home</a>
+        <a href="find-cars.html" style="color:var(--text-secondary);text-decoration:none;font-size:0.85rem;font-weight:600;">Fleet</a>
+        <a href="owner-register.html" style="color:var(--text-secondary);text-decoration:none;font-size:0.85rem;font-weight:600;">Register Car</a>
+        <a href="login-sliding.html" style="color:var(--text-secondary);text-decoration:none;font-size:0.85rem;font-weight:600;">Sign In</a>
         <button type="button" class="lang-toggle-btn" onclick="toggleLanguage()" id="lang-btn" title="Toggle Language">
           <i class="ph-bold ph-translate"></i> <span id="lang-btn-text">বাংলা সংস্করণ</span>
         </button>
-        <button type="button" class="form-settings-btn" onclick="openDriverSettingsModal()" id="btn-open-settings" title="Driver Form Configuration & Settings">
+        <button type="button" class="form-settings-btn" onclick="openDriverSettingsModal()" id="btn-open-settings" style="display:none;" aria-hidden="true" title="Driver Form Configuration & Settings">
           <i class="ph-bold ph-gear-six"></i>
           <span class="lang-en">Settings</span>
           <span class="lang-bn" style="display:none;">সেটিংস</span>
@@ -1924,20 +2014,6 @@
     <div class="form-shell" id="driver-app-shell">
       <div class="form-core">
         
-        <!-- Bypass Mandatory Active Banner -->
-        <div id="bypass-mandatory-notice" class="bypass-notice-banner" style="display:none;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <i class="ph-fill ph-warning-diamond" style="color:var(--warning); font-size:1.2rem;"></i>
-            <div>
-              <strong style="color:var(--warning);" id="bypass-banner-title">Mandatory Validation Bypassed:</strong>
-              <span style="opacity:0.9;" id="bypass-banner-desc">All required constraints (*) are relaxed. You can skip any field during registration.</span>
-            </div>
-          </div>
-          <button type="button" onclick="toggleMandatoryBypass(false)" class="banner-quick-restore-btn" id="btn-restore-strict">
-            <i class="ph-bold ph-shield-check"></i> <span>Restore Strict Mode</span>
-          </button>
-        </div>
-
         <form id="driver-register-form" onsubmit="handleDriverApplication(event)">
           
           <!-- STEP 1: PERSONAL & NID DETAILS -->
@@ -1967,6 +2043,27 @@
                 <div class="f-input-wrap">
                   <i class="ph ph-phone prefix-icon"></i>
                   <input type="tel" id="drv-phone" class="f-control" required placeholder="e.g. 01711223344" maxlength="16"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="f-group">
+                <label class="f-label" for="drv-password">
+                  <span>Portal Password (Min 6 chars) <span class="req">*</span></span>
+                </label>
+                <div class="f-input-wrap">
+                  <i class="ph ph-lock-key prefix-icon"></i>
+                  <input type="password" id="drv-password" class="f-control" required minlength="6" autocomplete="new-password" placeholder="Create password for Driver Portal"/>
+                </div>
+              </div>
+              <div class="f-group">
+                <label class="f-label" for="drv-password-confirm">
+                  <span>Confirm Password <span class="req">*</span></span>
+                </label>
+                <div class="f-input-wrap">
+                  <i class="ph ph-lock-key prefix-icon"></i>
+                  <input type="password" id="drv-password-confirm" class="f-control" required minlength="6" autocomplete="new-password" placeholder="Re-enter password"/>
                 </div>
               </div>
             </div>
@@ -2205,7 +2302,7 @@
 
             <!-- 6 Services Grid + Dynamic Slot -->
             <div class="services-spec-grid" id="services-grid-container">
-              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this)">
+              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this, event)">
                 <input type="checkbox" name="services" value="Airport Transfer" checked/>
                 <div class="svc-tile-head">
                   <div class="svc-tile-icon"><i class="ph-fill ph-airplane-takeoff"></i></div>
@@ -2215,7 +2312,7 @@
                 <div class="svc-rate-badge">Highest Tipping Rate</div>
               </label>
 
-              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this)">
+              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this, event)">
                 <input type="checkbox" name="services" value="Corporate Transport" checked/>
                 <div class="svc-tile-head">
                   <div class="svc-tile-icon"><i class="ph-fill ph-briefcase"></i></div>
@@ -2225,7 +2322,7 @@
                 <div class="svc-rate-badge">Guaranteed Retainer</div>
               </label>
 
-              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this)">
+              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this, event)">
                 <input type="checkbox" name="services" value="Car Rental with Hourly" checked/>
                 <div class="svc-tile-head">
                   <div class="svc-tile-icon"><i class="ph-fill ph-clock"></i></div>
@@ -2235,7 +2332,7 @@
                 <div class="svc-rate-badge">Steady Daily Fares</div>
               </label>
 
-              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this)">
+              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this, event)">
                 <input type="checkbox" name="services" value="Intercity Travel" checked/>
                 <div class="svc-tile-head">
                   <div class="svc-tile-icon"><i class="ph-fill ph-navigation-arrow"></i></div>
@@ -2245,7 +2342,7 @@
                 <div class="svc-rate-badge">High Distance Fare</div>
               </label>
 
-              <label class="service-card-tile" onclick="toggleServiceCheckbox(this)">
+              <label class="service-card-tile" onclick="toggleServiceCheckbox(this, event)">
                 <input type="checkbox" name="services" value="Travel & Tour Booking"/>
                 <div class="svc-tile-head">
                   <div class="svc-tile-icon"><i class="ph-fill ph-mountains"></i></div>
@@ -2255,7 +2352,7 @@
                 <div class="svc-rate-badge">৳1,500/night Allowance</div>
               </label>
 
-              <label class="service-card-tile" onclick="toggleServiceCheckbox(this)">
+              <label class="service-card-tile" onclick="toggleServiceCheckbox(this, event)">
                 <input type="checkbox" name="services" value="Event & Wedding Transport"/>
                 <div class="svc-tile-head">
                   <div class="svc-tile-icon"><i class="ph-fill ph-sparkle"></i></div>
@@ -2266,7 +2363,7 @@
               </label>
 
               <!-- Choose Your Car (Dedicated Model Selection) -->
-              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this)">
+              <label class="service-card-tile selected" onclick="toggleServiceCheckbox(this, event)">
                 <input type="checkbox" name="services" value="Choose Your Car (Dedicated Fleet Selection)" checked/>
                 <div class="svc-tile-head">
                   <div class="svc-tile-icon"><i class="ph-fill ph-car-profile"></i></div>
@@ -3127,25 +3224,19 @@
       <!-- Modal Body -->
       <div class="sm-body">
 
-        <!-- Section 1: Mandatory Fields Remover / Bypass -->
+        <!-- Section 1: Strict Verification Mode (Production Compliance) -->
         <div class="sm-section-box">
           <div class="sm-section-header">
-            <div class="sm-sec-icon" style="background:rgba(255,170,0,0.12); color:var(--warning);"><i class="ph-bold ph-shield-slash"></i></div>
+            <div class="sm-sec-icon" style="background:rgba(16,185,129,0.12); color:#10b981;"><i class="ph-bold ph-shield-check"></i></div>
             <div style="flex:1;">
               <div class="sm-sec-title">
-                <span class="lang-en">Mandatory Field Remover (Skip Any Required Option)</span>
-                <span class="lang-bn" style="display:none;">বাধ্যতামূলক ফিল্ড রিমুভার (রিকোয়ার্ড অপশন স্কিপ করুন)</span>
+                <span class="lang-en">Strict KYC Verification Policy</span>
+                <span class="lang-bn" style="display:none;">বাধ্যতামূলক কেওয়াইসি যাচাইকরণ নীতি</span>
               </div>
               <div class="sm-sec-desc">
-                <span class="lang-en">When enabled, all mandatory validation constraints are relaxed. Drivers or admins can skip any field and complete submissions.</span>
-                <span class="lang-bn" style="display:none;">চালু করলে ফর্মের সকল রিকোয়ার্ড ফিল্ড ঐচ্ছিক হয়ে যাবে। যেকোনো তথ্য ছাড়া সরাসরি পরবর্তী ধাপে যাওয়া ও সাবমিট করা যাবে।</span>
+                <span class="lang-en">All NID, driving license, fitness, tax-token, and ownership documents are strictly required for onboarding approval.</span>
+                <span class="lang-bn" style="display:none;">অ্যাপ্রুভালের জন্য সকল এনআইডি, ড্রাইভিং লাইসেন্স এবং গাড়ির ডকুমেন্ট বাধ্যতামূলক।</span>
               </div>
-            </div>
-            <div class="sm-toggle-wrap">
-              <label class="sm-switch">
-                <input type="checkbox" id="setting-bypass-mandatory" onchange="toggleMandatoryBypass(this.checked)"/>
-                <span class="sm-slider"></span>
-              </label>
             </div>
           </div>
           <div class="sm-status-indicator" id="sm-bypass-status-tag">
@@ -3228,9 +3319,9 @@
        DRIVER REGISTRATION ENGINE & I18N BILINGUAL SYSTEM
        ========================================================= -->
   <script>
-    // Configuration for Google Sheets Live Database Webhook
-    const DEFAULT_GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxdX4MS7brwNAnEy3i63mo4X2BTKWi-B91AL3p-MA4qEUVUzp9kfkZehIMLqwmn3sBCvA/exec';
-    let GOOGLE_SHEET_WEBHOOK_URL = DEFAULT_GOOGLE_SHEET_URL;
+    // Server-first Driver Application Intake (optional Admin webhook only if manually configured)
+    const DEFAULT_GOOGLE_SHEET_URL = '';
+    let GOOGLE_SHEET_WEBHOOK_URL = '';
 
     // Suppress Dev Dock permanently on Driver Intake Form
     window.DISABLE_ROLE_DOCK = true;
@@ -3274,7 +3365,7 @@
     }
 
     function applyDriverSettings() {
-      const isBypass = !!driverSettings.bypassMandatory;
+      const isBypass = false; // Strictly enforce mandatory KYC in production
 
       // 1. Mandatory Fields Controller
       const allFormInputs = document.querySelectorAll('#driver-register-form input, #driver-register-form select, #driver-register-form textarea');
@@ -3282,45 +3373,56 @@
         if (el.hasAttribute('required') && !el.hasAttribute('data-orig-required')) {
           el.setAttribute('data-orig-required', 'true');
         }
-        if (isBypass) {
-          el.removeAttribute('required');
-        } else {
-          if (el.getAttribute('data-orig-required') === 'true') {
-            el.setAttribute('required', '');
-          }
+        if (el.getAttribute('data-orig-required') === 'true') {
+          el.setAttribute('required', '');
         }
       });
 
-      // Update Labels (* asterisks vs (Optional))
       document.querySelectorAll('.f-label .req').forEach(reqSpan => {
-        if (isBypass) {
-          reqSpan.innerHTML = '<span class="opt-badge">' + (currentLang === 'bn' ? '(ঐচ্ছিক)' : '(Optional)') + '</span>';
-        } else {
-          reqSpan.innerHTML = '*';
-        }
+        reqSpan.innerHTML = '*';
       });
 
-      // Update Form Notice Banner & Nav Badges
-      const banner = document.getElementById('bypass-mandatory-notice');
+      // Strict KYC validation enforced at all times.
       const navBadge = document.getElementById('settings-badge');
-      const modalSwitch = document.getElementById('setting-bypass-mandatory');
       const statusTag = document.getElementById('sm-bypass-status-tag');
       const statusText = document.getElementById('sm-bypass-status-text');
 
-      if (banner) banner.style.display = isBypass ? 'flex' : 'none';
       if (navBadge) {
         const hasCustom = driverSettings.customOptions && driverSettings.customOptions.length > 0;
-        navBadge.style.display = (isBypass || hasCustom) ? 'inline-block' : 'none';
-        navBadge.textContent = isBypass ? (currentLang === 'bn' ? 'বাইপাস' : 'BYPASS') : (currentLang === 'bn' ? 'কাস্টম' : 'CUSTOM');
+        navBadge.style.display = hasCustom ? 'inline-block' : 'none';
+        navBadge.textContent = currentLang === 'bn' ? 'কাস্টম' : 'CUSTOM';
       }
-      if (modalSwitch) modalSwitch.checked = isBypass;
       if (statusTag) {
-        statusTag.className = isBypass ? 'sm-status-indicator bypass-active' : 'sm-status-indicator';
+        statusTag.className = 'sm-status-indicator';
         if (statusText) {
-          statusText.textContent = isBypass 
-            ? (currentLang === 'bn' ? 'বাইপাস সক্রিয় (সকল রিকোয়ার্ড ফিল্ড ঐচ্ছিক)' : 'Bypass Active (All mandatory constraints relaxed)')
-            : (currentLang === 'bn' ? 'কঠোর মোড সক্রিয় (সকল ফিল্ড পূরণ বাধ্যতামূলক)' : 'Strict Mode Active (All required fields enforced)');
+          statusText.textContent = currentLang === 'bn'
+            ? 'কঠোর মোড সক্রিয় (সকল ফিল্ড পূরণ বাধ্যতামূলক)'
+            : 'Strict Mode Active (All required fields enforced)';
         }
+      }
+
+      // Sync Admin-controlled active services onto driver service selection cards
+      if (window.location.protocol !== 'file:') {
+        fetch('/api/settings').then(r => r.ok ? r.json() : null).then(d => {
+          const svcs = d?.settings?.services;
+          if (!svcs) return;
+          const map = {
+            'Airport Transfer': 'airport',
+            'Corporate Transport': 'corporate',
+            'Car Rental with Hourly': 'hourly',
+            'Intercity Travel': 'intercity',
+            'Travel & Tour Booking': 'tour',
+            'Event & Wedding Transport': 'event_wedding'
+          };
+          document.querySelectorAll('input[name="services"]').forEach(cb => {
+            const key = map[cb.value];
+            if (key && svcs[key] === false) {
+              cb.checked = false;
+              const tile = cb.closest('.service-card-tile');
+              if (tile) tile.style.display = 'none';
+            }
+          });
+        }).catch(() => {});
       }
 
       // 2. Custom Dropdown Options Injector
@@ -3350,7 +3452,7 @@
           const newCard = document.createElement('label');
           newCard.className = 'service-card-tile selected custom-injected-svc';
           newCard.setAttribute('data-custom-opt-id', opt.value);
-          newCard.addEventListener('click', () => toggleServiceCheckbox(newCard));
+          newCard.addEventListener('click', (e) => toggleServiceCheckbox(newCard, e));
           newCard.innerHTML = `
             <input type="checkbox" name="services" value="${escHtml(opt.value)}" checked/>
             <div class="svc-tile-head">
@@ -3399,9 +3501,9 @@
       if (overlay) overlay.style.display = 'none';
     }
 
-    function toggleMandatoryBypass(checked) {
-      driverSettings.bypassMandatory = checked;
-      saveDriverSettings({ bypassMandatory: checked });
+    function toggleMandatoryBypass() {
+      driverSettings.bypassMandatory = false;
+      saveDriverSettings({ bypassMandatory: false });
       applyDriverSettings();
     }
 
@@ -3953,7 +4055,7 @@
       const sumRoleLbl = document.getElementById('sum-lbl-role'); if (sumRoleLbl) sumRoleLbl.textContent = (lang === 'bn' ? 'কাজের ভূমিকা ও এলাকা:' : 'Role & Base Area:');
       const sumSvcLbl = document.getElementById('sum-lbl-svcs'); if (sumSvcLbl) sumSvcLbl.textContent = (lang === 'bn' ? 'নির্বাচিত সার্ভিস:' : 'Services Selected:');
       const sumPayLbl = document.getElementById('sum-lbl-payout'); if (sumPayLbl) sumPayLbl.textContent = (lang === 'bn' ? 'পেমেন্ট ওয়ালেট:' : 'Payout Wallet:');
-      const lagr = document.getElementById('lbl-agreement'); if (lagr && t.agreementText) lagr.textContent = t.agreementText;
+      const lagr = document.getElementById('lbl-agreement'); if (lagr && (s5.agreementText || t.agreementText)) lagr.textContent = s5.agreementText || t.agreementText;
       const sumDocLbl = document.getElementById('sum-lbl-docs'); if (sumDocLbl) sumDocLbl.textContent = (lang === 'bn' ? 'সংযুক্ত নথিপত্র:' : 'Uploaded Documents:');
 
       // Success screen correction card labels
@@ -4094,19 +4196,19 @@
       {
         id: 1,
         domain: 'car',
-        carCategory: 'noah',
+        carCategory: 'sedan_standard',
         ambulanceCategory: 'general_ambulance',
         equipmentChecklist: [],
-        model: 'Toyota Noah (7-Seater)',
-        plate: 'Dhaka Metro Cha 53-1092',
-        color: 'White',
-        seats: '7 Seats',
+        model: '',
+        plate: '',
+        color: '',
+        seats: '4 Seats',
         fuel: 'Octane + CNG',
-        year: '2021',
-        blueBookExpiry: '2027-06-30',
-        fitness: '2027-06-30',
-        taxExpiry: '2027-06-30',
-        insuranceExpiry: '2027-06-30',
+        year: '',
+        blueBookExpiry: '',
+        fitness: '',
+        taxExpiry: '',
+        insuranceExpiry: '',
         photoFront: null,
         photoSide: null,
         photoInside: null,
@@ -4119,14 +4221,14 @@
     let fleetDrivers = [
       {
         id: 1,
-        name: 'Md. Kamal Hossain',
-        phone: '01712000001',
+        name: '',
+        phone: '',
         emergencyPhone: '',
         permanentAddress: '',
         presentAddress: '',
-        nid: '1989269458000123',
-        license: 'DK0892341A',
-        licenseExpiry: '2030-01-01',
+        nid: '',
+        license: '',
+        licenseExpiry: '',
         vehicleIndex: 0,
         photo: null,
         photoName: '',
@@ -4664,10 +4766,12 @@
       if (tradeZone) tradeZone.style.display = 'none'; // Captured directly in Step 4 for rental fleets
     }
 
-    function toggleServiceCheckbox(tileEl) {
+    function toggleServiceCheckbox(tileEl, ev) {
       const cb = tileEl.querySelector('input[type="checkbox"]');
       if (!cb) return;
-      cb.checked = !cb.checked;
+      if (!ev || ev.target !== cb) {
+        cb.checked = !cb.checked;
+      }
       if (cb.checked) {
         tileEl.classList.add('selected');
       } else {
@@ -4675,8 +4779,8 @@
       }
     }
 
-        function toggleCorrectionDrawer() {
-      const box = document.getElementById('resubmission-details-box');
+    function toggleCorrectionDrawer() {
+      const box = document.getElementById('resubmission-hidden-fields') || document.getElementById('resubmission-details-box');
       const chk = document.getElementById('chk-is-resubmission');
       const btnLabel = document.getElementById('btn-correction-label');
       if (!box || !chk) return;
@@ -4776,7 +4880,7 @@
       const newCard = document.createElement('label');
       newCard.className = 'service-card-tile selected custom-injected-svc';
       newCard.setAttribute('data-custom-opt-id', svcName);
-      newCard.addEventListener('click', () => toggleServiceCheckbox(newCard));
+      newCard.addEventListener('click', (e) => toggleServiceCheckbox(newCard, e));
       newCard.innerHTML = `
         <input type="checkbox" name="services" value="${escHtml(svcName)}" checked/>
         <div class="svc-tile-head">
@@ -5426,8 +5530,8 @@
         console.warn('LocalStorage save error:', err);
       }
 
-      // 2. Dispatch to Google Apps Script Webhook AND Backend Fleet Registry (No OTP!) in parallel
-      const targetWebhook = GOOGLE_SHEET_WEBHOOK_URL || DEFAULT_GOOGLE_SHEET_URL;
+      // 2. Dispatch directly to Rownaa Backend Fleet & Driver API
+      const targetWebhook = GOOGLE_SHEET_WEBHOOK_URL || '';
       const dispatchTasks = [];
 
       if (targetWebhook) {
@@ -5445,8 +5549,8 @@
         );
       }
 
+      let fleetRegistryPayload = null;
       if ((registrationCase === 'case_1' || registrationCase === 'case_2' || registrationCase === 'case_3') && window.location.protocol !== 'file:') {
-        let fleetRegistryPayload = null;
         if (registrationCase === 'case_1' || registrationCase === 'case_2') {
           const domainVal = ownerCarPayload?.domain === 'ambulance' ? 'ambulance' : 'car';
           const parsedSeats = parseInt(String(ownerCarPayload?.seats || '4').replace(/[^0-9]/g, ''), 10) || 4;
@@ -5580,7 +5684,7 @@
                 color: v.color || 'White',
                 registration: v.plate || 'DHAKA METRO',
                 seats: parsedVSeats,
-                primaryDriverIndex: matchedDrvIdx >= 0 ? matchedDrvIdx : 0,
+                primaryDriverIndex: matchedDrvIdx >= 0 ? matchedDrvIdx : -1,
                 equipmentChecklist: vDomain === 'ambulance' ? (v.equipmentChecklist || []) : [],
                 photos: [v.photoFront, v.photoSide, v.photoInside, v.photoBack].filter(Boolean),
                 documents: {
@@ -5601,13 +5705,72 @@
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(fleetRegistryPayload)
-            }).catch(regErr => console.warn('Fleet Registry API sync error:', regErr))
+            }).then(async (regRes) => {
+              if (!regRes.ok) {
+                const errJson = await regRes.json().catch(() => ({}));
+                throw new Error(errJson.error || errJson.message || `Registration failed (HTTP ${regRes.status})`);
+              }
+              return regRes.json().then((regData) => {
+                try {
+                  localStorage.removeItem('rownaa_token');
+                  localStorage.removeItem('rownaa_session_token');
+                } catch (_) {}
+                if (regData && regData.user) {
+                  try { localStorage.setItem('rownaa_user', JSON.stringify(regData.user)); } catch (_) {}
+                }
+                return regData;
+              }).catch(() => ({}));
+            })
           );
         }
+      } else if (window.location.protocol !== 'file:') {
+        const rawDriverPass = document.getElementById('drv-password')?.value || '';
+        const rawDriverPassConfirm = document.getElementById('drv-password-confirm')?.value || '';
+        if (rawDriverPass.trim().length < 6) {
+          throw new Error('Please set a Driver Portal password of at least 6 characters (Step 1).');
+        }
+        if (rawDriverPass !== rawDriverPassConfirm) {
+          throw new Error('Driver Portal passwords do not match (Step 1).');
+        }
+        // Persist solo / freelance driver applications to public driver onboarding endpoint
+        const soloDriverPayload = {
+          name: rawName || 'Driver Applicant',
+          phone: rawPhone,
+          password: rawDriverPass,
+          licenseNumber: rawLicenseNo,
+          nidNumber: rawNid,
+          vehicleAssigned: ownerCarPayload?.model || 'Seeking Assigned Car',
+          emergencyPhone: rawEmergencyPhone || undefined,
+          permanentAddress: rawPermAddr || undefined,
+          presentAddress: rawPresAddr || undefined,
+          licenseExpiry: rawLicenseExpiry || undefined,
+          licensePhoto: licFrontBase64 || undefined,
+          nidFront: nidFrontBase64 || undefined,
+          nidBack: nidBackBase64 || undefined,
+          photo: photoBase64 || undefined
+        };
+        dispatchTasks.push(
+          fetch('/api/drivers/apply', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(soloDriverPayload)
+          }).then(async (drvRes) => {
+            const drvData = await drvRes.json().catch(() => ({}));
+            if (!drvRes.ok) {
+              throw new Error(drvData.error || drvData.message || `Driver registration failed (HTTP ${drvRes.status})`);
+            }
+            return drvData;
+          })
+        );
       }
 
       if (dispatchTasks.length > 0) {
-        await Promise.allSettled(dispatchTasks);
+        const results = await Promise.allSettled(dispatchTasks);
+        const failed = results.find(r => r.status === 'rejected');
+        if (failed && window.location.protocol !== 'file:') {
+          throw failed.reason || new Error('Driver registration submission failed.');
+        }
       }
 
       // Show Success Screen
@@ -5743,7 +5906,9 @@
         const headers = ['Application ID', 'Submission Date', 'Full Name', 'Phone', 'NID Number', 'Base District', 'Emergency Contact', 'License Number', 'License Class', 'License Expiry', 'Experience', 'Languages', 'Services', 'Role', 'Car Details', 'Payout Wallet', 'Status'];
         const escapeCsv = (val) => {
           if (val === null || val === undefined) return '""';
-          return `"${String(val).replace(/"/g, '""')}"`;
+          let s = String(val);
+          if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+          return `"${s.replace(/"/g, '""')}"`;
         };
         const rows = drivers.map(d => [
           escapeCsv(d.id),
@@ -5797,5 +5962,6 @@
     @keyframes spin { 100% { transform: rotate(360deg); } }
   </style>
 
+  <script src="js/site-media.js" defer></script>
 </body>
 </html>

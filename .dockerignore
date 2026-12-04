@@ -1,0 +1,37 @@
+# Dependencies & build artifacts
+node_modules
+npm-debug.log*
+
+# Environment & secrets (NEVER bake into image)
+.env
+.env.*
+!.env.example
+
+# Local databases & backups
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+backups/
+uploads/
+
+# Git & IDE
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# Tests, docs & scratch
+tests/
+scratch/
+docs/
+plans/
+Requirements/
+weisslameraner-clone/
+netlify-driver-portal/
+Rownaa-Frontend-Netlify/
+rownaa-web/
+*.md
+!FILE_MAP.md

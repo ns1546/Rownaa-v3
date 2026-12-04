@@ -1,129 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Available Fleet — Rownaa®</title>
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <!-- Premium Font Stack -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  
-  <!-- Professional Icon Library (Phosphor Icons) -->
-  <script type="module" src="https://unpkg.com/@phosphor-icons/web"></script>
-  <script src="js/auth.js"></script>
-  
-  <style>*,:before,:after{box-sizing:border-box;margin:0;padding:0}:root{--bg-base:#050505;--bg-panel:#0c0c0c;--bg-elevated:#141414;--bg-hover:#1a1a1a;--border-subtle:#ffffff14;--border-strong:#ffffff26;--accent:#d4ff00;--text-primary:#fff;--text-secondary:#fff9;--text-tertiary:#fff6;--font-display:"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;--font-ui:"Inter", sans-serif;--header-h:80px;--sidebar-w:320px;--border-rad:12px;--ease:cubic-bezier(.16, 1, .3, 1)}html{scroll-behavior:smooth;font-size:15px}body{font-family:var(--font-ui);background-color:var(--bg-base);color:var(--text-primary);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;min-height:100vh;line-height:1.5}a{color:inherit;text-decoration:none}button{cursor:pointer;color:inherit;background:0 0;border:none;font-family:inherit}input,select,textarea{color:inherit;font-family:inherit}@keyframes fadeIn{0%{opacity:0}to{opacity:1}}@keyframes slideUp{0%{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.animate-slide{animation:slideUp .6s var(--ease) both}.d-1{animation-delay:50ms}.d-2{animation-delay:.1s}.d-3{animation-delay:.15s}.top-header{height:var(--header-h);border-bottom:1px solid var(--border-subtle);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:90;background:#050505f2;justify-content:space-between;align-items:center;padding:0 48px;display:flex;position:sticky;top:0}.brand-logo{font-family:var(--font-display);letter-spacing:-.03em;align-items:center;gap:8px;font-size:1.25rem;font-weight:800;display:flex}.brand-logo span{color:var(--accent)}.nav-link{color:var(--text-secondary);align-items:center;gap:8px;font-size:.9rem;font-weight:600;transition:color .2s;display:flex}.nav-link:hover{color:var(--text-primary)}.fc-layout{min-height:calc(100vh - var(--header-h));display:flex}.fc-sidebar{width:var(--sidebar-w);background:var(--bg-panel);border-right:1px solid var(--border-subtle);top:var(--header-h);height:calc(100vh - var(--header-h));flex-shrink:0;padding:32px;position:sticky;overflow-y:auto}.fc-sidebar::-webkit-scrollbar{display:none}.sb-title{text-transform:uppercase;letter-spacing:.1em;color:var(--text-tertiary);align-items:center;gap:8px;margin-bottom:24px;font-size:.75rem;font-weight:700;display:flex}.f-group{margin-bottom:24px}.f-label{text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);margin-bottom:12px;font-size:.75rem;font-weight:600;display:block}.f-input{background:var(--bg-base);border:1px solid var(--border-strong);width:100%;color:var(--text-primary);-webkit-appearance:none;border-radius:6px;outline:none;padding:12px 16px;font-size:.9rem;transition:all .2s}.f-input:focus{border-color:var(--text-primary)}select.f-input{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat;background-size:16px;padding-right:40px}.type-grid{flex-wrap:wrap;gap:8px;display:flex}.type-btn{background:var(--bg-base);border:1px solid var(--border-strong);color:var(--text-secondary);font-size:.8rem;font-weight:600;font-family:var(--font-display);border-radius:100px;padding:8px 16px;transition:all .2s}.type-btn:hover{border-color:var(--text-primary);color:var(--text-primary)}.type-btn.active{background:var(--text-primary);color:#000;border-color:var(--text-primary)}.btn-primary{background:var(--text-primary);color:#000;border-radius:6px;justify-content:center;align-items:center;gap:8px;padding:14px 24px;font-size:.9rem;font-weight:700;transition:background .2s;display:flex}.btn-primary:hover{background:var(--accent)}.fc-main{background:var(--bg-base);flex:1;padding:48px}.fc-header{justify-content:space-between;align-items:flex-end;margin-bottom:40px;display:flex}.fc-title{font-family:var(--font-display);letter-spacing:-.02em;font-size:2rem;font-weight:800}.fc-header select{width:200px}.fc-grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px;display:grid}.car-card{background:linear-gradient(#141419d9 0%,#0d0d10fa 100%);border:1px solid #ffffff14;border-radius:16px;flex-direction:column;transition:all .3s cubic-bezier(.16,1,.3,1);display:flex;overflow:hidden;box-shadow:0 10px 30px #0006,inset 0 1px #ffffff14}.car-card:hover{border-color:#d4ff0047;transform:translateY(-5px);box-shadow:0 20px 48px #000000a6,inset 0 1px #d4ff002e}.cc-img{background:radial-gradient(circle,#23232d99 0%,#0f0f12e6 100%);justify-content:center;align-items:center;height:220px;display:flex;position:relative;overflow:hidden}.cc-img img{object-fit:cover;opacity:.92;width:100%;height:100%;transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .3s}.car-card:hover .cc-img img{opacity:1;transform:scale(1.05)}.cc-fallback-icon{color:var(--text-tertiary);font-size:5rem;position:absolute}.cc-badge{letter-spacing:.08em;text-transform:uppercase;color:var(--accent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:#0c0c10d9;border:1px solid #ffffff1f;border-radius:9999px;padding:5px 12px;font-size:.68rem;font-weight:800;position:absolute;top:16px;left:16px;box-shadow:0 4px 12px #0006}.cc-body{flex-direction:column;flex:1;padding:24px;display:flex}.cc-title{font-family:var(--font-display);letter-spacing:-.02em;margin-bottom:12px;font-size:1.3rem;font-weight:700}.cc-meta{flex-wrap:wrap;gap:16px;margin-bottom:24px;display:flex}.cm-item{color:var(--text-secondary);align-items:center;gap:6px;font-size:.8rem;font-weight:500;display:flex}.cm-item i{color:var(--accent);font-size:1rem}.cc-footer{border-top:1px solid var(--border-subtle);justify-content:space-between;align-items:flex-end;margin-top:auto;padding-top:20px;display:flex}.cc-price{font-family:var(--font-display);color:var(--text-primary);font-variant-numeric:tabular-nums;font-size:1.55rem;font-weight:800;line-height:1}.cc-price small{font-size:.7rem;font-family:var(--font-ui);color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.04em;margin-top:5px;font-weight:600;display:block}.btn-select{color:var(--text-primary);cursor:pointer;background:#ffffff0f;border:1px solid #ffffff1f;border-radius:9999px;align-items:center;gap:6px;padding:9px 18px;font-size:.82rem;font-weight:700;transition:all .25s cubic-bezier(.16,1,.3,1);display:inline-flex}.car-card:hover .btn-select{background:var(--accent);color:#000;border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 16px #d4ff0059}.modal-overlay{-webkit-backdrop-filter:blur(12px);z-index:2000;background:#000000d9;justify-content:center;align-items:center;padding:24px;display:none;position:fixed;inset:0}.modal-overlay.active{animation:.2s fadeIn;display:flex}.modal-box{background:linear-gradient(#16161cfa 0%,#0e0e12fc 100%);border:1px solid #ffffff24;border-radius:20px;width:100%;max-width:480px;padding:36px;position:relative;box-shadow:0 25px 70px #000000e6,inset 0 1px #ffffff26}.modal-close{color:var(--text-secondary);font-size:1.5rem;transition:color .2s;position:absolute;top:20px;right:20px}.modal-close:hover{color:var(--text-primary)}.modal-box h2{font-family:var(--font-display);margin-bottom:8px;font-size:1.5rem;font-weight:800}.modal-box p{color:var(--text-secondary);margin-bottom:32px;font-size:.9rem}.mb-notice{background:var(--accent-dim);border:1px solid var(--accent-glow);color:var(--accent);border-radius:8px;align-items:flex-start;gap:12px;margin-bottom:24px;padding:16px;font-size:.85rem;display:flex}.mb-notice i{margin-top:2px;font-size:1.2rem}@media (width<=900px){.fc-layout{flex-direction:column}.fc-sidebar{border-right:none;border-bottom:1px solid var(--border-subtle);width:100%;height:auto;padding:24px;position:static}.fc-main{padding:24px}.top-header{padding:0 24px}.fc-header{flex-direction:column;align-items:flex-start;gap:16px}.fc-header select{width:100%}}</style>
-  <script type="module" crossorigin src="/assets/modulepreload-polyfill.axk1WA_r.js"></script>
-</head>
-<body>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111315" />
+  <title>Available vehicles — Rownaa</title>
 
-<header class="top-header">
-  <div style="display:flex;align-items:center;gap:24px;">
-    <a href="index.html" class="brand-logo">ROWNAA<span>®</span></a>
-    <a href="index.html" class="nav-link"><i class="ph ph-arrow-left"></i> Return Home</a>
-  </div>
-  <div id="fc-auth-nav" style="display:flex;align-items:center;gap:16px;">
-    <a href="login-sliding.html?redirect=find-cars.html" class="nav-link" id="nav-login-link"><i class="ph ph-sign-in"></i> Sign In</a>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Figtree:ital,wght@0,300..800;1,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script src="js/auth.js"></script>
+  <script src="js/mobile-ux.js?v=4" defer></script>
+  <script src="js/subnav.js?v=4" defer></script>
+  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CGFEaiVb.css">
+  <link rel="stylesheet" crossorigin href="/assets/uber-theme.B1qFGRbh.css">
+</head>
+<body class="uber-theme">
+
+<header class="rn-subnav" id="site-nav">
+  <div class="uber-container rn-subnav-inner">
+    <a href="index.html" class="pwh-brand">
+      <img src="/assets/rownaa-logo.XXdoLoq1.png" alt="Rownaa" class="rn-brand-logo" width="407" height="269" />
+    </a>
+    <nav class="rn-subnav-links" aria-label="Primary navigation">
+      <a href="services.html">Services</a>
+      <a href="find-cars.html" class="is-active">Fleet</a>
+      <a href="for-owners.html">For owners</a>
+      <a href="drive-with-us.html">Drive with us</a>
+      <a href="corporate.html">Corporate</a>
+      <a href="how-it-works.html">How it works</a>
+    </nav>
+    <div id="fc-auth-nav" class="rn-subnav-actions">
+      <a href="login-sliding.html?redirect=find-cars.html" class="rn-subnav-ghost" id="nav-login-link">Log in</a>
+      <a href="register.html" class="rn-subnav-solid">Get started</a>
+      <button type="button" class="pwh-burger" id="rn-menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="4" y1="8" x2="20" y2="8" />
+          <line x1="4" y1="16" x2="20" y2="16" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
+<div class="fc-filter-backdrop" id="fc-filter-backdrop" onclick="toggleMobileFilters(false)"></div>
+
 <div class="fc-layout">
   <!-- Filters Sidebar -->
-  <aside class="fc-sidebar">
-    <div class="sb-title"><i class="ph-fill ph-faders"></i> Search Filters</div>
-    
+  <aside class="fc-sidebar" id="fc-sidebar" aria-label="Vehicle filters">
+    <div class="fc-sidebar-mobile-head">
+      <h3 style="font-size:1rem;font-weight:600;">Filter and sort</h3>
+      <button type="button" class="modal-close-btn" onclick="toggleMobileFilters(false)" aria-label="Close filters" style="background:#f2f2ef;border:none;color:#111315;width:32px;height:32px;border-radius:8px;cursor:pointer;">✕</button>
+    </div>
+
+    <div class="sb-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      <span>Filters</span>
+    </div>
+
     <div class="f-group">
-      <label class="f-label">Service Type</label>
+      <label class="f-label" for="f-svc">Service type</label>
       <select class="f-input" id="f-svc" onchange="applyFilters()">
         <option>All Services</option>
         <option>Airport Transfer</option>
         <option>Hourly Rental</option>
         <option>Intercity Travel</option>
         <option>Corporate Fleet</option>
-        <option>Travel & Tour</option>
-        <option>Event & Wedding</option>
+        <option>Travel &amp; Tour</option>
+        <option>Event &amp; Wedding</option>
       </select>
     </div>
-    
+
     <div class="f-group">
-      <label class="f-label">Car Class</label>
+      <label class="f-label">Vehicle class</label>
       <div class="type-grid" id="f-class">
-        <button class="type-btn active" data-class="" onclick="document.querySelectorAll('#f-class .type-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); applyFilters();">All</button>
-        <button class="type-btn" data-class="Sedan" onclick="document.querySelectorAll('#f-class .type-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); applyFilters();">Sedan</button>
-        <button class="type-btn" data-class="SUV" onclick="document.querySelectorAll('#f-class .type-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); applyFilters();">SUV</button>
-        <button class="type-btn" data-class="Microbus" onclick="document.querySelectorAll('#f-class .type-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); applyFilters();">Microbus</button>
+        <button type="button" class="type-btn active" data-class="" onclick="document.querySelectorAll('#f-class .type-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); applyFilters();">All</button>
+        <button type="button" class="type-btn" data-class="Sedan" onclick="document.querySelectorAll('#f-class .type-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); applyFilters();">Sedan</button>
+        <button type="button" class="type-btn" data-class="SUV" onclick="document.querySelectorAll('#f-class .type-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); applyFilters();">SUV</button>
+        <button type="button" class="type-btn" data-class="Microbus" onclick="document.querySelectorAll('#f-class .type-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); applyFilters();">Microbus</button>
       </div>
     </div>
-    
+
     <div class="f-group">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <label class="f-label" style="margin-bottom:0;">Pickup Location</label>
-        <button type="button" onclick="detectFindCarsCity()" style="background:none; border:none; color:var(--accent); font-size:0.75rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px;" title="Detect Current GPS Location">
-          <i class="ph-bold ph-crosshair"></i> Current Location
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <label class="f-label" for="f-zone" style="margin-bottom:0;">Pickup city</label>
+        <button type="button" class="fc-gps-btn" onclick="detectFindCarsCity()" style="background:none; border:none; color:#0a6847; font-size:0.75rem; font-weight:500; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Detect current GPS location">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          Use GPS
         </button>
       </div>
       <select class="f-input" id="f-zone" onchange="applyFilters()">
-        <option value="">Anywhere</option>
+        <option value="">Anywhere in Bangladesh</option>
         <option value="Dhaka">Dhaka</option>
         <option value="Chittagong">Chittagong</option>
         <option value="Sylhet">Sylhet</option>
       </select>
     </div>
-    
-    <button class="btn-primary" style="width:100%; margin-top:16px" onclick="applyFilters()"><i class="ph ph-magnifying-glass"></i> Apply Filters</button>
+
+    <button type="button" class="btn-primary" style="width:100%;" onclick="applyFilters(); toggleMobileFilters(false);">Apply filters</button>
+    <button type="button" onclick="resetFilters(); toggleMobileFilters(false);" style="width:100%; margin-top:8px; height:38px; border-radius:8px; border:1px solid rgba(17,19,21,0.12); background:transparent; color:#4a4f56; font-size:0.8125rem; font-weight:500; cursor:pointer;">Reset all</button>
   </aside>
-  
-  <!-- Main Grid -->
+
+  <!-- Main Content -->
   <main class="fc-main">
-    <div class="fc-header animate-slide">
-      <h2 class="fc-title">Available Vehicles</h2>
-      <select class="f-input" id="f-sort" aria-label="Sort Available Vehicles" onchange="applyFilters()">
-        <option value="rating-desc">Sort: Highest Rated</option>
-        <option value="price-asc">Price: Low to High</option>
-        <option value="price-desc">Price: High to Low</option>
+    <div class="fc-header">
+      <div>
+        <h1 class="fc-title">Available vehicles</h1>
+        <p class="fc-subtitle" id="fc-result-count">Loading verified fleet</p>
+      </div>
+      <select class="f-input" id="f-sort" aria-label="Sort available vehicles" onchange="applyFilters()">
+        <option value="newest">Sort: Newest added</option>
+        <option value="oldest">Sort: Oldest added</option>
+        <option value="rating-desc">Sort: Highest rated</option>
+        <option value="price-asc">Price: Low to high</option>
+        <option value="price-desc">Price: High to low</option>
+        <option value="seats-desc">Most seats</option>
       </select>
     </div>
 
-    <!-- Real-time Instant Search Bar (FAANG Scale Vehicle Discovery) -->
-    <div style="position:relative; margin-bottom:20px;">
-      <i class="ph ph-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-tertiary); font-size:1.1rem; pointer-events:none;"></i>
-      <input type="text" id="fc-search" class="f-input" placeholder="Search by vehicle model, brand, or seating (e.g. Mercedes, Hiace, Prado, Axio, 7 seats)..." oninput="applyFilters()" style="width:100%; padding-left:42px; padding-right:36px; height:46px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-subtle); color:#fff; font-size:0.92rem;" />
-      <button type="button" id="fc-search-clear" onclick="clearCarSearch()" style="display:none; position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-tertiary); cursor:pointer; font-size:1.1rem;" title="Clear search"><i class="ph-fill ph-x-circle"></i></button>
+    <!-- Mobile Filters Trigger -->
+    <div class="fc-mobile-filter-bar">
+      <button type="button" class="btn-mobile-filter-toggle" id="btn-mobile-filter-toggle" onclick="toggleMobileFilters(true)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+        Filters and sort
+      </button>
+      <button type="button" class="btn-mobile-filter-reset" onclick="resetFilters()">Reset</button>
     </div>
-    
-    <div class="fc-grid animate-slide d-1" id="cars-container">
-      <!-- Rendered by JS -->
+
+    <!-- Search Bar -->
+    <div class="fc-search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6e747c" stroke-width="1.8" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); pointer-events:none;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="fc-search" placeholder="Search model, brand, or seats (Premio, Noah, HiAce, Prado)" oninput="applyFilters()" aria-label="Search vehicles" />
+      <button type="button" id="fc-search-clear" onclick="clearCarSearch()" aria-label="Clear search" style="display:none; position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:#6e747c; cursor:pointer; font-size:1rem;">✕</button>
     </div>
+
+    <div class="fc-grid" id="cars-container"></div>
   </main>
 </div>
 
-<!-- ===================== BOOKING MODAL ===================== -->
-<div class="modal-overlay" id="b-modal">
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="b-modal" onclick="if(event.target===this) closeModal()">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal()"><i class="ph ph-x"></i></button>
+    <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close booking modal">✕</button>
     <h2 id="m-car">Toyota Axio</h2>
-    <p>Complete booking request</p>
-    
-    <div style="display:flex;flex-direction:column;gap:16px">
+    <p>Enter passenger contact details to proceed to checkout</p>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
       <div class="f-group" style="margin:0">
-        <label class="f-label">Full Name</label>
-        <input type="text" class="f-input" id="m-fullname" placeholder="Enter your full name" required/>
+        <label class="f-label" for="m-fullname">Full name</label>
+        <input type="text" class="f-input" id="m-fullname" placeholder="Enter your full name" required />
       </div>
       <div class="f-group" style="margin:0">
-        <label class="f-label">Phone Number</label>
-        <input type="tel" class="f-input" id="m-phone" placeholder="+880 1XXXXXXXXX" required/>
+        <label class="f-label" for="m-phone">Phone number</label>
+        <input type="tel" class="f-input" id="m-phone" placeholder="+880 1XXXXXXXXX" required />
       </div>
-      
+
       <div class="mb-notice">
-        <i class="ph-fill ph-shield-check"></i>
-        <div>You will be redirected to our secure gateway to review fare details and confirm this booking.</div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex-shrink:0;margin-top:2px;" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div>Review fare breakdown, pickup location, and 20% advance payment on the next screen.</div>
       </div>
-      
-      <button class="btn-primary" style="width:100%" onclick="continueToCheckout()">
-        Continue to Checkout <i class="ph ph-arrow-right"></i>
-      </button>
+
+      <button type="button" class="btn-primary" style="width:100%" onclick="continueToCheckout()">Continue to checkout</button>
     </div>
   </div>
 </div>
@@ -137,7 +175,7 @@
       const matchPhone = document.cookie.match(/(?:^|;\s*)rownaa_rider_phone=([^;]+)/);
       name = matchName ? decodeURIComponent(matchName[1]) : (localStorage.getItem('rownaa_rider_name') || '');
       phone = matchPhone ? decodeURIComponent(matchPhone[1]) : (localStorage.getItem('rownaa_rider_phone') || '');
-    } catch(e) {}
+    } catch (e) {}
     return { name, phone };
   }
 
@@ -151,13 +189,11 @@
         document.cookie = `rownaa_rider_phone=${encodeURIComponent(phone)}; path=/; max-age=31536000; SameSite=Lax`;
         localStorage.setItem('rownaa_rider_phone', phone);
       }
-    } catch(e) {}
+    } catch (e) {}
   }
 
   function openModal(name) {
     document.getElementById('m-car').textContent = name;
-    
-    // Auto-fill rider details from Cookies / LocalStorage or Logged-in session
     const saved = getSavedRiderData();
     const user = (window.AppState && window.AppState.user) || window.rownaaSession;
     const finalName = (user && user.name) || saved.name || '';
@@ -183,16 +219,19 @@
     const phone = document.getElementById('m-phone').value.trim();
 
     if (!name || !phone) {
-      alert("Please enter your name and contact phone number.");
+      alert('Please enter your name and contact phone number.');
       return;
     }
 
-    // Persist rider credentials in Cookies & LocalStorage for effortless repeat bookings
     saveRiderData(name, phone);
 
     const currentUrlParams = new URLSearchParams(window.location.search);
     const svc = currentUrlParams.get('service') || currentServiceTag || 'airport';
-    const loc = currentUrlParams.get('location') || (document.getElementById('f-zone') ? document.getElementById('f-zone').value : '') || '';
+    const rawQueryLoc = currentUrlParams.get('location') || '';
+    const selectedZone = document.getElementById('f-zone') ? document.getElementById('f-zone').value : '';
+    const loc = (rawQueryLoc && (!selectedZone || rawQueryLoc.toLowerCase().includes(selectedZone.toLowerCase())))
+      ? rawQueryLoc
+      : (selectedZone || rawQueryLoc || '');
     const date = currentUrlParams.get('date') || '';
     const time = currentUrlParams.get('time') || '';
     const pax = currentUrlParams.get('pax') || '1';
@@ -205,96 +244,138 @@
 
     window.location.href = targetUrl;
   }
-  
-  // Polyfill for spin animation
-  const style = document.createElement('style');
-  style.innerHTML = `@keyframes spin { 100% { transform: rotate(360deg); } }`;
-  document.head.appendChild(style);
 
-// Auto-injected to fix Vite module scoping
-window.openModal = openModal;
-window.closeModal = closeModal;
-window.continueToCheckout = continueToCheckout;
+  window.openModal = openModal;
+  window.closeModal = closeModal;
+  window.continueToCheckout = continueToCheckout;
 </script>
 <script src="js/pricing-data.js"></script>
 <script src="js/pricing.js"></script>
 <script src="js/inventory.js"></script>
 <script>
   let currentServiceTag = '';
+  let _lastFilterOptions = null;
+
+  function _fcParseDateMs(raw) {
+    if (!raw) return 0;
+    const t = new Date(raw).getTime();
+    return Number.isFinite(t) ? t : 0;
+  }
+
+  function _fcFormatAddedDate(raw) {
+    if (!raw) return 'Active fleet';
+    const d = new Date(raw);
+    if (isNaN(d.getTime())) return 'Active fleet';
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function toggleFindCarDrawer(btn) {
+    if (!btn) return;
+    const card = btn.closest('.car-card');
+    const drawer = card ? card.querySelector('.inv-detail-drawer') : null;
+    if (!drawer) return;
+    const isOpen = drawer.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    btn.textContent = isOpen ? 'Less details' : 'Details';
+  }
+  window.toggleFindCarDrawer = toggleFindCarDrawer;
 
   function applyFilters() {
-      const svcVal = document.getElementById('f-svc') ? document.getElementById('f-svc').value : '';
-      let serviceTag = '';
-      if (svcVal === 'All Services') {
-          currentServiceTag = '';
-          serviceTag = '';
-      } else if (svcVal) {
-          if(svcVal === 'Airport Transfer') serviceTag = 'airport';
-          else if(svcVal === 'Hourly Rental') serviceTag = 'hourly';
-          else if(svcVal === 'Intercity Travel') serviceTag = 'intercity';
-          else if(svcVal === 'Corporate Fleet') serviceTag = 'corporate';
-          else if(svcVal === 'Travel & Tour') serviceTag = 'tour';
-          else if(svcVal === 'Event & Wedding') serviceTag = 'event';
-          currentServiceTag = serviceTag;
-      } else if (currentServiceTag) {
-          serviceTag = currentServiceTag;
-      }
+    const svcVal = document.getElementById('f-svc') ? document.getElementById('f-svc').value : '';
+    let serviceTag = '';
+    if (svcVal === 'All Services') {
+      currentServiceTag = '';
+      serviceTag = '';
+    } else if (svcVal) {
+      if (svcVal === 'Airport Transfer') serviceTag = 'airport';
+      else if (svcVal === 'Hourly Rental') serviceTag = 'hourly';
+      else if (svcVal === 'Intercity Travel') serviceTag = 'intercity';
+      else if (svcVal === 'Corporate Fleet') serviceTag = 'corporate';
+      else if (svcVal === 'Travel & Tour') serviceTag = 'tour';
+      else if (svcVal === 'Event & Wedding') serviceTag = 'event';
+      currentServiceTag = serviceTag;
+    } else if (currentServiceTag) {
+      serviceTag = currentServiceTag;
+    }
 
-      const activeClassBtn = document.querySelector('#f-class .type-btn.active');
-      const carClass = activeClassBtn ? activeClassBtn.getAttribute('data-class') : '';
-      
-      const zone = document.getElementById('f-zone') ? document.getElementById('f-zone').value : '';
-      
-      const searchInput = document.getElementById('fc-search');
-      const searchKeyword = searchInput ? searchInput.value.trim() : '';
-      const clearBtn = document.getElementById('fc-search-clear');
-      if (clearBtn) clearBtn.style.display = searchKeyword ? 'block' : 'none';
+    const activeClassBtn = document.querySelector('#f-class .type-btn.active');
+    const carClass = activeClassBtn ? activeClassBtn.getAttribute('data-class') : '';
+    const zone = document.getElementById('f-zone') ? document.getElementById('f-zone').value : '';
 
-      const sortVal = document.getElementById('f-sort') ? document.getElementById('f-sort').value : 'price-asc';
-      let sortBy = 'baseRate';
-      let sortOrder = 'asc';
-      
-      if (sortVal === 'price-desc') {
-          sortOrder = 'desc';
-      } else if (sortVal === 'rating-desc') {
-          sortBy = 'rating';
-          sortOrder = 'desc';
-      }
-      
-      const options = {
-          page: 1,
-          limit: 100,
-          search: searchKeyword,
-          serviceTag: serviceTag,
-          category: carClass,
-          zone: zone,
-          sortBy: sortBy,
-          sortOrder: sortOrder,
-          includeDeleted: false
-      };
-      
-      renderCarsFiltered(options);
+    const searchInput = document.getElementById('fc-search');
+    const searchKeyword = searchInput ? searchInput.value.trim() : '';
+    const clearBtn = document.getElementById('fc-search-clear');
+    if (clearBtn) clearBtn.style.display = searchKeyword ? 'block' : 'none';
+
+    const sortVal = document.getElementById('f-sort') ? document.getElementById('f-sort').value : 'newest';
+    let sortBy = 'createdAt';
+    let sortOrder = 'desc';
+
+    if (sortVal === 'oldest') { sortBy = 'createdAt'; sortOrder = 'asc'; }
+    else if (sortVal === 'price-asc') { sortBy = 'baseRate'; sortOrder = 'asc'; }
+    else if (sortVal === 'price-desc') { sortBy = 'baseRate'; sortOrder = 'desc'; }
+    else if (sortVal === 'rating-desc') { sortBy = 'rating'; sortOrder = 'desc'; }
+    else if (sortVal === 'seats-desc') { sortBy = 'seats'; sortOrder = 'desc'; }
+
+    const options = {
+      page: 1,
+      limit: 100,
+      search: searchKeyword,
+      serviceTag: serviceTag,
+      category: carClass,
+      zone: zone,
+      sortBy: sortBy,
+      sortOrder: sortOrder,
+      sortKey: sortVal,
+      includeDeleted: false
+    };
+    _lastFilterOptions = options;
+    renderCarsFiltered(options);
   }
 
   function detectFindCarsCity() {
     const sel = document.getElementById('f-zone');
     if (!sel) return;
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          sel.value = 'Dhaka';
-          applyFilters();
-        },
-        () => {
-          sel.value = 'Dhaka';
-          applyFilters();
-        },
-        { timeout: 4000 }
-      );
-    } else {
-      sel.value = 'Dhaka';
+    const matchOption = (target) => {
+      const opts = Array.from(sel.options || []);
+      const found = opts.find(o => o.value.toLowerCase().includes(target) || o.text.toLowerCase().includes(target));
+      if (found) sel.value = found.value;
       applyFilters();
+    };
+    const fallbackDhaka = () => matchOption('dhaka');
+    if (!navigator.geolocation) {
+      fallbackDhaka();
+      return;
     }
+    const hubs = [
+      { key: 'dhaka', lat: 23.8103, lng: 90.4125 },
+      { key: 'chattogram', lat: 22.3569, lng: 91.7832 },
+      { key: 'chittagong', lat: 22.3569, lng: 91.7832 },
+      { key: 'sylhet', lat: 24.8949, lng: 91.8687 },
+      { key: 'cox', lat: 21.4272, lng: 92.0058 },
+      { key: 'rajshahi', lat: 24.3745, lng: 88.6042 },
+      { key: 'khulna', lat: 22.8456, lng: 89.5403 },
+      { key: 'barisal', lat: 22.7010, lng: 90.3535 },
+      { key: 'rangpur', lat: 25.7439, lng: 89.2752 },
+      { key: 'mymensingh', lat: 24.7471, lng: 90.4203 }
+    ];
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const { latitude, longitude } = pos.coords || {};
+      if (typeof latitude !== 'number' || typeof longitude !== 'number') {
+        fallbackDhaka();
+        return;
+      }
+      let best = hubs[0];
+      let bestDist = Infinity;
+      for (const h of hubs) {
+        const d = Math.hypot(latitude - h.lat, longitude - h.lng);
+        if (d < bestDist) {
+          bestDist = d;
+          best = h;
+        }
+      }
+      matchOption(best.key);
+    }, fallbackDhaka, { timeout: 4000 });
   }
   window.detectFindCarsCity = detectFindCarsCity;
 
@@ -303,28 +384,66 @@ window.continueToCheckout = continueToCheckout;
     return String(str).replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t] || t));
   }
 
-  function safeFcImgUrl(url) {
-    const s = String(url || '').trim();
-    if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,|[a-zA-Z0-9_\-./]+$)/i.test(s)) {
-      return escFcHtml(s);
+  function resolveModelPhoto(name, category, rawUrl) {
+    const u = String(rawUrl || '').trim();
+    const text = `${name || ''} ${category || ''}`.toLowerCase();
+    let fallback = 'assets/real/toyota-axio.jpg';
+    if (text.includes('hiace') || text.includes('microbus') || text.includes('van')) fallback = 'assets/real/toyota-hiace.jpg';
+    else if (text.includes('noah') || text.includes('voxy') || text.includes('mpv')) fallback = 'assets/real/toyota-noah.jpg';
+    else if (text.includes('prado') || text.includes('suv') || text.includes('land cruiser')) fallback = 'assets/real/toyota-prado.jpg';
+    else if (text.includes('premio') || text.includes('allion') || text.includes('crown') || text.includes('bmw') || text.includes('premium')) fallback = 'assets/real/toyota-premio.jpg';
+
+    if (!u || u.includes('hero-car') || u.includes('unsplash.com') || u === 'f.jpg' || u === 'front.jpg' || u === 'assets/noah.jpg') {
+      return { src: fallback, fallback };
     }
-    return '';
+    if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,|[a-zA-Z0-9_\-./]+$)/i.test(u)) {
+      return { src: escFcHtml(u), fallback };
+    }
+    return { src: fallback, fallback };
+  }
+
+  function _resolveFcCarPrice(car, options) {
+    let dynamicPrice = Number(car.baseRate || 2000);
+    let priceSub = '4-hour package';
+    if (window.PricingEngine) {
+      const tier = window.PricingEngine._normalizeCategory(car.category || car.name);
+      const service = (options && options.serviceTag) || currentServiceTag || 'hourly';
+      if (service === 'hourly' || service === 'hf') {
+        const p = window.PricingEngine.calculateHourly(tier, false, 0, 0);
+        if (p) { dynamicPrice = p.baseFare; priceSub = '4-hour package'; }
+      } else if (service === 'intercity' || service === 'ic') {
+        const dist = 200;
+        const p = window.PricingEngine.calculateIntercity(tier, dist, false, 0);
+        if (p) { dynamicPrice = p.total; priceSub = `One-way (${dist} km)`; }
+      } else if (service === 'airport' || service === 'af') {
+        const p = window.PricingEngine.calculateAirport('zone1', tier, 'Airport Drop-off', false);
+        if (p) { dynamicPrice = p.total; priceSub = 'Zone 1 flat'; }
+      } else {
+        const p = window.PricingEngine.calculateHourly(tier, false, 0, 0);
+        if (p) { dynamicPrice = p.baseFare; priceSub = '4-hour base'; }
+      }
+    }
+    return { dynamicPrice: Number(dynamicPrice || car.baseRate || 2000), priceSub };
   }
 
   async function renderCarsFiltered(options) {
     const grid = document.getElementById('cars-container');
-    if(!grid) return;
+    const countEl = document.getElementById('fc-result-count');
+    if (!grid) return;
 
     if (!window.InventoryManager) {
       setTimeout(() => renderCarsFiltered(options), 80);
       return;
     }
 
+    const activeOpts = options || _lastFilterOptions || {
+      page: 1, limit: 100, sortBy: 'createdAt', sortOrder: 'desc', sortKey: 'newest', includeDeleted: false
+    };
+
     let cars = [];
     try {
-      const res = await window.InventoryManager.getPaginated({ ...options, vehicleType: 'car' });
-      cars = (res && res.data) ? res.data : [];
-      // Strictly exclude ambulances, inactive, and unapproved vehicles from passenger discovery
+      const res = await window.InventoryManager.getPaginated({ ...activeOpts, vehicleType: 'car' });
+      cars = (res && res.data) ? [...res.data] : [];
       cars = cars.filter(c =>
         c.vehicleType !== 'ambulance' &&
         c.isActive !== false && c.isActive !== 0 &&
@@ -335,70 +454,169 @@ window.continueToCheckout = continueToCheckout;
       cars = [];
     }
 
+    if (countEl) {
+      countEl.textContent = `${cars.length} verified ${cars.length === 1 ? 'vehicle' : 'vehicles'} ready for dispatch`;
+    }
+
     if (!cars || cars.length === 0) {
       grid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 60px 24px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 12px; margin: 20px 0;">
-          <i class="ph-fill ph-car-profile" style="font-size: 3rem; color: var(--accent); margin-bottom: 16px; display: inline-block;"></i>
-          <h3 style="color: var(--text-primary); margin-bottom: 8px; font-size: 1.3rem;">No Vehicles Found</h3>
-          <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem;">No vehicles match the selected filter criteria.</p>
-          <button class="type-btn active" onclick="resetFilters()" style="display: inline-block; padding: 10px 24px; cursor: pointer; border: 1px solid var(--accent); border-radius: 8px;">Show All Vehicles</button>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; background: #ffffff; border: 1px solid rgba(17,19,21,0.09); border-radius: 14px;">
+          <h3 style="color: #111315; margin-bottom: 6px; font-size: 1.125rem;">No vehicles match your filters</h3>
+          <p style="color: #4a4f56; margin-bottom: 18px; font-size: 0.875rem;">Try clearing your search or switching pickup city.</p>
+          <button type="button" class="btn-primary" onclick="resetFilters()">Show all categories</button>
         </div>
       `;
       return;
     }
-    
-    let html = '';
-    cars.forEach(car => {
-      // Dynamic Pricing lookup strictly aligned with Admin Tariff
-      let dynamicPrice = car.baseRate;
-      let priceSub = 'Base Fare';
-      if (window.PricingEngine) {
-        const tier = window.PricingEngine._normalizeCategory(car.category || car.name);
-        const service = (options && options.serviceTag) || currentServiceTag || 'hourly';
-        if (service === 'hourly' || service === 'hf') {
-          let p = window.PricingEngine.calculateHourly(tier, false, 0, 0);
-          if (p) { dynamicPrice = p.baseFare; priceSub = '4-Hour Package'; }
-        } else if (service === 'intercity' || service === 'ic') {
-          let dist = 200;
-          let p = window.PricingEngine.calculateIntercity(tier, dist, false, 0);
-          if (p) { dynamicPrice = p.total; priceSub = `One-Way (${dist}km)`; }
-        } else if (service === 'airport' || service === 'af') {
-          let p = window.PricingEngine.calculateAirport('zone1', tier, 'Airport Drop-off', false);
-          if (p) { dynamicPrice = p.total; priceSub = 'Zone 1 Flat'; }
-        } else {
-          let p = window.PricingEngine.calculateHourly(tier, false, 0, 0);
-          if (p) { dynamicPrice = p.baseFare; priceSub = '4-hr Base Rate'; }
+
+    const searchQ = (document.getElementById('fc-search')?.value || '').trim();
+    const activeClass = document.querySelector('#f-class .type-btn.active')?.dataset?.class || '';
+    const showCategoriesOnly = !window._fcSelectedCategory && !searchQ && !activeClass;
+
+    if (showCategoriesOnly) {
+      const catMap = new Map();
+      cars.forEach(car => {
+        const catName = String(car.category || 'Sedan').trim();
+        if (!catMap.has(catName)) {
+          catMap.set(catName, { name: catName, count: 0, minPrice: Infinity, sample: car });
         }
+        const entry = catMap.get(catName);
+        entry.count += 1;
+        const p = _resolveFcCarPrice(car, activeOpts).dynamicPrice;
+        if (p < entry.minPrice) entry.minPrice = p;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${catMap.size} vehicle ${catMap.size === 1 ? 'category' : 'categories'} · ${cars.length} verified vehicles`;
       }
-      let priceText = `৳${(dynamicPrice || car.baseRate || 2000).toLocaleString()} <small>${priceSub}</small>`;
+
+      let catHtml = '';
+      catMap.forEach(entry => {
+        const safeCat = escFcHtml(entry.name);
+        const photo = resolveModelPhoto(entry.sample.name, entry.name, entry.sample.image);
+        const startPrice = Number.isFinite(entry.minPrice) ? entry.minPrice : 2000;
+        catHtml += `
+        <div class="car-card" style="cursor:pointer;" onclick="selectFcCategory('${safeCat.replace(/'/g, "\\'")}')">
+          <div class="cc-img">
+            <img src="${photo.src}" alt="${safeCat}" loading="lazy" onerror="this.onerror=null;this.src='${photo.fallback}'" />
+            <div class="cc-badge">${entry.count} ${entry.count === 1 ? 'car' : 'cars'}</div>
+          </div>
+          <div class="cc-body">
+            <h3 class="cc-title">${safeCat}</h3>
+            <div class="cc-meta">
+              <span class="cm-item">${entry.count} verified ${entry.count === 1 ? 'vehicle' : 'vehicles'}</span>
+              <span class="cm-item">Chauffeur included</span>
+            </div>
+            <div class="cc-footer">
+              <div class="cc-price">From ৳${startPrice.toLocaleString()}</div>
+              <div class="cc-actions">
+                <button type="button" class="btn-select" onclick="event.stopPropagation(); selectFcCategory('${safeCat.replace(/'/g, "\\'")}')">View category →</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      });
+      grid.innerHTML = catHtml;
+      return;
+    }
+
+    let visibleCars = cars;
+    if (window._fcSelectedCategory) {
+      visibleCars = cars.filter(c => String(c.category || 'Sedan').trim() === window._fcSelectedCategory);
+      if (countEl) {
+        countEl.textContent = `${visibleCars.length} ${visibleCars.length === 1 ? 'vehicle' : 'vehicles'} in ${window._fcSelectedCategory}`;
+      }
+    }
+
+    const sortKey = activeOpts.sortKey || (activeOpts.sortBy === 'createdAt' ? (activeOpts.sortOrder === 'asc' ? 'oldest' : 'newest') : '');
+    visibleCars.sort((a, b) => {
+      if (sortKey === 'newest') return _fcParseDateMs(b.createdAt || b.updatedAt) - _fcParseDateMs(a.createdAt || a.updatedAt);
+      if (sortKey === 'oldest') return _fcParseDateMs(a.createdAt || a.updatedAt) - _fcParseDateMs(b.createdAt || b.updatedAt);
+      if (sortKey === 'price-asc') return _resolveFcCarPrice(a, activeOpts).dynamicPrice - _resolveFcCarPrice(b, activeOpts).dynamicPrice;
+      if (sortKey === 'price-desc') return _resolveFcCarPrice(b, activeOpts).dynamicPrice - _resolveFcCarPrice(a, activeOpts).dynamicPrice;
+      if (sortKey === 'seats-desc') return (Number(b.seats) || 4) - (Number(a.seats) || 4);
+      if (sortKey === 'rating-desc') return Number(b.rating || 0) - Number(a.rating || 0);
+      return 0;
+    });
+
+    let html = window._fcSelectedCategory
+      ? `<div style="grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; background:#ece7dd; border-radius:10px; margin-bottom:4px;">
+           <strong style="font-size:0.9375rem; color:#111315;">Category: ${escFcHtml(window._fcSelectedCategory)}</strong>
+           <button type="button" onclick="clearFcCategory()" style="background:#111315; color:#ffffff; border:none; padding:6px 14px; border-radius:8px; font-size:0.8125rem; font-weight:500; cursor:pointer;">← All Categories</button>
+         </div>`
+      : '';
+    visibleCars.forEach(car => {
+      const { dynamicPrice, priceSub } = _resolveFcCarPrice(car, activeOpts);
+      const priceText = `৳${dynamicPrice.toLocaleString()} <small>${priceSub}</small>`;
 
       const safeName = escFcHtml(car.name || 'Vehicle');
       const safeCat = escFcHtml(car.category || 'Sedan');
-      const safeImg = safeFcImgUrl(car.image);
+      const photo = resolveModelPhoto(car.name, car.category, car.image);
       const seatsNum = Number(car.seats) || 4;
-      const ratingNum = Number(car.rating || 4.9).toFixed(1);
+      const bagsNum = Number(car.bags) || 2;
+      const ratingNum = Number(car.rating) > 0 ? Number(car.rating).toFixed(1) : 'New';
+      const zoneName = escFcHtml(car.currentZone || car.zone || 'Dhaka');
+      const regStr = car.registration ? escFcHtml(car.registration) : '';
+      const regZoneDisplay = regStr ? `${regStr} · ${zoneName}` : `Verified · ${zoneName}`;
+      const addedDisplay = escFcHtml(_fcFormatAddedDate(car.createdAt || car.updatedAt));
+
+      const rawTags = Array.isArray(car.serviceTags) ? car.serviceTags.map(t => String(t).charAt(0).toUpperCase() + String(t).slice(1)) : [];
+      const rawFeatures = Array.isArray(car.features) ? car.features : (typeof car.features === 'string' && car.features.trim() ? car.features.split(',') : []);
+      const featItems = [...rawFeatures, ...rawTags].map(s => String(s || '').trim()).filter(Boolean);
+      if (car.year || car.modelYear) featItems.unshift(`Model ${car.year || car.modelYear}`);
+      const featuresDisplay = escFcHtml(featItems.length > 0 ? featItems.slice(0, 4).join(' · ') : (car.hasAc ? 'AC · Chauffeur included' : 'Chauffeur included'));
 
       html += `
       <div class="car-card">
         <div class="cc-img">
-          <i class="ph-fill ph-car-profile cc-fallback-icon"></i>
-          ${safeImg ? `<img src="${safeImg}" alt="${safeName}" onerror="this.style.display='none'"/>` : ''}
+          <img src="${photo.src}" alt="${safeName}" loading="lazy" onerror="this.onerror=null;this.src='${photo.fallback}'" />
           <div class="cc-badge">${safeCat}</div>
         </div>
         <div class="cc-body">
           <h3 class="cc-title">${safeName}</h3>
           <div class="cc-meta">
-            <span class="cm-item"><i class="ph-fill ph-users"></i> ${seatsNum} Seats</span>
-            <span class="cm-item"><i class="ph-fill ph-star"></i> ${ratingNum}</span>
-            <span class="cm-item"><i class="ph-fill ph-map-pin"></i> ${car.hasAc ? 'A/C Available' : 'Non A/C'}</span>
+            <span class="cm-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              ${seatsNum} seats
+            </span>
+            <span class="cm-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              ${ratingNum}
+            </span>
+            <span class="cm-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+              ${car.hasAc ? 'A/C' : 'Standard'}
+            </span>
           </div>
           <div class="cc-footer">
             <div class="cc-price">${priceText}</div>
-            <button class="btn-select" data-car-name="${safeName}" onclick="openModal(this.dataset.carName)">Select Vehicle ↗</button>
+            <div class="cc-actions">
+              <button type="button" class="btn-view-more" aria-expanded="false" onclick="toggleFindCarDrawer(this)">Details</button>
+              <button type="button" class="btn-select" data-car-name="${safeName}" onclick="openModal(this.dataset.carName)">Select</button>
+            </div>
+          </div>
+          <div class="inv-detail-drawer">
+            <div class="inv-detail-grid">
+              <div class="inv-detail-kv">
+                <span class="inv-detail-k">Registration / Zone</span>
+                <span class="inv-detail-v">${regZoneDisplay}</span>
+              </div>
+              <div class="inv-detail-kv">
+                <span class="inv-detail-k">Luggage</span>
+                <span class="inv-detail-v">${bagsNum} bags</span>
+              </div>
+              <div class="inv-detail-kv">
+                <span class="inv-detail-k">Added</span>
+                <span class="inv-detail-v">${addedDisplay}</span>
+              </div>
+              <div class="inv-detail-kv">
+                <span class="inv-detail-k">Includes</span>
+                <span class="inv-detail-v">${featuresDisplay}</span>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      `;
+      </div>`;
     });
     grid.innerHTML = html;
   }
@@ -406,39 +624,52 @@ window.continueToCheckout = continueToCheckout;
   document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const svc = urlParams.get('service');
-    if(svc) {
-        if(svc === 'af') currentServiceTag = 'airport';
-        if(svc === 'hf') currentServiceTag = 'hourly';
-        if(svc === 'ic') currentServiceTag = 'intercity';
-        
-        let title = 'Available Vehicles';
-        if (svc === 'hourly' || svc === 'hf') title = 'Hourly Rental Cars';
-        if (svc === 'intercity' || svc === 'ic') title = 'Intercity Travel';
-        if (svc === 'airport' || svc === 'af') title = 'Airport Transfer';
-        if (svc === 'corporate' || svc === 'cf') title = 'Corporate Fleet';
-        if (svc === 'tour' || svc === 'tf') title = 'Travel & Tour Packages';
-        if (svc === 'event' || svc === 'ef') title = 'Event & Wedding Fleet';
-        const titleEl = document.querySelector('.fc-title');
-        if (titleEl) titleEl.textContent = title;
-        
-        // Auto-select in dropdown if possible
-        const svcDrop = document.getElementById('f-svc');
-        if (svcDrop) {
-            if (svc === 'af' || svc === 'airport') svcDrop.value = 'Airport Transfer';
-            else if (svc === 'hf' || svc === 'hourly') svcDrop.value = 'Hourly Rental';
-            else if (svc === 'ic' || svc === 'intercity') svcDrop.value = 'Intercity Travel';
-            else if (svc === 'cf' || svc === 'corporate') svcDrop.value = 'Corporate Fleet';
-            else if (svc === 'tf' || svc === 'tour') svcDrop.value = 'Travel & Tour';
-            else if (svc === 'ef' || svc === 'event') svcDrop.value = 'Event & Wedding';
-        }
+    const carParam = urlParams.get('car');
+    const locParam = urlParams.get('location') || urlParams.get('zone');
+    if (carParam) {
+      const sInput = document.getElementById('fc-search');
+      if (sInput) sInput.value = carParam;
     }
-    
-    // Wire up service dropdown change
+    if (locParam) {
+      const zoneDrop = document.getElementById('f-zone');
+      if (zoneDrop) {
+        const lowerLoc = String(locParam).toLowerCase();
+        const match = Array.from(zoneDrop.options).find(o =>
+          o.value && (o.value.toLowerCase() === lowerLoc || lowerLoc.includes(o.value.toLowerCase()))
+        );
+        if (match) zoneDrop.value = match.value;
+      }
+    }
+    if (svc) {
+      if (svc === 'af') currentServiceTag = 'airport';
+      else if (svc === 'hf') currentServiceTag = 'hourly';
+      else if (svc === 'ic') currentServiceTag = 'intercity';
+      else if (svc === 'event_wedding' || svc === 'ef') currentServiceTag = 'event';
+      else currentServiceTag = svc;
+
+      let title = 'Available vehicles';
+      if (svc === 'hourly' || svc === 'hf') title = 'Hourly rental cars';
+      if (svc === 'intercity' || svc === 'ic') title = 'Intercity travel';
+      if (svc === 'airport' || svc === 'af') title = 'Airport transfer';
+      if (svc === 'corporate' || svc === 'cf') title = 'Corporate fleet';
+      if (svc === 'tour' || svc === 'tf') title = 'Travel and tour packages';
+      if (svc === 'event' || svc === 'ef' || svc === 'event_wedding') title = 'Event and wedding fleet';
+      const titleEl = document.querySelector('.fc-title');
+      if (titleEl) titleEl.textContent = title;
+
+      const svcDrop = document.getElementById('f-svc');
+      if (svcDrop) {
+        if (svc === 'af' || svc === 'airport') svcDrop.value = 'Airport Transfer';
+        else if (svc === 'hf' || svc === 'hourly') svcDrop.value = 'Hourly Rental';
+        else if (svc === 'ic' || svc === 'intercity') svcDrop.value = 'Intercity Travel';
+        else if (svc === 'cf' || svc === 'corporate') svcDrop.value = 'Corporate Fleet';
+        else if (svc === 'tf' || svc === 'tour') svcDrop.value = 'Travel & Tour';
+        else if (svc === 'ef' || svc === 'event' || svc === 'event_wedding') svcDrop.value = 'Event & Wedding';
+      }
+    }
+
     const svcDrop = document.getElementById('f-svc');
-    if (svcDrop) {
-        svcDrop.addEventListener('change', applyFilters);
-    }
-    
+    if (svcDrop) svcDrop.addEventListener('change', applyFilters);
     applyFilters();
   });
 
@@ -450,7 +681,19 @@ window.continueToCheckout = continueToCheckout;
     applyFilters();
   };
 
+  window.selectFcCategory = function(cat) {
+    window._fcSelectedCategory = cat || null;
+    renderCarsFiltered();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.clearFcCategory = function() {
+    window._fcSelectedCategory = null;
+    renderCarsFiltered();
+  };
+
   window.resetFilters = function() {
+    window._fcSelectedCategory = null;
     const sInput = document.getElementById('fc-search');
     if (sInput) sInput.value = '';
     const clearBtn = document.getElementById('fc-search-clear');
@@ -466,19 +709,94 @@ window.continueToCheckout = continueToCheckout;
     applyFilters();
   };
 
-// Auto-injected to fix Vite module scoping
-window.applyFilters = applyFilters;
-window.renderCarsFiltered = renderCarsFiltered;
+  window.applyFilters = applyFilters;
+  window.renderCarsFiltered = renderCarsFiltered;
 
-// Real-time Pricing Sync
-window.addEventListener('pricingUpdated', () => {
-  if (typeof renderCarsFiltered === 'function') renderCarsFiltered();
-});
-window.addEventListener('storage', (e) => {
-  if (e.key === 'rownaa_master_pricing') {
+  window.addEventListener('pricingUpdated', () => {
     if (typeof renderCarsFiltered === 'function') renderCarsFiltered();
-  }
-});
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'rownaa_master_pricing') {
+      if (typeof renderCarsFiltered === 'function') renderCarsFiltered();
+    }
+  });
+
+  window.toggleMobileFilters = function(open) {
+    const sidebar = document.getElementById('fc-sidebar');
+    const backdrop = document.getElementById('fc-filter-backdrop');
+    if (!sidebar || !backdrop) return;
+    const shouldOpen = typeof open === 'boolean' ? open : !sidebar.classList.contains('mobile-open');
+    sidebar.classList.toggle('mobile-open', shouldOpen);
+    backdrop.classList.toggle('active', shouldOpen);
+    if (window.innerWidth <= 900) {
+      document.body.style.overflow = shouldOpen ? 'hidden' : '';
+    }
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      window.toggleMobileFilters(false);
+      closeModal();
+    }
+  });
 </script>
+
+
+  <footer class="site-footer">
+    <div class="sf-top">
+      <div class="sf-header-row">
+        <div class="sf-brand-wrap">
+          <img src="/assets/rownaa-logo.XXdoLoq1.png" alt="Rownaa" class="rn-footer-logo" width="407" height="269" />
+        </div>
+        <p class="sf-brand-desc">Chauffeur-driven sedans, Noah, HiAce &amp; 24/7 ambulance dispatch across 64 districts of Bangladesh.</p>
+      </div>
+      <div class="sf-nav-groups">
+        <div class="sf-group">
+          <h5>Company</h5>
+          <a href="index.html">Home</a>
+          <a href="how-it-works.html">How it works</a>
+          <a href="corporate.html">Corporate mobility</a>
+          <a href="mailto:support@rownaa.com">Support</a>
+        </div>
+        <div class="sf-group">
+          <h5>Services</h5>
+          <a href="services.html">All services</a>
+          <a href="find-cars.html?service=airport">Airport transfer</a>
+          <a href="find-cars.html?service=hourly">Hourly rental</a>
+          <a href="find-cars.html?service=intercity">Intercity travel</a>
+          <a href="find-cars.html?service=ambulance">Ambulance dispatch</a>
+        </div>
+        <div class="sf-group">
+          <h5>Drive and fleet</h5>
+          <a href="owner-register.html">Register a vehicle</a>
+          <a href="for-owners.html">Fleet owners</a>
+          <a href="drive-with-us.html">Drive with Rownaa</a>
+        </div>
+        <div class="sf-group">
+          <h5>Portals</h5>
+          <a href="customer-panel.html">Passenger portal</a>
+          <a href="owner-panel.html">Owner portal</a>
+          <a href="driver-panel.html">Driver portal</a>
+          <a href="login-sliding.html">Sign in</a>
+        </div>
+      </div>
+    </div>
+    <div class="sf-bottom">
+      <span>&copy; 2026 Rownaa Technologies, Bangladesh</span>
+      <span class="sf-dev-credit">Developed by <a href="https://www.facebook.com/EvoRiseSolutions/" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;">EvoRise Solutions</a></span>
+      <div class="sf-legal-links">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="index.html">Home</a>
+      </div>
+    </div>
+  </footer>
+<!-- MOBILE BOTTOM NAV -->
+<nav class="m-nav" id="m-nav" aria-label="Mobile navigation">
+  <a href="index.html" class="m-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+  <a href="find-cars.html" class="m-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Book</span></a>
+  <a href="owner-register.html" class="m-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Earn</span></a>
+  <a href="login-sliding.html" class="m-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Account</span></a>
+</nav>
 </body>
 </html>

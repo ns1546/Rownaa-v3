@@ -176,7 +176,7 @@ class RownaaPricingEngine {
           if (parsed && parsed.role === 'admin') return true;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     return false;
   }
 
@@ -323,14 +323,14 @@ class RownaaPricingEngine {
           }
         };
       }
-    } catch (e) {}
+    } catch (e) { }
 
     window.addEventListener('storage', (e) => {
       if (e.key === 'rownaa_master_pricing' && e.newValue) {
         try {
           this.config = this._mergeConfigWithDefaults(JSON.parse(e.newValue), this._isAdminSession());
           window.dispatchEvent(new CustomEvent('pricingUpdated', { detail: this.config }));
-        } catch (err) {}
+        } catch (err) { }
       }
     });
   }
@@ -342,9 +342,9 @@ class RownaaPricingEngine {
     try {
       const headers = {};
       try {
-        const token = localStorage.getItem('rownaa_session_token');
+        const token = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
         if (token) headers['Authorization'] = `Bearer ${token}`;
-      } catch (e) {}
+      } catch (e) { }
 
       const res = await fetch('/api/pricing', { credentials: 'include', headers });
       if (res.ok) {
@@ -354,7 +354,7 @@ class RownaaPricingEngine {
           this.config = this._mergeConfigWithDefaults(live, isAdmin);
           try {
             localStorage.setItem('rownaa_master_pricing', JSON.stringify(this.config));
-          } catch (e) {}
+          } catch (e) { }
           if (typeof window !== 'undefined') {
             window.dispatchEvent(new CustomEvent('pricingUpdated', { detail: this.config }));
           }
@@ -370,9 +370,9 @@ class RownaaPricingEngine {
       try {
         const headers = { 'Content-Type': 'application/json' };
         try {
-          const token = localStorage.getItem('rownaa_session_token');
+          const token = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
           if (token) headers['Authorization'] = `Bearer ${token}`;
-        } catch (e) {}
+        } catch (e) { }
         const res = await fetch('/api/pricing/calculate', {
           method: 'POST',
           headers,
@@ -420,7 +420,7 @@ class RownaaPricingEngine {
   _normalizeZone(id) {
     if (!id) return 'zone3';
     const s = String(id).toLowerCase().trim();
-    if (s === 'zone1' || s === 'z1' || s.includes('core') || s.includes('uttara') || s.includes('diabari') || s.includes('nikunja')) return 'zone1';
+    if (s === 'zone1' || s === 'z1' || s.includes('core') || s.includes('uttara') || s.includes('diabari') || s.includes('nikunja') || s.includes('airport') || s.includes('shahjalal') || s.includes('kurmitola') || s.includes('ashkona')) return 'zone1';
     if (s === 'zone2' || s === 'z2' || s.includes('khilkhet') || s.includes('tongi') || s.includes('dakshinkhan')) return 'zone2';
     if (s === 'zone3' || s === 'z3' || s.includes('gulshan') || s.includes('banani') || s.includes('bashundhara') || s === 'dhaka_north') return 'zone3';
     if (s === 'zone4' || s === 'z4' || s.includes('badda') || s.includes('tejgaon') || s.includes('rampura') || s.includes('hatirjheel')) return 'zone4';
@@ -431,15 +431,30 @@ class RownaaPricingEngine {
     return id;
   }
 
+  setActiveVouchers(vouchers) {
+    const safeList = Array.isArray(vouchers) ? vouchers : [];
+    if (typeof window !== 'undefined') {
+      window._activeAdminVouchers = safeList;
+    }
+    return safeList;
+  }
+
   _computePromoDiscount(amount, promoCode) {
     const code = promoCode ? String(promoCode).trim().toUpperCase() : '';
-    if (code === 'ROWNAA20' || code === 'VIP20') return Math.round(amount * 0.20);
-    if (code === 'INTERCITY15') return Math.round(amount * 0.15);
-    if (code === 'ROWNAA10' || code === 'INTERCITY10') return Math.round(amount * 0.10);
-    if (code === 'WELCOME5') return Math.round(amount * 0.05);
-    if (code === 'AIRPORTVIP') return Math.min(amount, 300);
-    if (code === 'WELCOME50') return Math.min(amount, 250);
-    return 0;
+    if (!code) return 0;
+    const list = (typeof window !== 'undefined' && Array.isArray(window._activeAdminVouchers))
+      ? window._activeAdminVouchers
+      : [];
+    const matched = list.find(v => String(v.code || '').toUpperCase() === code && v.isActive !== false);
+    if (!matched) return 0;
+    const minFare = Number(matched.minFare || 0);
+    if (minFare > 0 && amount < minFare) return 0;
+    let d = matched.discountType === 'pct'
+      ? Math.round(amount * (Number(matched.discountValue || 0) / 100))
+      : Math.round(Number(matched.discountValue || 0));
+    const maxCap = Number(matched.maxDiscount || 0);
+    if (maxCap > 0) d = Math.min(d, maxCap);
+    return Math.min(amount, Math.max(0, d));
   }
 
   _matchesInsideDhakaArea(locationStr, areas) {
@@ -463,7 +478,7 @@ class RownaaPricingEngine {
     }
     if (hasPickup && hasDropoff) {
       return Boolean(this._matchesInsideDhakaArea(pickup, areas)) &&
-             Boolean(this._matchesInsideDhakaArea(dropoff, areas));
+        Boolean(this._matchesInsideDhakaArea(dropoff, areas));
     }
     return Boolean(this._matchesInsideDhakaArea(pickup || dropoff, areas));
   }

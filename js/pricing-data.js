@@ -18,7 +18,7 @@ async function getPricingConfig() {
   try {
     const headers = {};
     try {
-      const token = localStorage.getItem('rownaa_session_token');
+      const token = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
       if (token) headers['Authorization'] = `Bearer ${token}`;
     } catch (e) {}
 
@@ -76,7 +76,7 @@ async function savePricingConfig(data) {
   try {
     const headers = { 'Content-Type': 'application/json' };
     try {
-      const token = localStorage.getItem('rownaa_session_token');
+      const token = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
       if (token) headers['Authorization'] = `Bearer ${token}`;
     } catch (e) {}
 
@@ -88,13 +88,17 @@ async function savePricingConfig(data) {
     });
     if (res.ok) {
       const resData = await res.json();
+      window.lastPricingSaveError = null;
       return resData.config || data;
     }
+    const errJson = await res.json().catch(() => ({}));
+    window.lastPricingSaveError = errJson.error || errJson.message || `Server error (HTTP ${res.status})`;
+    return null;
   } catch (e) {
-    console.warn("Pricing persisted locally, backend sync will retry:", e);
+    window.lastPricingSaveError = 'Network error saving pricing configuration.';
+    console.warn("Pricing backend sync failed:", e);
+    return null;
   }
-
-  return data;
 }
 
 // Expose to window for modules

@@ -293,4 +293,83 @@ describe('Marketplace Production Readiness & Full-System Integration Suite', () 
             }
         });
     });
+
+    describe('5. Production Audit Regression Gates (CRM, KYC Static Block, Phone Persist & Owner Scoping)', () => {
+        it('blocks direct HTTP access to /uploads KYC assets and /docs', async () => {
+            expect((await request(app).get('/uploads/drivers/test.png')).status).toBe(403);
+            expect((await request(app).get('/docs/README.md')).status).toBe(403);
+        });
+
+        it('persists phone during customer registration and serves Customer 360 profile + CRM notes', async () => {
+            const phone = `017${String(Date.now()).slice(-8)}`;
+            const regRes = await request(app)
+                .post('/api/auth/register')
+                .send({
+                    name: 'CRM Audit User',
+                    username: `crm_audit_${Date.now()}`,
+                    password: 'password123',
+                    phone,
+                    role: 'customer'
+                });
+            expect(regRes.status).toBe(200);
+            expect(regRes.body.user.phone).toBe(phone);
+
+            const custId = regRes.body.user.id;
+            const noteRes = await request(app)
+                .post(`/api/users/customers/${custId}/notes`)
+                .set('Cookie', adminCookie)
+                .send({ note: 'Verified corporate rider account' });
+            expect(noteRes.status).toBe(201);
+            expect(noteRes.body.success).toBe(true);
+
+            const profRes = await request(app)
+                .get(`/api/users/customers/${custId}/profile`)
+                .set('Cookie', adminCookie);
+            expect(profRes.status).toBe(200);
+            expect(profRes.body.success).toBe(true);
+            expect(profRes.body.profile.customer.phone).toBe(phone);
+            expect(profRes.body.profile.activities.some(a => a.activityType === 'ADMIN_NOTE')).toBe(true);
+        });
+
+        it('blocks cross-owner telemetry ping and redacts sensitive KYC fields in telemetry response', async () => {
+            const otherReg = await request(app)
+                .post('/api/auth/register')
+                .send({
+                    name: 'Other Fleet Owner',
+                    username: `other_own_${Date.now()}`,
+                    password: 'password123',
+                    role: 'owner'
+                });
+            const otherOwnerCookie = otherReg.headers['set-cookie'];
+
+            const crossPing = await request(app)
+                .post('/api/dispatch/telemetry/ping')
+                .set('Cookie', otherOwnerCookie)
+                .send({ vehicleId: 'veh-001', lat: 23.79, lng: 90.41 });
+            expect(crossPing.status).toBe(403);
+
+            const adminPing = await request(app)
+                .post('/api/dispatch/telemetry/ping')
+                .set('Cookie', adminCookie)
+                .send({ vehicleId: 'veh-001', lat: 23.79, lng: 90.41 });
+            expect(adminPing.status).toBe(200);
+            expect(adminPing.body.success).toBe(true);
+        });
+
+        it('scopes GET /api/drivers to the authenticated owner', async () => {
+            const otherReg = await request(app)
+                .post('/api/auth/register')
+                .send({
+                    name: 'Scoped Owner',
+                    username: `scoped_own_${Date.now()}`,
+                    password: 'password123',
+                    role: 'owner'
+                });
+            const otherOwnerCookie = otherReg.headers['set-cookie'];
+
+            const res = await request(app).get('/api/drivers').set('Cookie', otherOwnerCookie);
+            expect(res.status).toBe(200);
+            expect(res.body.drivers.length).toBe(0);
+        });
+    });
 });

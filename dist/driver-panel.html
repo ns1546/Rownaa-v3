@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chauffeur Portal — Rownaa Mobility</title>
+  <style id="auth-prehide">html.auth-checking{background:#090a0d}html.auth-checking body{visibility:hidden!important;opacity:0!important}</style>
+  <script>
+    if (typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:' && !window._IS_TEST_ENV) {
+      document.documentElement.classList.add('auth-checking');
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if (window.location.protocol !== 'file:') {
+      const s = document.createElement('script');
+      s.src = '/socket.io/socket.io.js';
+      document.head.appendChild(s);
+    }
+  </script>
+  <script type="module" src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    window.AppState = window.AppState || { user: null, inventory: [], socket: null };
+  </script>
+  <script src="js/state.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    async function enforceDriverRBAC() {
+      if (typeof window.isRownaaDemoAllowed === 'function' && window.isRownaaDemoAllowed()) {
+        document.documentElement.classList.remove('auth-checking');
+        return true;
+      }
+      if (window.hydrateStatePromise) {
+        try { await window.hydrateStatePromise; } catch (_) {}
+      }
+      const user = (window.AppState && window.AppState.user) || window.rownaaSession;
+      if (!user || (user.role !== 'driver' && user.role !== 'admin')) {
+        window.location.replace('login-sliding.html?redirect=driver-panel.html');
+        return false;
+      }
+      document.documentElement.classList.remove('auth-checking');
+      return true;
+    }
+    window._driverRbacPromise = enforceDriverRBAC();
+  </script>
+  <script src="js/bookings.js"></script>
+  <script src="js/notifications.js"></script>
+  <style>:root{--bg:#090a0d;--card:#12141a;--elevated:#1a1d24;--accent:#d4ff00;--text:#f5f5f7;--muted:#9ca3af;--border:#ffffff1a;--success:#10b981;--warning:#f59e0b}*{box-sizing:border-box}body{background:var(--bg);color:var(--text);min-height:100vh;margin:0;font-family:Inter,sans-serif}.drv-header{background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;display:flex}.drv-brand{align-items:center;gap:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:1.1rem;font-weight:800;display:flex}.drv-actions{align-items:center;gap:10px;display:flex}.btn{cursor:pointer;border:1px solid var(--border);background:var(--elevated);color:var(--text);border-radius:8px;align-items:center;gap:6px;padding:9px 14px;font-size:.84rem;font-weight:600;text-decoration:none;display:inline-flex}.btn-primary{background:var(--accent);color:#090a0d;border:none}.btn-success{background:var(--success);color:#fff;border:none}.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 80px}.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:24px;display:grid}.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px}.kpi-val{color:var(--accent);margin-top:4px;font-size:1.65rem;font-weight:800}.trip-card{background:var(--card);border:1px solid var(--border);border-radius:14px;flex-direction:column;gap:12px;margin-bottom:14px;padding:18px;display:flex}.trip-top{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;display:flex}.badge{color:var(--accent);background:#d4ff0024;border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700}.badge-ok{color:var(--success);background:#10b98129}.badge-warn{color:var(--warning);background:#f59e0b29}</style>
+  <script type="module" crossorigin src="/assets/modulepreload-polyfill.axk1WA_r.js"></script>
+</head>
+<body>
+  <header class="drv-header">
+    <div class="drv-brand">
+      <i class="ph-fill ph-steering-wheel" style="color:var(--accent);font-size:1.35rem;"></i>
+      <span>Rownaa Chauffeur Portal</span>
+    </div>
+    <div class="drv-actions">
+      <span id="drv-user-name" style="font-size:0.85rem;color:var(--muted);">Chauffeur</span>
+      <a href="index.html" class="btn">Public Site</a>
+      <button type="button" class="btn" onclick="window.rownaaLogout && window.rownaaLogout()">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <div>
+        <h1 style="margin:0;font-size:1.5rem;">Assigned Dispatch Schedule</h1>
+        <p style="margin:4px 0 0;color:var(--muted);font-size:0.88rem;">View live bookings assigned to you, start trips on pickup, and mark completion cleanly.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <label for="drv-filter-status" style="font-size:0.82rem;color:var(--muted);">Filter:</label>
+        <select id="drv-filter-status" class="btn" aria-label="Filter driver trips" onchange="loadDriverTrips()">
+          <option value="">All Assigned Trips</option>
+          <option value="Confirmed">Confirmed (Upcoming)</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+        <button type="button" class="btn btn-primary" onclick="loadDriverTrips()"><i class="ph ph-arrows-clockwise"></i> Refresh</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div style="font-size:0.8rem;color:var(--muted);">Assigned Trips</div>
+        <div class="kpi-val" id="drv-kpi-total">0</div>
+      </div>
+      <div class="kpi-card">
+        <div style="font-size:0.8rem;color:var(--muted);">Active / Upcoming</div>
+        <div class="kpi-val" id="drv-kpi-active">0</div>
+      </div>
+      <div class="kpi-card">
+        <div style="font-size:0.8rem;color:var(--muted);">Completed Trips</div>
+        <div class="kpi-val" id="drv-kpi-completed" style="color:var(--success);">0</div>
+      </div>
+    </div>
+
+    <section id="drv-trips-container" aria-live="polite" style="margin-bottom:28px;">
+      <div style="color:var(--muted);padding:24px;text-align:center;">Loading assigned trips...</div>
+    </section>
+
+    <section class="trip-card" id="drv-password-section" aria-label="Security & Password">
+      <div class="trip-top">
+        <strong style="font-size:1rem;">Account Security — Change Password</strong>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
+        <div>
+          <label for="drv-curr-pass" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Current Password</label>
+          <input id="drv-curr-pass" type="password" class="btn" style="width:100%;" placeholder="Current password" />
+        </div>
+        <div>
+          <label for="drv-new-pass" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">New Password (min 6 chars)</label>
+          <input id="drv-new-pass" type="password" class="btn" style="width:100%;" placeholder="New password" />
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span id="drv-pass-msg" style="font-size:0.82rem;color:var(--muted);"></span>
+        <button type="button" class="btn btn-primary" onclick="updateDriverPassword(this)">Update Password</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function escHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t] || t));
+    }
+
+    function getDriverAuthHeaders() {
+      const hdrs = { 'Content-Type': 'application/json' };
+      try {
+        const tok = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
+        if (tok && !tok.startsWith('demo-token-')) hdrs['Authorization'] = `Bearer ${tok}`;
+      } catch (_) {}
+      return hdrs;
+    }
+
+    async function updateDriverPassword(btn) {
+      const currentPassword = document.getElementById('drv-curr-pass')?.value || '';
+      const newPassword = document.getElementById('drv-new-pass')?.value || '';
+      const msgEl = document.getElementById('drv-pass-msg');
+      if (!currentPassword || newPassword.length < 6) {
+        if (msgEl) { msgEl.style.color = '#ef4444'; msgEl.textContent = 'Enter current password and a new password (min 6 characters).'; }
+        return;
+      }
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/password', {
+          method: 'PUT',
+          headers: getDriverAuthHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (msgEl) {
+          msgEl.style.color = (res.ok && data.success) ? '#10b981' : '#ef4444';
+          msgEl.textContent = (res.ok && data.success) ? 'Password updated cleanly!' : (data.error || 'Could not update password.');
+        }
+        if (res.ok && data.success) {
+          document.getElementById('drv-curr-pass').value = '';
+          document.getElementById('drv-new-pass').value = '';
+        }
+      } catch (_) {
+        if (msgEl) { msgEl.style.color = '#ef4444'; msgEl.textContent = 'Network error updating password.'; }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function updateDriverTripStatus(bookingId, status, btn) {
+      if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
+      try {
+        const res = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}/status`, {
+          method: 'PATCH',
+          headers: getDriverAuthHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ status })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          alert(data.error || 'Could not update trip status.');
+        }
+      } catch (e) {
+        alert('Network error updating trip status.');
+      } finally {
+        await loadDriverTrips();
+      }
+    }
+
+    async function loadDriverTrips() {
+      const container = document.getElementById('drv-trips-container');
+      if (!container) return;
+      if (window.hydrateStatePromise) await window.hydrateStatePromise;
+      const user = (window.AppState && window.AppState.user) || window.rownaaSession;
+      const nameEl = document.getElementById('drv-user-name');
+      if (nameEl && user) nameEl.textContent = user.name || user.username || 'Chauffeur';
+
+      if (window.location.protocol === 'file:') {
+        container.innerHTML = '<div class="trip-card">Driver portal requires live server connection.</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/bookings?limit=100', { credentials: 'include', headers: getDriverAuthHeaders() });
+        if (!res.ok) {
+          container.innerHTML = '<div class="trip-card">Unable to load assigned trips. Please sign in again.</div>';
+          return;
+        }
+        const data = await res.json();
+        const bookings = Array.isArray(data.data) ? data.data : (Array.isArray(data.bookings) ? data.bookings : (Array.isArray(data) ? data : []));
+        const statusFilter = document.getElementById('drv-filter-status')?.value || '';
+
+        const total = bookings.length;
+        const active = bookings.filter(b => ['Pending', 'Confirmed', 'In Progress', 'Ongoing'].includes(b.status)).length;
+        const completed = bookings.filter(b => b.status === 'Completed').length;
+
+        document.getElementById('drv-kpi-total').textContent = String(total);
+        document.getElementById('drv-kpi-active').textContent = String(active);
+        document.getElementById('drv-kpi-completed').textContent = String(completed);
+
+        const visible = statusFilter
+          ? bookings.filter(b => statusFilter === 'In Progress' ? (b.status === 'In Progress' || b.status === 'Ongoing') : b.status === statusFilter)
+          : bookings;
+        if (visible.length === 0) {
+          container.innerHTML = '<div class="trip-card" style="text-align:center;color:var(--muted);">No trips currently assigned matching the selected filter.</div>';
+          return;
+        }
+
+        container.innerHTML = visible.map(b => {
+          const st = b.status || 'Pending';
+          const badgeCls = st === 'Completed' ? 'badge-ok' : (st === 'Pending' ? 'badge-warn' : '');
+          let actionsHtml = '';
+          if (st === 'Confirmed') {
+            actionsHtml = `<button type="button" class="btn btn-primary" onclick="updateDriverTripStatus('${escHtml(b.id)}','In Progress',this)"><i class="ph ph-play"></i> Start Trip</button>`;
+          } else if (st === 'In Progress' || st === 'Ongoing') {
+            actionsHtml = `<button type="button" class="btn btn-success" onclick="updateDriverTripStatus('${escHtml(b.id)}','Completed',this)"><i class="ph ph-check-circle"></i> Complete Trip</button>`;
+          }
+          return `
+            <article class="trip-card">
+              <div class="trip-top">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-family:monospace;color:var(--muted);">#${escHtml(String(b.id).slice(0, 8))}</span>
+                  <strong>${escHtml(b.service || 'Chauffeur Trip')}</strong>
+                  <span class="badge ${badgeCls}">${escHtml(st)}</span>
+                </div>
+                <span style="font-size:0.84rem;color:var(--accent);font-weight:700;">${escHtml(b.dateTime || 'Scheduled')}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;font-size:0.86rem;color:#d4d4d8;">
+                <div><strong>Pickup:</strong> ${escHtml(b.pickupLocation || 'N/A')}</div>
+                <div><strong>Dropoff:</strong> ${escHtml(b.dropoffLocation || 'As Directed')}</div>
+                <div><strong>Vehicle:</strong> ${escHtml(b.vehicle || 'Assigned Fleet')}</div>
+                <div><strong>Rider:</strong> ${escHtml(b.customerName || 'Rider')} (${escHtml(b.customerPhone || 'Contact via ops')})</div>
+                <div><strong>Fare / Driver Collects:</strong> ${Number(b.driverBalance) > 0 ? '৳' + Number(b.driverBalance).toLocaleString() : escHtml(b.price || 'Paid / Scheduled')}</div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                ${actionsHtml}
+              </div>
+            </article>
+          `;
+        }).join('');
+      } catch (e) {
+        container.innerHTML = '<div class="trip-card">Network error loading trips.</div>';
+      }
+    }
+
+    window.updateDriverTripStatus = updateDriverTripStatus;
+    window.loadDriverTrips = loadDriverTrips;
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window._driverRbacPromise) {
+        const ok = await window._driverRbacPromise.catch(() => false);
+        if (!ok && !window._IS_TEST_ENV) return;
+      }
+      loadDriverTrips();
+    });
+    ['bookingUpdated', 'driverSwapped', 'driverUpdated'].forEach((evtName) => {
+      window.addEventListener(evtName, () => loadDriverTrips());
+    });
+    window.addEventListener('systemReloaded', () => window.location.reload());
+  </script>
+</body>
+</html>

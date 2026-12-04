@@ -1,0 +1,19 @@
+{
+  "name": "Rownaa — Mobility & Fleet Platform",
+  "short_name": "Rownaa",
+  "description": "Chauffeur-driven car rentals, airport transfers, intercity travel & fleet command.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
+  "icons": [
+    {
+      "src": "/assets/hero-car.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

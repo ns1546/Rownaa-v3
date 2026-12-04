@@ -10,17 +10,70 @@ const validate = (schema) => (req, res, next) => {
     }
 };
 
+const safePasswordStr = z.string()
+    .refine(v => v.trim().length >= 6, 'Password must be at least 6 non-whitespace characters')
+    .refine(v => Buffer.byteLength(v, 'utf8') <= 72, 'Password must not exceed 72 bytes');
+
+const safeImageDataOrPath = (maxLen = 8_000_000) => z.string()
+    .max(maxLen)
+    .refine(v => !/^data:image\/svg\+xml/i.test(v.trim()), 'SVG image uploads are not permitted for security reasons');
+
 // Auth Schemas
 const loginSchema = z.object({
-    username: z.string().min(3).max(50),
+    username: z.string().min(3).max(120),
     password: z.string().min(6).max(100),
 });
 
 const registerSchema = z.object({
-    username: z.string().min(3).max(50),
-    password: z.string().min(6).max(100),
+    username: z.string().min(3).max(120),
+    password: safePasswordStr,
     name: z.string().min(2).max(100),
+    email: z.string().trim().email().max(120).optional().or(z.literal('')),
+    phone: z.string().min(6).max(30).optional(),
     role: z.enum(['customer', 'owner']).optional(),
+});
+
+const verifyEmailSchema = z.object({
+    identifier: z.string().min(3).max(120).optional(),
+    email: z.string().trim().email().max(120).optional(),
+    code: z.string().trim().regex(/^\d{6}$/, 'Verification code must be a 6-digit number'),
+}).refine(d => Boolean(d.identifier || d.email), {
+    message: 'Email or username is required'
+});
+
+const resendVerificationSchema = z.object({
+    identifier: z.string().min(3).max(120).optional(),
+    email: z.string().trim().email().max(120).optional(),
+}).refine(d => Boolean(d.identifier || d.email), {
+    message: 'Email or username is required'
+});
+
+const resetPasswordSchema = z.object({
+    identifier: z.string().min(3).max(120).optional(),
+    email: z.string().trim().email().max(120).optional(),
+    code: z.string().trim().regex(/^\d{6}$/, 'Reset code must be a 6-digit number'),
+    newPassword: safePasswordStr,
+}).refine(d => Boolean(d.identifier || d.email), {
+    message: 'Email or username is required'
+});
+
+const googleAuthSchema = z.object({
+    credential: z.string().min(10).max(5000),
+    role: z.enum(['customer', 'owner']).optional(),
+});
+
+const changePasswordSchema = z.object({
+    currentPassword: z.string().min(1).max(100),
+    newPassword: safePasswordStr,
+});
+
+const forgotPasswordSchema = z.object({
+    identifier: z.string().min(3).max(120).optional(),
+    username: z.string().min(3).max(120).optional(),
+    email: z.string().min(3).max(120).optional(),
+    phone: z.string().min(3).max(40).optional(),
+}).refine(d => Boolean(d.identifier || d.username || d.email || d.phone), {
+    message: 'Identifier, username, email, or phone is required'
 });
 
 // Booking Schemas (Backwards-compatible with passthrough for structured v2 params)
@@ -86,10 +139,9 @@ const swapDriverSchema = z.object({
 }).passthrough();
 
 const confirmQuoteSchema = z.object({
-    advancePaid: z.number().min(0).optional(),
     paymentMethod: z.string().max(60).optional(),
     transactionRef: z.string().max(120).optional(),
-}).passthrough();
+}).strict();
 
 // Pricing Schema
 const calculatePricingSchema = z.object({
@@ -145,7 +197,7 @@ const staffVehicleSchema = z.object({
     documents: z.union([z.record(z.string(), z.any()), z.array(z.any()), z.string()]).optional(),
     documentsJson: z.string().optional(),
     primaryDriverId: z.string().optional(),
-    primaryDriverIndex: z.number().int().min(0).optional(),
+    primaryDriverIndex: z.number().int().min(-1).optional(),
     image: z.string().optional(),
 }).passthrough();
 
@@ -336,10 +388,263 @@ const approveOrganizationSchema = z.object({
     cascade: z.boolean().optional(),
 });
 
+// Users & Admin CRM Schemas
+const payoutMethodSchema = z.object({
+    type: z.string().trim().min(2).max(40).regex(/^[A-Za-z0-9 _-]+$/, 'Payout channel type contains invalid characters'),
+    account: z.string().trim().min(3).max(80),
+    label: z.string().trim().max(80).optional(),
+});
+
+const updateProfileSchema = z.object({
+    id: z.string().max(100).optional(),
+    name: z.string().min(1).max(120).optional(),
+    email: z.string().trim().email().max(150).optional().or(z.literal('')),
+    username: z.string().trim().min(3).max(120).optional(),
+    phone: z.string().max(40).optional(),
+    zones: z.string().max(200).optional(),
+    language: z.string().max(20).optional(),
+    avatar: safeImageDataOrPath(4_000_000).optional().or(z.literal('')),
+    payoutMethods: z.array(payoutMethodSchema).max(10).optional(),
+});
+
+const assignUserPasswordSchema = z.object({
+    newPassword: safePasswordStr,
+});
+
+const customerNoteSchema = z.object({
+    note: z.string().min(1).max(2000),
+});
+
+const updateUserStatusSchema = z.object({
+    status: z.enum(['pending', 'approved', 'rejected', 'active', 'suspended', 'deactivated', 'Pending', 'Approved', 'Rejected']),
+});
+
+const updateUserRoleSchema = z.object({
+    role: z.enum(['customer', 'owner', 'driver', 'admin']),
+});
+
+const createStaffSchema = z.object({
+    name: z.string().min(2).max(120),
+    email: z.string().email().max(150),
+    role: z.string().min(2).max(80).optional(),
+    hub: z.string().max(120).optional(),
+    password: safePasswordStr.optional(),
+});
+
+const toggleStaffStatusSchema = z.object({
+    status: z.enum(['Active', 'Suspended']).optional(),
+});
+
+// Drivers & Fleet Schemas
+const publicDriverApplySchema = z.object({
+    name: z.string().trim().min(2).max(120),
+    phone: z.string().trim().min(5).max(40),
+    email: z.string().trim().email().max(150).optional().or(z.literal('')),
+    password: z.string().trim().min(6).max(100).optional().or(z.literal('')),
+    licenseNumber: z.string().trim().max(80).optional(),
+    nidNumber: z.string().trim().max(60).optional(),
+    vehicleAssigned: z.string().trim().max(120).optional(),
+    emergencyPhone: z.string().trim().max(40).optional(),
+    permanentAddress: z.string().trim().max(400).optional(),
+    presentAddress: z.string().trim().max(400).optional(),
+    licenseExpiry: z.string().trim().max(40).optional(),
+    licensePhoto: safeImageDataOrPath(8_000_000).optional(),
+    nidFront: safeImageDataOrPath(8_000_000).optional(),
+    nidBack: safeImageDataOrPath(8_000_000).optional(),
+    photo: safeImageDataOrPath(8_000_000).optional(),
+});
+
+const registerDriverSchema = z.object({
+    name: z.string().min(2).max(120),
+    phone: z.string().min(5).max(40),
+    licenseNumber: z.string().max(80).optional(),
+    nidNumber: z.string().max(60).optional(),
+    vehicleAssigned: z.string().max(120).optional(),
+    rating: z.union([z.number(), z.string()]).transform(v => Number(v)).pipe(z.number().min(1).max(5)).optional(),
+    status: z.enum(['available', 'on_trip', 'offline', 'suspended']).optional(),
+    organizationId: z.string().max(100).optional(),
+});
+
+const updateDriverStatusSchema = z.object({
+    status: z.enum(['available', 'on_trip', 'offline', 'suspended']),
+});
+
+const renewDocumentSchema = z.object({
+    docType: z.string().min(2).max(80),
+    expiry: z.string().min(4).max(40),
+    photo: safeImageDataOrPath(8_000_000).optional(),
+});
+
+// Dispatch & Telemetry Schemas
+const dispatchNearbySchema = z.object({
+    lat: z.number().min(-90).max(90).optional(),
+    lng: z.number().min(-180).max(180).optional(),
+    pickupLocation: z.string().max(300).optional(),
+    category: z.string().max(100).optional(),
+    limit: z.number().int().min(1).max(50).optional(),
+    maxRadiusKm: z.number().min(0.5).max(1000).optional(),
+});
+
+const dispatchEstimateSchema = z.object({
+    pickupLocation: z.string().min(1).max(300),
+    dropoffLocation: z.string().min(1).max(300),
+    pickupLat: z.union([z.number(), z.null()]).optional().refine(v => v == null || (v >= -90 && v <= 90)),
+    pickupLng: z.union([z.number(), z.null()]).optional().refine(v => v == null || (v >= -180 && v <= 180)),
+    dropoffLat: z.union([z.number(), z.null()]).optional().refine(v => v == null || (v >= -90 && v <= 90)),
+    dropoffLng: z.union([z.number(), z.null()]).optional().refine(v => v == null || (v >= -180 && v <= 180)),
+    category: z.string().max(100).optional(),
+    service: z.string().max(60).optional(),
+    isRoundTrip: z.boolean().optional(),
+    nights: z.number().int().min(0).max(60).optional(),
+    days: z.number().int().min(1).max(60).optional(),
+    promoCode: z.string().max(60).optional(),
+});
+
+const telemetryPingSchema = z.object({
+    vehicleId: z.string().min(1).max(100),
+    lat: z.union([z.number(), z.string()]).transform(v => Number(v)).pipe(z.number().min(-90).max(90)),
+    lng: z.union([z.number(), z.string()]).transform(v => Number(v)).pipe(z.number().min(-180).max(180)),
+    heading: z.number().min(0).max(360).optional(),
+    speed: z.number().min(0).max(300).optional(),
+});
+
+// Notifications & SMS Schemas
+const createNotificationSchema = z.object({
+    userId: z.string().max(100).optional(),
+    title: z.string().min(1).max(200),
+    message: z.string().min(1).max(2000),
+    type: z.enum(['info', 'success', 'warning', 'danger', 'error']).optional(),
+});
+
+const smsDispatchSchema = z.object({
+    recipient: z.string().min(3).max(80),
+    recipientRole: z.string().max(40).optional(),
+    message: z.string().min(1).max(1000),
+    type: z.string().max(60).optional(),
+    bookingId: z.string().max(100).optional().nullable(),
+});
+
+// Payment Schemas (Manual MFS/Bank Verification & Automated Gateway Checkout)
+const manualPaymentSubmitSchema = z.object({
+    bookingId: z.string().min(1).max(100),
+    provider: z.enum(['bkash_manual', 'nagad_manual', 'rocket_manual', 'bank_manual', 'cash']),
+    amount: z.union([z.number(), z.string()]).transform(v => Number(v)).pipe(z.number().nonnegative().max(10000000)).optional(),
+    senderPhone: z.string().trim().max(40).optional().nullable(),
+    transactionId: z.string().trim().min(3).max(100).optional().nullable(),
+    proofNote: z.string().trim().max(500).optional().nullable(),
+}).superRefine((val, ctx) => {
+    if (val.provider !== 'cash') {
+        if (!val.transactionId || val.transactionId.trim().length < 4) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['transactionId'], message: 'Transaction ID (TrxID) or Bank Reference is required (min 4 chars)' });
+        }
+        if (!val.senderPhone || val.senderPhone.trim().length < 6) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['senderPhone'], message: 'Sender phone number or account reference is required' });
+        }
+    }
+});
+
+const verifyManualPaymentSchema = z.object({
+    action: z.enum(['approve', 'reject']),
+    note: z.string().trim().max(500).optional().nullable(),
+});
+
+const gatewayInitSchema = z.object({
+    bookingId: z.string().min(1).max(100),
+    provider: z.enum(['sslcommerz', 'bkash', 'nagad']),
+    amount: z.union([z.number(), z.string()]).transform(v => Number(v)).pipe(z.number().positive().max(10000000)).optional(),
+    returnPage: z.enum(['checkout', 'customer-panel']).optional(),
+});
+
+const wipeOperationalDataSchema = z.object({
+    confirmBackupAck: z.literal(true),
+    currentPassword: z.string().min(1).max(100),
+    confirmPhrase: z.string().trim().min(1).max(50),
+    stepToken: z.literal('STEP4_CONFIRMED'),
+});
+
+const uploadRestoreSchema = z.object({
+    fileName: z.string().min(1).max(200),
+    fileBase64: z.string().min(16).max(30_000_000),
+});
+
+const voucherCreateSchema = z.object({
+    code: z.string().trim().min(3).max(32).regex(/^[A-Za-z0-9_-]+$/, 'Code may only contain letters, numbers, underscores, or hyphens'),
+    title: z.string().trim().min(2).max(120),
+    description: z.string().trim().max(400).optional().nullable(),
+    badgeText: z.string().trim().max(40).optional().nullable(),
+    discountType: z.enum(['pct', 'flat']),
+    discountValue: z.union([z.number(), z.string()]).transform(v => Number(v)).pipe(z.number().positive().max(100000)),
+    maxDiscount: z.union([z.number(), z.string(), z.null()]).transform(v => (v === null || v === undefined || v === '' ? 0 : Number(v))).pipe(z.number().min(0).max(100000)).optional(),
+    minFare: z.union([z.number(), z.string(), z.null()]).transform(v => (v === null || v === undefined || v === '' ? 0 : Number(v))).pipe(z.number().min(0).max(1000000)).optional(),
+    applicableServices: z.union([z.array(z.string()), z.string()]).optional(),
+    applicableService: z.string().max(60).optional().nullable(),
+    firstRideOnly: z.boolean().optional(),
+    usageLimitTotal: z.union([z.number(), z.string(), z.null()]).transform(v => parseInt(v, 10) || 0).pipe(z.number().int().min(0).max(1000000)).optional(),
+    usageLimitPerUser: z.union([z.number(), z.string(), z.null()]).transform(v => parseInt(v, 10) || 0).pipe(z.number().int().min(0).max(1000)).optional(),
+    maxUsesTotal: z.union([z.number(), z.string(), z.null()]).transform(v => parseInt(v, 10) || 0).pipe(z.number().int().min(0).max(1000000)).optional(),
+    maxUsesPerUser: z.union([z.number(), z.string(), z.null()]).transform(v => parseInt(v, 10) || 0).pipe(z.number().int().min(0).max(1000)).optional(),
+    startsAt: z.string().max(40).optional().nullable(),
+    expiresAt: z.string().max(40).optional().nullable(),
+    isActive: z.boolean().optional(),
+    isPublicInHub: z.boolean().optional(),
+});
+
+const voucherUpdateSchema = voucherCreateSchema.partial();
+
+const voucherValidateSchema = z.object({
+    code: z.string().trim().min(1).max(40),
+    service: z.string().trim().max(60).optional(),
+    amount: z.union([z.number(), z.string()]).transform(v => Number(v) || 0).pipe(z.number().min(0).max(10000000)).optional(),
+});
+
+const toggleVoucherSchema = z.object({
+    isActive: z.boolean().optional()
+}).optional().default({});
+
+const createReviewSchema = z.object({
+    bookingId: z.string().min(1).max(100).optional(),
+    customerId: z.string().max(100).optional(),
+    rating: z.union([z.number(), z.string()]).transform(v => Number(v)).pipe(z.number().min(1).max(5)),
+    sentiment: z.string().max(60).optional(),
+    category: z.string().max(80).optional(),
+    comment: z.string().max(2000).optional(),
+    text: z.string().max(2000).optional(),
+    userFeeling: z.string().max(2000).optional(),
+    vehicle: z.string().max(120).optional(),
+    driverName: z.string().max(120).optional(),
+    customerName: z.string().max(120).optional(),
+    tags: z.array(z.string().max(60)).max(20).optional(),
+});
+
+const respondReviewSchema = z.object({
+    adminResponse: z.string().min(1).max(2000),
+    actionTaken: z.string().max(500).optional(),
+    status: z.enum(['open', 'in_progress', 'resolved', 'escalated', 'Open', 'Resolved']).optional()
+});
+
+const createPlanSchema = z.object({
+    name: z.string().trim().min(2).max(120),
+    price: z.union([z.string(), z.number()]).transform(v => String(v)).pipe(z.string().min(1).max(60)),
+    duration: z.string().max(60).optional(),
+    carLimit: z.string().max(60).optional(),
+    limit: z.string().max(60).optional(),
+    priority: z.string().max(60).optional(),
+    status: z.enum(['Active', 'Inactive', 'Paused']).optional(),
+});
+
+const updatePlanSchema = createPlanSchema.partial();
+
+const markPaidSchema = z.object({
+    method: z.string().max(60).optional(),
+    reference: z.string().max(120).optional(),
+});
+
 module.exports = {
     validate,
     loginSchema,
     registerSchema,
+    changePasswordSchema,
+    forgotPasswordSchema,
     createBookingSchema,
     updateBookingStatusSchema,
     quoteBookingSchema,
@@ -353,5 +658,40 @@ module.exports = {
     approveDriverSchema,
     approveOrganizationSchema,
     createCarSchema,
-    updateCarSchema
+    updateCarSchema,
+    updateProfileSchema,
+    payoutMethodSchema,
+    customerNoteSchema,
+    updateUserStatusSchema,
+    updateUserRoleSchema,
+    assignUserPasswordSchema,
+    createStaffSchema,
+    toggleStaffStatusSchema,
+    publicDriverApplySchema,
+    registerDriverSchema,
+    updateDriverStatusSchema,
+    renewDocumentSchema,
+    dispatchNearbySchema,
+    dispatchEstimateSchema,
+    telemetryPingSchema,
+    createNotificationSchema,
+    smsDispatchSchema,
+    manualPaymentSubmitSchema,
+    verifyManualPaymentSchema,
+    gatewayInitSchema,
+    verifyEmailSchema,
+    resendVerificationSchema,
+    resetPasswordSchema,
+    googleAuthSchema,
+    wipeOperationalDataSchema,
+    uploadRestoreSchema,
+    voucherCreateSchema,
+    voucherUpdateSchema,
+    voucherValidateSchema,
+    toggleVoucherSchema,
+    createReviewSchema,
+    respondReviewSchema,
+    createPlanSchema,
+    updatePlanSchema,
+    markPaidSchema
 };

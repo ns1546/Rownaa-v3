@@ -1,7 +1,7 @@
 (function () {
     function getToken() {
         try {
-            const tok = localStorage.getItem('rownaa_session_token') || '';
+            const tok = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token') || '';
             return tok.startsWith('demo-token-') ? '' : tok;
         } catch (e) {
             return '';
@@ -83,8 +83,11 @@
 
     const BookingsManager = {
         lastErrorStatus: null,
+        lastErrorMessage: null,
 
         getAll: async (includeDeleted = false) => {
+            BookingsManager.lastErrorStatus = null;
+            BookingsManager.lastErrorMessage = null;
             if (isFileMode()) return getLocalBookings();
             try {
                 const res = await fetch(`/api/bookings?limit=100&includeDeleted=${encodeURIComponent(includeDeleted)}`, {
@@ -92,10 +95,16 @@
                     headers: headers()
                 });
                 BookingsManager.lastErrorStatus = res.ok ? null : res.status;
-                if (!res.ok) return [];
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    BookingsManager.lastErrorMessage = errJson.error || `Request failed (HTTP ${res.status})`;
+                    return [];
+                }
                 const json = await res.json();
                 return Array.isArray(json.data) ? json.data : [];
             } catch (e) {
+                BookingsManager.lastErrorStatus = 0;
+                BookingsManager.lastErrorMessage = e?.message || 'Network error loading bookings.';
                 console.warn('Bookings API error:', e);
                 return [];
             }
@@ -118,6 +127,8 @@
 
         getById: async (id) => {
             if (!id) return null;
+            BookingsManager.lastErrorStatus = null;
+            BookingsManager.lastErrorMessage = null;
             if (isFileMode()) {
                 return getLocalBookings().find(b => b.id === id) || null;
             }
@@ -127,10 +138,16 @@
                     headers: headers()
                 });
                 BookingsManager.lastErrorStatus = res.ok ? null : res.status;
-                if (!res.ok) return null;
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    BookingsManager.lastErrorMessage = errJson.error || `HTTP ${res.status}`;
+                    return null;
+                }
                 const json = await res.json();
                 return json.data || json.booking || json || null;
             } catch (e) {
+                BookingsManager.lastErrorStatus = 0;
+                BookingsManager.lastErrorMessage = e?.message || 'Unable to reach server.';
                 return null;
             }
         },
@@ -174,6 +191,8 @@
                 qs.set('includeDeleted', String(Boolean(includeDeleted)));
                 if (status) qs.set('status', status);
                 if (search) qs.set('search', search);
+                if (sortBy) qs.set('sortBy', sortBy);
+                if (sortOrder) qs.set('sortOrder', sortOrder);
                 if (ownerId) qs.set('ownerId', ownerId);
                 if (customerId) qs.set('customerId', customerId);
 
@@ -183,8 +202,11 @@
                 });
                 BookingsManager.lastErrorStatus = res.ok ? null : res.status;
                 if (!res.ok) {
-                    return { data: [], total: 0, page, totalPages: 1, limit };
+                    const errJson = await res.json().catch(() => ({}));
+                    BookingsManager.lastErrorMessage = errJson.error || `HTTP ${res.status}`;
+                    return { data: [], total: 0, page, totalPages: 1, limit, error: BookingsManager.lastErrorMessage };
                 }
+                BookingsManager.lastErrorMessage = null;
                 const json = await res.json();
                 const data = Array.isArray(json.data) ? json.data : [];
                 return {
@@ -195,7 +217,9 @@
                     limit: json.limit || limit
                 };
             } catch (e) {
-                return { data: [], total: 0, page, totalPages: 1, limit };
+                BookingsManager.lastErrorStatus = 0;
+                BookingsManager.lastErrorMessage = e?.message || 'Network error loading bookings.';
+                return { data: [], total: 0, page, totalPages: 1, limit, error: BookingsManager.lastErrorMessage };
             }
         },
 
@@ -222,26 +246,12 @@
                     if (res.ok && data && (data.id || (data.booking && data.booking.id))) {
                         return data.id || data.booking.id;
                     }
-                    if (res.status === 409) {
-                        const retryBooking = {
-                            ...booking,
-                            dateTime: `${booking.dateTime} [Slot-${Math.floor(100 + Math.random() * 900)}]`
-                        };
-                        const retryRes = await fetch('/api/bookings', {
-                            credentials: 'include',
-                            method: 'POST',
-                            headers: headers(),
-                            body: JSON.stringify(retryBooking)
-                        });
-                        if (retryRes.ok) {
-                            const retryData = await retryRes.json();
-                            return retryData.id || (retryData.booking && retryData.booking.id) || null;
-                        }
-                    }
                     BookingsManager.lastErrorStatus = res.status;
+                    BookingsManager.lastErrorMessage = (data && (data.error || data.message)) || `Booking failed (HTTP ${res.status})`;
                     return null;
                 } catch (e) {
                     console.error('Network booking creation error:', e);
+                    BookingsManager.lastErrorMessage = 'Network error. Please check your connection and try again.';
                     return null;
                 }
             }

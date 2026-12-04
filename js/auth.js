@@ -8,22 +8,51 @@ window.AppState = window.AppState || { user: null, inventory: [] };
 
     function isDemoModeAllowed() {
         if (typeof window === 'undefined' || !window.location) return false;
-        if (window.location.protocol === 'file:') return true;
-        try {
-            const params = new URLSearchParams(window.location.search);
-            return params.get('demo') === '1';
-        } catch (_) {
-            return false;
-        }
+        // Strictly disabled on all HTTP/HTTPS servers; only offline local file:// preview uses mock sessions
+        return window.location.protocol === 'file:';
     }
     window.isRownaaDemoAllowed = isDemoModeAllowed;
+
+    window.persistRownaaSession = function (data) {
+        if (!data || typeof data !== 'object') return;
+        // Security: never store JWTs in localStorage; rely on HttpOnly Secure/SameSite cookies
+        try {
+            localStorage.removeItem('rownaa_token');
+            localStorage.removeItem('rownaa_session_token');
+        } catch (e) {}
+        if (data.user) {
+            try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) {}
+            window.rownaaSession = data.user;
+            if (window.AppState) window.AppState.user = data.user;
+        }
+        if (typeof window.initAppSocket === 'function' && window.location && window.location.protocol !== 'file:') {
+            window.initAppSocket();
+        }
+    };
+
+    window.getRownaaAuthHeaders = function (extraHeaders) {
+        return Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {});
+    };
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('storage', (e) => {
+            if (e && e.key === 'rownaa_user' && !e.newValue && !isDemoModeAllowed()) {
+                window.rownaaSession = null;
+                if (window.AppState) window.AppState.user = null;
+                const p = (window.location && window.location.pathname) || '';
+                if (/(admin-panel|owner-panel|customer-panel|driver-panel)\.html/i.test(p)) {
+                    window.location.replace('login-sliding.html');
+                }
+            }
+        });
+    }
 
     window.rownaaSession = null;
 
     // Load cached session ONLY as optimistic UI state before /api/me resolves
     try {
         const cachedUser = localStorage.getItem('rownaa_user');
-        const tok = localStorage.getItem('rownaa_session_token') || '';
+        const tok = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token') || '';
         // Never restore fake demo-token-* sessions on live HTTP unless demo mode is explicitly requested
         if (cachedUser && (isDemoModeAllowed() || !tok.startsWith('demo-token-'))) {
             window.rownaaSession = JSON.parse(cachedUser);
@@ -34,22 +63,28 @@ window.AppState = window.AppState || { user: null, inventory: [] };
         }
     } catch (e) {}
 
+    const _priorHydrate = window.hydrateStatePromise;
     window.hydrateStatePromise = (async function initSession() {
         try {
-            const headers = {};
-            const localToken = localStorage.getItem('rownaa_session_token');
-            if (localToken && !localToken.startsWith('demo-token-')) {
-                headers['Authorization'] = `Bearer ${localToken}`;
-            }
-
             if (typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:') {
-                const res = await fetch('/api/me', { credentials: 'include', headers });
+                if (_priorHydrate) {
+                    const preUser = await _priorHydrate.catch(() => null);
+                    if (preUser) {
+                        window.rownaaSession = preUser;
+                        if (window.AppState) window.AppState.user = preUser;
+                        if (typeof window.initAppSocket === 'function') window.initAppSocket();
+                        return preUser;
+                    }
+                }
+
+                const res = await fetch('/api/me', { credentials: 'include' });
                 if (res.ok) {
                     const data = await res.json();
                     if (data.success && data.user) {
                         window.rownaaSession = data.user;
                         if (window.AppState) window.AppState.user = data.user;
                         try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) {}
+                        if (typeof window.initAppSocket === 'function') window.initAppSocket();
                     }
                 } else if (res.status === 401) {
                     if (!isDemoModeAllowed()) {
@@ -57,6 +92,7 @@ window.AppState = window.AppState || { user: null, inventory: [] };
                         if (window.AppState) window.AppState.user = null;
                         try {
                             localStorage.removeItem('rownaa_user');
+                            localStorage.removeItem('rownaa_token');
                             localStorage.removeItem('rownaa_session_token');
                         } catch (e) {}
                     }
@@ -104,23 +140,33 @@ window.AppState = window.AppState || { user: null, inventory: [] };
         if (window.rownaaSession) {
             const role = window.rownaaSession.role || 'customer';
             const name = window.rownaaSession.name || 'Member';
-            const targetPanel = role === 'admin' ? 'admin-panel.html' : (role === 'owner' ? 'owner-panel.html' : 'customer-panel.html');
+            const targetPanel = role === 'admin'
+                ? 'admin-panel.html'
+                : (role === 'owner'
+                    ? 'owner-panel.html'
+                    : (role === 'driver' ? 'driver-panel.html' : 'customer-panel.html'));
 
-            const signInBtn = document.querySelector('a[href="login-sliding.html"]') || document.querySelector('a[href="login-cinematic.html"]') || document.querySelector('a[href="login.html"]');
-            const getStartedBtn = document.querySelector('a[href="register.html"]');
+            const signInBtns = document.querySelectorAll('a[href="login-sliding.html"], a[href="login-cinematic.html"], a[href="login.html"]');
+            const getStartedBtns = document.querySelectorAll('a[href="register.html"]');
 
-            if (signInBtn) {
-                signInBtn.innerHTML = `<i class="ph-bold ph-squares-four"></i> ${role === 'customer' ? 'Customer Panel' : 'Dashboard'}`;
-                signInBtn.href = targetPanel;
-            }
-            if (getStartedBtn) {
-                getStartedBtn.innerHTML = `<i class="ph-bold ph-sign-out"></i> Sign Out`;
-                getStartedBtn.href = '#';
-                getStartedBtn.addEventListener('click', async (e) => {
+            signInBtns.forEach((btn) => {
+                if (btn.closest('#m-nav') || btn.closest('.footer') || btn.closest('footer')) return;
+                const isHeroPwh = btn.classList.contains('pwh-btn-ghost') || btn.classList.contains('pwh-btn-text');
+                btn.innerHTML = isHeroPwh
+                    ? `${role === 'customer' ? 'Customer Panel' : 'Dashboard'}`
+                    : `<i class="ph-bold ph-squares-four"></i> ${role === 'customer' ? 'Customer Panel' : 'Dashboard'}`;
+                btn.href = targetPanel;
+            });
+            getStartedBtns.forEach((btn) => {
+                if (btn.closest('.pwh-sheet') || btn.closest('#m-nav') || btn.closest('.footer') || btn.closest('footer')) return;
+                const isHeroPwh = btn.classList.contains('pwh-btn-solid');
+                btn.innerHTML = isHeroPwh ? 'Sign Out' : `<i class="ph-bold ph-sign-out"></i> Sign Out`;
+                btn.href = '#';
+                btn.addEventListener('click', async (e) => {
                     e.preventDefault();
                     await window.rownaaLogout();
                 });
-            }
+            });
 
             // Sync Find-Cars Header (XSS-safe)
             const fcAuthNav = document.getElementById('fc-auth-nav');
@@ -145,9 +191,10 @@ window.AppState = window.AppState || { user: null, inventory: [] };
             });
             const data = await res.json();
             if (res.ok && (data.success || data.token)) {
-                if (data.token) {
-                    try { localStorage.setItem('rownaa_session_token', data.token); } catch (e) {}
-                }
+                try {
+                    localStorage.removeItem('rownaa_token');
+                    localStorage.removeItem('rownaa_session_token');
+                } catch (e) {}
                 if (data.user) {
                     try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) {}
                     window.rownaaSession = data.user;
@@ -155,6 +202,7 @@ window.AppState = window.AppState || { user: null, inventory: [] };
                 }
                 return data;
             }
+            window.lastAuthError = data;
             return null;
         } catch (e) {
             console.error('Login error:', e);
@@ -165,6 +213,7 @@ window.AppState = window.AppState || { user: null, inventory: [] };
     window.rownaaLogout = async function () {
         try {
             try {
+                localStorage.removeItem('rownaa_token');
                 localStorage.removeItem('rownaa_session_token');
                 localStorage.removeItem('rownaa_user');
             } catch (e) {}
@@ -228,11 +277,65 @@ window.AppState = window.AppState || { user: null, inventory: [] };
         document.body.appendChild(dock);
     }
 
+    async function initGoogleOneTap() {
+        try {
+            if (window.location.protocol === 'file:') return;
+            const path = window.location.pathname.toLowerCase();
+            if (/login|register|-panel\.html/.test(path)) return;
+            const me = window.rownaaSession || (window.RownaaAuth && await window.RownaaAuth.fetchSession?.());
+            if (me && me.id && !me.isGuest) return;
+
+            const res = await fetch('/api/auth/providers');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data.googleEnabled || !data.googleClientId) return;
+
+            const startPrompt = () => {
+                if (!window.google?.accounts?.id) return;
+                window.google.accounts.id.initialize({
+                    client_id: data.googleClientId,
+                    auto_select: false,
+                    cancel_on_tap_outside: true,
+                    callback: async (response) => {
+                        if (!response || !response.credential) return;
+                        try {
+                            const authRes = await fetch('/api/auth/google', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                credentials: 'include',
+                                body: JSON.stringify({ credential: response.credential, role: 'customer' })
+                            });
+                            if (authRes.ok) {
+                                window.location.reload();
+                            }
+                        } catch (_) {}
+                    }
+                });
+                window.google.accounts.id.prompt();
+            };
+
+            if (window.google?.accounts?.id) {
+                startPrompt();
+            } else {
+                const s = document.createElement('script');
+                s.src = 'https://accounts.google.com/gsi/client';
+                s.async = true;
+                s.defer = true;
+                s.onload = startPrompt;
+                document.head.appendChild(s);
+            }
+        } catch (_) {}
+    }
+
     if (typeof window !== 'undefined') {
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', injectRoleDock);
-        } else {
+        const boot = () => {
             injectRoleDock();
+            initGoogleOneTap();
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', boot);
+        } else {
+            boot();
         }
     }
 })();

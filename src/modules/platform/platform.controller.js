@@ -84,6 +84,76 @@ class PlatformController {
             res.json({ success: true, count: alerts.length, alerts });
         } catch (err) { next(err); }
     }
+
+    async getSystemDiagnostics(req, res, next) {
+        try {
+            const diagnostics = await platformService.getSystemDiagnostics();
+            res.json({ success: true, diagnostics });
+        } catch (err) { next(err); }
+    }
+
+    async listDatabaseBackups(req, res, next) {
+        try {
+            const backups = await platformService.listDatabaseBackups();
+            res.json({ success: true, count: backups.length, backups });
+        } catch (err) { next(err); }
+    }
+
+    async triggerDatabaseBackup(req, res, next) {
+        try {
+            const backup = await platformService.triggerDatabaseBackup(req.user, req.body?.notes || 'Admin manual hot backup');
+            res.status(201).json({ success: true, backup });
+        } catch (err) { next(err); }
+    }
+
+    async runDatabaseRestoreDrill(req, res, next) {
+        try {
+            const drill = await platformService.runDatabaseRestoreDrill(req.params.id, req.user);
+            res.json({ success: true, drill });
+        } catch (err) { next(err); }
+    }
+
+    async restoreDatabaseBackup(req, res, next) {
+        try {
+            const result = await platformService.restoreDatabaseBackup(req.params.id, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
+
+    async restoreDatabaseFromUpload(req, res, next) {
+        try {
+            const result = await platformService.restoreDatabaseFromUpload(req.body || {}, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
+
+    async wipeOperationalData(req, res, next) {
+        try {
+            const result = await platformService.wipeOperationalData(req.body || {}, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
+
+    async downloadDatabaseBackup(req, res, next) {
+        try {
+            const { filePath, fileName } = await platformService.getDatabaseBackupFile(req.params.id, req.user);
+            res.download(filePath, fileName);
+        } catch (err) { next(err); }
+    }
+
+    async listAuditLogs(req, res, next) {
+        try {
+            const logs = await platformService.listAuditLogs(req.query);
+            res.json({ success: true, count: logs.length, logs });
+        } catch (err) { next(err); }
+    }
+
+    async uploadSitePhoto(req, res, next) {
+        try {
+            const result = await platformService.uploadSitePhoto(req.body || {}, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
 }
 
 module.exports = new PlatformController();

@@ -6,8 +6,9 @@ const validate = (schema) => (req, res, next) => {
         req.body = parsed;
         next();
     } catch (err) {
-        if (err.errors && Array.isArray(err.errors)) {
-            const issues = err.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+        const list = err.issues || err.errors;
+        if (Array.isArray(list) && list.length > 0) {
+            const issues = list.map(e => `${(e.path || []).join('.') || 'body'}: ${e.message}`).join(', ');
             return next(new AppError(`Validation Error: ${issues}`, 400));
         }
         return next(new AppError(err.message || 'Validation failed', 400));

@@ -1,15 +1,19 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-const dbPath = path.resolve(__dirname, 'rownaa.db');
+const dbPath = process.env.NODE_ENV === 'test'
+    ? path.resolve(__dirname, process.env.TEST_DB_PATH || 'rownaa.test.db')
+    : (process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.resolve(__dirname, 'rownaa.db'));
 const db = new sqlite3.Database(dbPath);
 
 db.serialize(() => {
     // High-Concurrency Enterprise Pragmas (Uber/Pathao Scale SQLite WAL Mode)
     db.run('PRAGMA journal_mode = WAL;');
     db.run('PRAGMA busy_timeout = 10000;');
-    db.run('PRAGMA synchronous = NORMAL;');
+    db.run(process.env.NODE_ENV === 'production' ? 'PRAGMA synchronous = FULL;' : 'PRAGMA synchronous = NORMAL;');
     db.run('PRAGMA foreign_keys = ON;');
+    db.run('PRAGMA temp_store = MEMORY;');
+    db.run('PRAGMA cache_size = -16000;');
 
     // 1. Users Table
     db.run(`CREATE TABLE IF NOT EXISTS users (
@@ -28,6 +32,12 @@ db.serialize(() => {
     db.run(`ALTER TABLE users ADD COLUMN organizationId TEXT`, () => {});
     db.run(`ALTER TABLE users ADD COLUMN zones TEXT`, () => {});
     db.run(`ALTER TABLE users ADD COLUMN payoutMethodsJson TEXT`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN email TEXT`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN emailVerified INTEGER DEFAULT 1`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN authProvider TEXT DEFAULT 'local'`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN googleId TEXT`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN tokenVersion INTEGER DEFAULT 1`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN avatar TEXT`, () => {});
 
     // 1b. Organizations Table (Case 3: Organization / Rental Company)
     db.run(`CREATE TABLE IF NOT EXISTS organizations (
@@ -81,6 +91,10 @@ db.serialize(() => {
     db.run(`ALTER TABLE bookings ADD COLUMN customerPhone TEXT`, () => {});
     db.run(`ALTER TABLE bookings ADD COLUMN driverName TEXT`, () => {});
     db.run(`ALTER TABLE bookings ADD COLUMN driverPhone TEXT`, () => {});
+    db.run(`ALTER TABLE bookings ADD COLUMN paymentMethod TEXT`, () => {});
+    db.run(`ALTER TABLE bookings ADD COLUMN transactionRef TEXT`, () => {});
+    db.run(`ALTER TABLE bookings ADD COLUMN paymentStatus TEXT DEFAULT 'unpaid'`, () => {});
+    db.run(`ALTER TABLE bookings ADD COLUMN paymentMode TEXT`, () => {});
 
     // 3. Inventory Table
     db.run(`CREATE TABLE IF NOT EXISTS inventory (
@@ -146,6 +160,28 @@ db.serialize(() => {
         configData TEXT,
         updatedAt TEXT
     )`);
+
+    // 7. Customer Activity & Car Booking Audit Log Table
+    db.run(`CREATE TABLE IF NOT EXISTS customer_activities (
+        id TEXT PRIMARY KEY,
+        customerId TEXT NOT NULL,
+        bookingId TEXT,
+        activityType TEXT NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        serviceType TEXT,
+        vehicleName TEXT,
+        pickupLocation TEXT,
+        dropoffLocation TEXT,
+        amount TEXT,
+        status TEXT,
+        actorId TEXT,
+        actorRole TEXT,
+        metadataJson TEXT,
+        createdAt TEXT NOT NULL
+    )`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_customer_activities_cust ON customer_activities(customerId, createdAt DESC)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_customer_activities_bkg ON customer_activities(bookingId)`);
 
     // Geospatial & Telemetry Columns for Uber/Pathao Fleet Routing
     db.run(`ALTER TABLE bookings ADD COLUMN pickupLat REAL`, () => {});
@@ -337,9 +373,100 @@ db.serialize(() => {
         createdAt TEXT
     )`);
 
+    // 14. Customer Payments Ledger (Manual Verification & Automated Gateways)
+    db.run(`CREATE TABLE IF NOT EXISTS payments (
+        id TEXT PRIMARY KEY,
+        bookingId TEXT NOT NULL,
+        customerId TEXT,
+        amount REAL NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'BDT',
+        mode TEXT NOT NULL DEFAULT 'manual',
+        provider TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'initiated',
+        senderPhone TEXT,
+        transactionId TEXT,
+        gatewaySessionKey TEXT,
+        gatewayValId TEXT,
+        gatewayUrl TEXT,
+        proofNote TEXT,
+        rawCallbackJson TEXT,
+        verifiedBy TEXT,
+        verifiedAt TEXT,
+        rejectionReason TEXT,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+    )`);
+
+    // 15. One-Time Verification & Password Reset Codes (Hashed SHA-256)
+    db.run(`CREATE TABLE IF NOT EXISTS otp_codes (
+        id TEXT PRIMARY KEY,
+        userId TEXT,
+        email TEXT NOT NULL,
+        purpose TEXT NOT NULL,
+        codeHash TEXT NOT NULL,
+        attempts INTEGER DEFAULT 0,
+        expiresAt TEXT NOT NULL,
+        usedAt TEXT,
+        createdAt TEXT NOT NULL
+    )`);
+
+    // 16. Official Outbound Email Audit Log
+    db.run(`CREATE TABLE IF NOT EXISTS email_logs (
+        id TEXT PRIMARY KEY,
+        recipient TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        purpose TEXT NOT NULL,
+        status TEXT NOT NULL,
+        errorMessage TEXT,
+        createdAt TEXT NOT NULL
+    )`);
+
+    // 17. Immutable Administrative & Security Audit Trail
+    db.run(`CREATE TABLE IF NOT EXISTS audit_logs (
+        id TEXT PRIMARY KEY,
+        actorId TEXT NOT NULL,
+        actorRole TEXT NOT NULL,
+        action TEXT NOT NULL,
+        entityType TEXT NOT NULL,
+        entityId TEXT,
+        summary TEXT,
+        metadataJson TEXT,
+        ip TEXT,
+        createdAt TEXT NOT NULL
+    )`);
+
+    // 18. Automated Hot Backups & Disaster Recovery Drill Ledger
+    db.run(`CREATE TABLE IF NOT EXISTS backup_runs (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL DEFAULT 'hot_backup',
+        engine TEXT NOT NULL,
+        fileName TEXT,
+        filePath TEXT,
+        bytes INTEGER DEFAULT 0,
+        sha256 TEXT,
+        encrypted INTEGER DEFAULT 1,
+        integrityStatus TEXT DEFAULT 'verified',
+        status TEXT NOT NULL DEFAULT 'success',
+        durationMs INTEGER DEFAULT 0,
+        triggeredBy TEXT,
+        notes TEXT,
+        createdAt TEXT NOT NULL
+    )`);
+
     // Indexes for high performance & geospatial queries
     db.run(`CREATE INDEX IF NOT EXISTS idx_payouts_bookingId ON payouts(bookingId)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_payouts_ownerId ON payouts(ownerId)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_payments_bookingId ON payments(bookingId)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_payments_customerId ON payments(customerId)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status)`);
+    db.run(`DROP INDEX IF EXISTS idx_payments_provider_trxid`);
+    db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_provider_trxid ON payments(provider, transactionId) WHERE transactionId IS NOT NULL AND status <> 'rejected'`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_audit_logs_createdAt ON audit_logs(createdAt DESC)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entityType, entityId)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_backup_runs_createdAt ON backup_runs(createdAt DESC)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_otp_email_purpose ON otp_codes(email, purpose, createdAt DESC)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_email_logs_recipient ON email_logs(recipient, createdAt DESC)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_partner_subs_ownerId ON partner_subscriptions(ownerId)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_staff_email ON staff_members(email)`);
 
@@ -386,20 +513,61 @@ db.serialize(() => {
     db.run(`CREATE INDEX IF NOT EXISTS idx_booking_assignments_ownerId ON booking_assignments(ownerId)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_sms_logs_createdAt ON sms_logs(createdAt)`);
 
-    // Seed initial active drivers if table is fresh
-    db.get('SELECT COUNT(*) as count FROM drivers', (err, row) => {
-        if (!err && (!row || row.count === 0)) {
-            const seedDrivers = [
-                ['drv-001', 'Kamal Hossain', '+880 1711 223344', 'DL-DH-44821', '19882694580001', 'Toyota Axio', 'available', 4.9, 142, new Date().toISOString()],
-                ['drv-002', 'Rafiq Islam', '+880 1822 334455', 'DL-DH-55912', '19852694580002', 'Toyota Premio', 'available', 4.8, 98, new Date().toISOString()],
-                ['drv-003', 'Sultan Mahmud', '+880 1933 445566', 'DL-DH-66723', '19902694580003', 'Toyota Noah', 'available', 5.0, 215, new Date().toISOString()],
-                ['drv-004', 'Abdul Gafur', '+880 1644 556677', 'DL-DH-77834', '19872694580004', 'Toyota HiAce', 'available', 4.9, 87, new Date().toISOString()]
-            ];
-            const stmt = db.prepare('INSERT INTO drivers (id, name, phone, licenseNumber, nidNumber, vehicleAssigned, status, rating, totalTrips, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-            seedDrivers.forEach(d => stmt.run(d));
-            stmt.finalize();
-        }
-    });
+    // 19. Admin-Managed Vouchers & Redemptions
+    db.run(`CREATE TABLE IF NOT EXISTS vouchers (
+        id TEXT PRIMARY KEY,
+        code TEXT UNIQUE NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        badgeText TEXT,
+        discountType TEXT NOT NULL DEFAULT 'flat',
+        discountValue REAL NOT NULL DEFAULT 0,
+        maxDiscount REAL DEFAULT 0,
+        minFare REAL DEFAULT 0,
+        applicableServices TEXT DEFAULT 'all',
+        firstRideOnly INTEGER DEFAULT 0,
+        usageLimitTotal INTEGER DEFAULT 0,
+        usageLimitPerUser INTEGER DEFAULT 0,
+        usedCount INTEGER DEFAULT 0,
+        startsAt TEXT,
+        expiresAt TEXT,
+        isActive INTEGER DEFAULT 1,
+        isPublicInHub INTEGER DEFAULT 1,
+        createdBy TEXT,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT
+    )`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_vouchers_code ON vouchers(code)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_vouchers_active ON vouchers(isActive)`);
+
+    db.run(`CREATE TABLE IF NOT EXISTS voucher_redemptions (
+        id TEXT PRIMARY KEY,
+        voucherId TEXT NOT NULL,
+        code TEXT NOT NULL,
+        userId TEXT,
+        bookingId TEXT,
+        discountAmount REAL DEFAULT 0,
+        createdAt TEXT NOT NULL
+    )`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_voucher_redemptions_vid ON voucher_redemptions(voucherId)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_voucher_redemptions_user ON voucher_redemptions(userId)`);
+
+    // Seed initial active drivers ONLY outside production so live fleet stays authentic
+    if (process.env.NODE_ENV !== 'production') {
+        db.get('SELECT COUNT(*) as count FROM drivers', (err, row) => {
+            if (!err && (!row || row.count === 0)) {
+                const seedDrivers = [
+                    ['drv-001', 'Kamal Hossain', '+880 1711 223344', 'DL-DH-44821', '19882694580001', 'Toyota Axio', 'available', 4.9, 142, new Date().toISOString()],
+                    ['drv-002', 'Rafiq Islam', '+880 1822 334455', 'DL-DH-55912', '19852694580002', 'Toyota Premio', 'available', 4.8, 98, new Date().toISOString()],
+                    ['drv-003', 'Sultan Mahmud', '+880 1933 445566', 'DL-DH-66723', '19902694580003', 'Toyota Noah', 'available', 5.0, 215, new Date().toISOString()],
+                    ['drv-004', 'Abdul Gafur', '+880 1644 556677', 'DL-DH-77834', '19872694580004', 'Toyota HiAce', 'available', 4.9, 87, new Date().toISOString()]
+                ];
+                const stmt = db.prepare('INSERT INTO drivers (id, name, phone, licenseNumber, nidNumber, vehicleAssigned, status, rating, totalTrips, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+                seedDrivers.forEach(d => stmt.run(d));
+                stmt.finalize();
+            }
+        });
+    }
 });
 
 // Async helper extensions for clean repository architecture
@@ -442,10 +610,24 @@ db.transaction = async function(callback) {
     }
 };
 
+db.getDbPath = function() {
+    return dbPath;
+};
+
+db.checkpointAndClose = function() {
+    return new Promise((resolve) => {
+        db.run('PRAGMA wal_checkpoint(TRUNCATE);', () => {
+            db.close(() => resolve());
+        });
+    });
+};
+
 db.getPoolStats = function() {
     return {
         engine: 'SQLite-WAL',
         journalMode: 'WAL',
+        synchronous: process.env.NODE_ENV === 'production' ? 'FULL' : 'NORMAL',
+        dbPath,
         busyTimeoutMs: 10000,
         isConnected: true,
         concurrency: 'Multi-Reader-Single-Writer-NonBlocking'

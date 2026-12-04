@@ -1,0 +1,452 @@
+/* ==========================================================================
+   ROWNAA ADMIN — REFINED DARK OBSIDIAN + CORBEL DASHBOARD ENHANCEMENTS
+   Preserves the familiar 260px Sidebar, Top Header, and crisp Dark Contrast
+   while upgrading Typography, Bento KPIs, Micro-Charts, and the Dispatch Gauge.
+   ========================================================================== */
+
+body.corbel-admin {
+  --bg-base: #090a0d;
+  --bg-panel: #111318;
+  --bg-elevated: #171a21;
+  --bg-hover: #1e222b;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  --accent: #10b981;
+  --accent-dim: rgba(16, 185, 129, 0.12);
+  --accent-glow: rgba(16, 185, 129, 0.28);
+
+  --cb-ocean: #122334;
+  --cb-oc-1: #67e8f9;
+  --cb-c1: #10b981;
+  --cb-primary-soft: rgba(16, 185, 129, 0.14);
+  --cb-line: rgba(255, 255, 255, 0.08);
+  --cb-line-2: rgba(255, 255, 255, 0.16);
+  --cb-muted: #9aa3b2;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #a1a9b8;
+  --text-tertiary: #747d8c;
+  --text-muted: #9aa3b2;
+
+  --font-display: 'Urbanist', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Urbanist', 'Inter', system-ui, -apple-system, sans-serif;
+  --border-rad: 16px;
+
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+body.corbel-admin[data-palette="ocean"] {
+  --accent: #38bdf8;
+  --accent-dim: rgba(56, 189, 248, 0.12);
+  --accent-glow: rgba(56, 189, 248, 0.28);
+  --cb-ocean: #102a43;
+  --cb-oc-1: #7dd3fc;
+  --cb-c1: #38bdf8;
+  --cb-primary-soft: rgba(56, 189, 248, 0.14);
+}
+
+body.corbel-admin[data-palette="violet"] {
+  --accent: #a78bfa;
+  --accent-dim: rgba(167, 139, 250, 0.12);
+  --accent-glow: rgba(167, 139, 250, 0.28);
+  --cb-ocean: #1e1b3a;
+  --cb-oc-1: #c4b5fd;
+  --cb-c1: #a78bfa;
+  --cb-primary-soft: rgba(167, 139, 250, 0.14);
+}
+
+body.corbel-admin[data-palette="amber"] {
+  --accent: #f59e0b;
+  --accent-dim: rgba(245, 158, 11, 0.12);
+  --accent-glow: rgba(245, 158, 11, 0.28);
+  --cb-ocean: #231b12;
+  --cb-oc-1: #fcd34d;
+  --cb-c1: #f59e0b;
+  --cb-primary-soft: rgba(245, 158, 11, 0.14);
+}
+
+/* Sidebar Refinement */
+body.corbel-admin .sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-subtle);
+}
+
+body.corbel-admin .sidebar .nav-item {
+  border-radius: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color 0.16s, color 0.16s;
+}
+
+body.corbel-admin .sidebar .nav-item:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+body.corbel-admin .sidebar .nav-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+body.corbel-admin .sidebar .brand-icon {
+  color: var(--accent);
+}
+
+/* Top Header */
+body.corbel-admin .top-header {
+  background: rgba(9, 10, 13, 0.84);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+body.corbel-admin .ph-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+/* Live Status Pill in Overview Header */
+body.corbel-admin .cb-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #34d399;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+body.corbel-admin .cb-ping {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+body.corbel-admin .cb-ping::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid #10b981;
+  animation: cbPing 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@keyframes cbPing {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  80%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Upgraded Corbel-Inspired Dark KPI Bento Tiles */
+body.corbel-admin #pnl-dash .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+body.corbel-admin #pnl-dash .cb-tile {
+  background: var(--bg-panel) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 16px !important;
+  padding: 18px 20px 14px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s !important;
+}
+
+body.corbel-admin #pnl-dash .cb-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong) !important;
+}
+
+body.corbel-admin #pnl-dash .cb-tile-sky { border-top: 2px solid #38bdf8 !important; }
+body.corbel-admin #pnl-dash .cb-tile-mint { border-top: 2px solid #10b981 !important; }
+body.corbel-admin #pnl-dash .cb-tile-lemon { border-top: 2px solid #a78bfa !important; }
+body.corbel-admin #pnl-dash .cb-tile-coral { border-top: 2px solid #f59e0b !important; }
+
+body.corbel-admin #pnl-dash .cb-tile-sky .cb-tile-viz { color: #38bdf8; }
+body.corbel-admin #pnl-dash .cb-tile-mint .cb-tile-viz { color: #10b981; }
+body.corbel-admin #pnl-dash .cb-tile-lemon .cb-tile-viz { color: #a78bfa; }
+body.corbel-admin #pnl-dash .cb-tile-coral .cb-tile-viz { color: #f59e0b; }
+
+body.corbel-admin .cb-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+body.corbel-admin .cb-tile-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.corbel-admin .cb-tile .kpi-val {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 1.9vw, 28px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+body.corbel-admin .cb-tile .kpi-lbl {
+  font-size: 11.5px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+body.corbel-admin .cb-tile-viz {
+  width: 72px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+body.corbel-admin .cb-tile-foot {
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+body.corbel-admin .cb-tile:hover .cb-tile-foot {
+  color: var(--text-primary);
+}
+
+/* Corbel 12-Col Bento Analytics Row (Gauge + Trend Chart) */
+body.corbel-admin .cb-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+body.corbel-admin .cb-col-4 { grid-column: span 4; }
+body.corbel-admin .cb-col-5 { grid-column: span 5; }
+body.corbel-admin .cb-col-7 { grid-column: span 7; }
+body.corbel-admin .cb-col-8 { grid-column: span 8; }
+
+body.corbel-admin .cb-gauge-card {
+  background: linear-gradient(155deg, var(--cb-ocean) 0%, #101318 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+body.corbel-admin .cb-gauge-wrap {
+  position: relative;
+  max-width: 245px;
+  width: 100%;
+  margin: 8px auto 6px;
+}
+
+body.corbel-admin .cb-gauge-readout {
+  position: absolute;
+  inset: auto 0 2px;
+  text-align: center;
+}
+
+body.corbel-admin .cb-gauge-score {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+body.corbel-admin .cb-gauge-sub {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 2px;
+}
+
+body.corbel-admin .cb-gauge-insight {
+  margin-top: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+body.corbel-admin .cb-gauge-note {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.45;
+}
+
+body.corbel-admin .cb-gauge-link {
+  margin-top: auto;
+  padding-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding-left: 0;
+  color: var(--cb-oc-1);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+body.corbel-admin .chart-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Crisp Rounded Pills & Buttons */
+body.corbel-admin .btn {
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+body.corbel-admin .btn-primary,
+body.corbel-admin .btn-accent {
+  background: var(--accent);
+  color: #090a0d;
+  border-color: transparent;
+}
+
+body.corbel-admin .btn-primary:hover,
+body.corbel-admin .btn-accent:hover {
+  filter: brightness(1.06);
+}
+
+body.corbel-admin .admin-quick-hub {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin-bottom: 0 !important;
+}
+
+body.corbel-admin .admin-quick-hub > button {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  transition: transform 0.16s, border-color 0.16s;
+}
+
+body.corbel-admin .admin-quick-hub > button:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong) !important;
+}
+
+/* Accent Style Selector inside Profile Settings */
+body.corbel-admin .cb-appearance-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+body.corbel-admin .cb-pal-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.corbel-admin .cb-pal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.corbel-admin .cb-pal-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+body.corbel-admin .cb-pal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1180px) {
+  body.corbel-admin .cb-col-4 { grid-column: span 5; }
+  body.corbel-admin .cb-col-8 { grid-column: span 7; }
+}
+
+@media (max-width: 1024px) {
+  body.corbel-admin #pnl-dash .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  body.corbel-admin .cb-col-4,
+  body.corbel-admin .cb-col-5,
+  body.corbel-admin .cb-col-7,
+  body.corbel-admin .cb-col-8 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 768px) {
+  body.corbel-admin #pnl-dash .cb-tile-viz {
+    display: none;
+  }
+
+  body.corbel-admin .cb-pal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  body.corbel-admin .admin-quick-hub {
+    grid-template-columns: 1fr !important;
+  }
+}

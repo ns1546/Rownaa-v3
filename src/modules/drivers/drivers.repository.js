@@ -1,11 +1,27 @@
 const db = require('../../config/db');
 
 class DriversRepository {
-    async findAll(status) {
+    async findAll(status, scope = null) {
+        const clauses = [];
+        const params = [];
         if (status) {
-            return await db.queryAll('SELECT * FROM drivers WHERE status = ? ORDER BY createdAt DESC', [status]);
+            clauses.push('status = ?');
+            params.push(status);
         }
-        return await db.queryAll('SELECT * FROM drivers ORDER BY createdAt DESC', []);
+        if (scope && (scope.ownerId || scope.organizationId)) {
+            if (scope.ownerId && scope.organizationId) {
+                clauses.push('(ownerId = ? OR organizationId = ?)');
+                params.push(scope.ownerId, scope.organizationId);
+            } else if (scope.ownerId) {
+                clauses.push('ownerId = ?');
+                params.push(scope.ownerId);
+            } else {
+                clauses.push('organizationId = ?');
+                params.push(scope.organizationId);
+            }
+        }
+        const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+        return await db.queryAll(`SELECT * FROM drivers ${where} ORDER BY createdAt DESC`, params);
     }
 
     async findById(id) {
@@ -16,11 +32,15 @@ class DriversRepository {
         return await db.queryOne('SELECT * FROM drivers WHERE phone = ?', [phone]);
     }
 
-    async create({ id, name, phone, licenseNumber, nidNumber, vehicleAssigned, status = 'available', rating = 5.0, totalTrips = 0, createdAt }) {
+    async create({
+        id, name, phone, licenseNumber, nidNumber, vehicleAssigned,
+        status = 'available', rating = 5.0, totalTrips = 0, createdAt,
+        ownerId = null, organizationId = null, userId = null, approvalStatus = 'approved'
+    }) {
         await db.execute(
-            `INSERT INTO drivers (id, name, phone, licenseNumber, nidNumber, vehicleAssigned, status, rating, totalTrips, createdAt)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [id, name, phone, licenseNumber, nidNumber, vehicleAssigned, status, rating, totalTrips, createdAt]
+            `INSERT INTO drivers (id, name, phone, licenseNumber, nidNumber, vehicleAssigned, status, rating, totalTrips, createdAt, ownerId, organizationId, userId, approvalStatus)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [id, name, phone, licenseNumber, nidNumber, vehicleAssigned, status, rating, totalTrips, createdAt, ownerId, organizationId, userId, approvalStatus]
         );
         return await this.findById(id);
     }

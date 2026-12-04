@@ -88,10 +88,10 @@ async function renderPricingAdmin() {
       <tr>
         <td style="font-weight:600">${safeName}</td>
         <td><span class="badge" style="background:rgba(255,255,255,0.08);padding:4px 8px;border-radius:4px">${Number(c.seats) || 4} seats</span></td>
-        <td><input type="number" class="f-input" aria-label="${safeName} 4h Rate" data-cat="${safeId}" data-field="rate4h" value="${c.rate4h ?? 0}" style="width:100px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeName} 10h Rate" data-cat="${safeId}" data-field="rate10h" value="${c.rate10h ?? 0}" style="width:100px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeName} Extra Hour" data-cat="${safeId}" data-field="extraHour" value="${c.extraHour ?? 0}" style="width:100px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeName} Extra KM" data-cat="${safeId}" data-field="extraKm" value="${c.extraKm ?? 0}" style="width:100px"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeName} 4h Rate" data-cat="${safeId}" data-field="rate4h" value="${c.rate4h ?? 0}" style="min-width:100px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeName} 10h Rate" data-cat="${safeId}" data-field="rate10h" value="${c.rate10h ?? 0}" style="min-width:100px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeName} Extra Hour" data-cat="${safeId}" data-field="extraHour" value="${c.extraHour ?? 0}" style="min-width:96px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeName} Extra KM" data-cat="${safeId}" data-field="extraKm" value="${c.extraKm ?? 0}" style="min-width:96px;width:100%;"></td>
         <td><div class="toggle-switch ${c.active ? 'on' : ''}" data-toggle-hourly="${safeId}"></div></td>
       </tr>
     `;
@@ -110,8 +110,8 @@ async function renderPricingAdmin() {
       return `
       <tr>
         <td style="font-weight:600">${safeName}</td>
-        <td><input type="number" class="f-input" aria-label="${safeName} Base Fare" data-tier="${safeId}" data-field="baseFare" value="${t.baseFare ?? 0}" style="width:120px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeName} Per KM" data-tier="${safeId}" data-field="perKm" value="${t.perKm ?? 0}" style="width:100px"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeName} Base Fare" data-tier="${safeId}" data-field="baseFare" value="${t.baseFare ?? 0}" style="min-width:110px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeName} Per KM" data-tier="${safeId}" data-field="perKm" value="${t.perKm ?? 0}" style="min-width:96px;width:100%;"></td>
         <td><div class="toggle-switch ${t.active ? 'on' : ''}" data-toggle-tier="${safeId}"></div></td>
       </tr>
     `;
@@ -168,10 +168,10 @@ async function renderPricingAdmin() {
       return `
         <tr>
           <td style="font-weight:600">${catLabel}</td>
-          <td><input type="number" class="f-input" aria-label="${catLabel} 1-6 Days" data-cat="${safeCat}" data-idx="0" value="${vals[0] ?? 0}" style="width:120px"></td>
-          <td><input type="number" class="f-input" aria-label="${catLabel} 7-14 Days" data-cat="${safeCat}" data-idx="1" value="${vals[1] ?? 0}" style="width:120px"></td>
-          <td><input type="number" class="f-input" aria-label="${catLabel} 15-29 Days" data-cat="${safeCat}" data-idx="2" value="${vals[2] ?? 0}" style="width:120px"></td>
-          <td><input type="number" class="f-input" aria-label="${catLabel} 30+ Days" data-cat="${safeCat}" data-idx="3" value="${vals[3] ?? 0}" style="width:120px"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="${catLabel} 1-6 Days" data-cat="${safeCat}" data-idx="0" value="${vals[0] ?? 0}" style="min-width:110px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="${catLabel} 7-14 Days" data-cat="${safeCat}" data-idx="1" value="${vals[1] ?? 0}" style="min-width:110px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="${catLabel} 15-29 Days" data-cat="${safeCat}" data-idx="2" value="${vals[2] ?? 0}" style="min-width:110px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="${catLabel} 30+ Days" data-cat="${safeCat}" data-idx="3" value="${vals[3] ?? 0}" style="min-width:110px;width:100%;"></td>
         </tr>
       `;
     }).join('');
@@ -186,11 +186,11 @@ async function renderPricingAdmin() {
       return `
       <tr>
         <td style="font-weight:600;font-size:0.85rem">${safeZName}</td>
-        <td><input type="number" class="f-input" aria-label="${safeZName} Sedan Economy" data-zone="${safeZId}" data-cat="sedan_economy" value="${z.rates?.sedan_economy ?? 0}" style="width:90px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeZName} Sedan Standard" data-zone="${safeZId}" data-cat="sedan_standard" value="${z.rates?.sedan_standard ?? 0}" style="width:90px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeZName} Sedan Premium" data-zone="${safeZId}" data-cat="sedan_premium" value="${z.rates?.sedan_premium ?? 0}" style="width:90px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeZName} Noah" data-zone="${safeZId}" data-cat="noah" value="${z.rates?.noah ?? 0}" style="width:90px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeZName} HiAce" data-zone="${safeZId}" data-cat="hiace" value="${z.rates?.hiace ?? 0}" style="width:90px"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeZName} Sedan Economy" data-zone="${safeZId}" data-cat="sedan_economy" value="${z.rates?.sedan_economy ?? 0}" style="min-width:94px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeZName} Sedan Standard" data-zone="${safeZId}" data-cat="sedan_standard" value="${z.rates?.sedan_standard ?? 0}" style="min-width:94px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeZName} Sedan Premium" data-zone="${safeZId}" data-cat="sedan_premium" value="${z.rates?.sedan_premium ?? 0}" style="min-width:94px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeZName} Noah" data-zone="${safeZId}" data-cat="noah" value="${z.rates?.noah ?? 0}" style="min-width:94px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeZName} HiAce" data-zone="${safeZId}" data-cat="hiace" value="${z.rates?.hiace ?? 0}" style="min-width:94px;width:100%;"></td>
       </tr>
     `;
     }).join('');
@@ -234,13 +234,13 @@ async function renderPricingAdmin() {
       const safeRName = _escPricingHtml(r.name);
       return `
       <tr>
-        <td><input type="text" class="f-input" aria-label="Tour Route Name" data-route="${safeRId}" data-field="name" value="${safeRName}" style="min-width:220px"></td>
-        <td><input type="number" class="f-input" aria-label="Tour Days" data-route="${safeRId}" data-field="days" value="${r.days ?? 1}" style="width:70px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeRName} Sedan Economy" data-route="${safeRId}" data-cat="sedan_economy" value="${r.rates?.sedan_economy ?? 0}" style="width:90px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeRName} Sedan Standard" data-route="${safeRId}" data-cat="sedan_standard" value="${r.rates?.sedan_standard ?? 0}" style="width:90px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeRName} Sedan Premium" data-route="${safeRId}" data-cat="sedan_premium" value="${r.rates?.sedan_premium ?? 0}" style="width:90px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeRName} Noah" data-route="${safeRId}" data-cat="noah" value="${r.rates?.noah ?? 0}" style="width:90px"></td>
-        <td><input type="number" class="f-input" aria-label="${safeRName} HiAce" data-route="${safeRId}" data-cat="hiace" value="${r.rates?.hiace ?? 0}" style="width:90px"></td>
+        <td><input type="text" class="f-input pricing-cell-input" aria-label="Tour Route Name" data-route="${safeRId}" data-field="name" value="${safeRName}" style="min-width:200px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="Tour Days" data-route="${safeRId}" data-field="days" value="${r.days ?? 1}" style="min-width:78px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeRName} Sedan Economy" data-route="${safeRId}" data-cat="sedan_economy" value="${r.rates?.sedan_economy ?? 0}" style="min-width:96px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeRName} Sedan Standard" data-route="${safeRId}" data-cat="sedan_standard" value="${r.rates?.sedan_standard ?? 0}" style="min-width:96px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeRName} Sedan Premium" data-route="${safeRId}" data-cat="sedan_premium" value="${r.rates?.sedan_premium ?? 0}" style="min-width:96px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeRName} Noah" data-route="${safeRId}" data-cat="noah" value="${r.rates?.noah ?? 0}" style="min-width:96px;width:100%;"></td>
+        <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeRName} HiAce" data-route="${safeRId}" data-cat="hiace" value="${r.rates?.hiace ?? 0}" style="min-width:96px;width:100%;"></td>
       </tr>
     `;
     }).join('');
@@ -266,8 +266,8 @@ function renderAmbulanceAdmin(config) {
             ${safeName}
             <div style="font-size:0.72rem;color:var(--text-tertiary,#888);font-weight:400;">ID: ${safeId}</div>
           </td>
-          <td><input type="number" class="f-input" aria-label="${safeName} Base Fare" data-amb-id="${safeId}" data-field="baseFare" value="${c.baseFare ?? 0}" style="width:120px"></td>
-          <td><input type="number" class="f-input" aria-label="${safeName} Per KM Rate" data-amb-id="${safeId}" data-field="perKm" value="${c.perKm ?? 0}" style="width:110px"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeName} Base Fare" data-amb-id="${safeId}" data-field="baseFare" value="${c.baseFare ?? 0}" style="min-width:110px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="${safeName} Per KM Rate" data-amb-id="${safeId}" data-field="perKm" value="${c.perKm ?? 0}" style="min-width:100px;width:100%;"></td>
           <td>
             <button type="button" role="switch" aria-checked="${isActive}" aria-label="Toggle ${safeName}" class="toggle-switch ${isActive ? 'on' : ''}" data-toggle-amb="${safeId}"></button>
           </td>
@@ -341,8 +341,8 @@ function renderEventWeddingAdmin(config) {
       return `
         <tr>
           <td style="font-weight:600">${safeName}</td>
-          <td><input type="number" class="f-input" aria-label="Groom ${safeName} Base Fare" data-ew-section="groomInsideDhaka" data-tier="${safeId}" data-field="baseFare" value="${t.baseFare ?? 0}" style="width:120px"></td>
-          <td><input type="number" class="f-input" aria-label="Groom ${safeName} Per KM" data-ew-section="groomInsideDhaka" data-tier="${safeId}" data-field="perKm" value="${t.perKm ?? 0}" style="width:100px"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="Groom ${safeName} Base Fare" data-ew-section="groomInsideDhaka" data-tier="${safeId}" data-field="baseFare" value="${t.baseFare ?? 0}" style="min-width:110px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="Groom ${safeName} Per KM" data-ew-section="groomInsideDhaka" data-tier="${safeId}" data-field="perKm" value="${t.perKm ?? 0}" style="min-width:96px;width:100%;"></td>
           <td><button type="button" role="switch" aria-checked="${isActive}" aria-label="Toggle Groom ${safeName}" class="toggle-switch ${isActive ? 'on' : ''}" data-toggle-ew-section="groomInsideDhaka" data-toggle-ew-id="${safeId}"></button></td>
         </tr>
       `;
@@ -364,8 +364,8 @@ function renderEventWeddingAdmin(config) {
       return `
         <tr>
           <td style="font-weight:600">${safeName}</td>
-          <td><input type="number" class="f-input" aria-label="Guest ${safeName} Base Fare" data-ew-section="guestInsideDhaka" data-tier="${safeId}" data-field="baseFare" value="${t.baseFare ?? 0}" style="width:120px"></td>
-          <td><input type="number" class="f-input" aria-label="Guest ${safeName} Per KM" data-ew-section="guestInsideDhaka" data-tier="${safeId}" data-field="perKm" value="${t.perKm ?? 0}" style="width:100px"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="Guest ${safeName} Base Fare" data-ew-section="guestInsideDhaka" data-tier="${safeId}" data-field="baseFare" value="${t.baseFare ?? 0}" style="min-width:110px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="Guest ${safeName} Per KM" data-ew-section="guestInsideDhaka" data-tier="${safeId}" data-field="perKm" value="${t.perKm ?? 0}" style="min-width:96px;width:100%;"></td>
           <td><button type="button" role="switch" aria-checked="${isActive}" aria-label="Toggle Guest ${safeName}" class="toggle-switch ${isActive ? 'on' : ''}" data-toggle-ew-section="guestInsideDhaka" data-toggle-ew-id="${safeId}"></button></td>
         </tr>
       `;
@@ -409,10 +409,11 @@ function renderEventWeddingAdmin(config) {
       return `
         <tr>
           <td style="font-weight:600">${safeName}</td>
-          <td><input type="number" class="f-input" aria-label="Event ${safeName} 4h Rate" data-ew-section="eventInsideDhakaHourly" data-cat="${safeId}" data-field="rate4h" value="${c.rate4h ?? 0}" style="width:100px"></td>
-          <td><input type="number" class="f-input" aria-label="Event ${safeName} 10h Rate" data-ew-section="eventInsideDhakaHourly" data-cat="${safeId}" data-field="rate10h" value="${c.rate10h ?? 0}" style="width:100px"></td>
-          <td><input type="number" class="f-input" aria-label="Event ${safeName} Extra Hour" data-ew-section="eventInsideDhakaHourly" data-cat="${safeId}" data-field="extraHour" value="${c.extraHour ?? 0}" style="width:100px"></td>
-          <td><input type="number" class="f-input" aria-label="Event ${safeName} Extra KM" data-ew-section="eventInsideDhakaHourly" data-cat="${safeId}" data-field="extraKm" value="${c.extraKm ?? 0}" style="width:100px"></td>
+          <td><span class="badge" style="background:rgba(255,255,255,0.08);padding:4px 8px;border-radius:4px">${Number(c.seats) || 4} seats</span></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="Event ${safeName} 4h Rate" data-ew-section="eventInsideDhakaHourly" data-cat="${safeId}" data-field="rate4h" value="${c.rate4h ?? 0}" style="min-width:100px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="Event ${safeName} 10h Rate" data-ew-section="eventInsideDhakaHourly" data-cat="${safeId}" data-field="rate10h" value="${c.rate10h ?? 0}" style="min-width:100px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="Event ${safeName} Extra Hour" data-ew-section="eventInsideDhakaHourly" data-cat="${safeId}" data-field="extraHour" value="${c.extraHour ?? 0}" style="min-width:96px;width:100%;"></td>
+          <td><input type="number" class="f-input pricing-cell-input" aria-label="Event ${safeName} Extra KM" data-ew-section="eventInsideDhakaHourly" data-cat="${safeId}" data-field="extraKm" value="${c.extraKm ?? 0}" style="min-width:96px;width:100%;"></td>
           <td><button type="button" role="switch" aria-checked="${isActive}" aria-label="Toggle Event ${safeName}" class="toggle-switch ${isActive ? 'on' : ''}" data-toggle-ew-section="eventInsideDhakaHourly" data-toggle-ew-id="${safeId}"></button></td>
         </tr>
       `;
@@ -481,36 +482,64 @@ function _syncOrRenderEwDistanceGlobals(prefix, cfg, tbodyId) {
   }
 }
 
+async function _commitPricingSave(config, successMsg) {
+  const saved = await savePricingConfig(config);
+  if (!saved) {
+    alert(window.lastPricingSaveError || 'Failed to save pricing configuration to server.');
+    return false;
+  }
+  if (successMsg) alert(successMsg);
+  return true;
+}
+
 async function toggleCat(type, id, el) {
   const config = await getPricingConfig();
+  let cat = null;
   if (type === 'hourly' && config.hourly?.categories) {
-    const cat = config.hourly.categories.find(c => c.id === id);
+    cat = config.hourly.categories.find(c => c.id === id);
     if (cat) cat.active = !cat.active;
   }
-  await savePricingConfig(config);
-  if (el) el.classList.toggle('on');
+  const saved = await savePricingConfig(config);
+  if (!saved) {
+    if (cat) cat.active = !cat.active;
+    alert(window.lastPricingSaveError || 'Failed to update category state.');
+    return;
+  }
+  if (el && cat) el.classList.toggle('on', Boolean(cat.active));
 }
 
 async function toggleTier(id, el) {
   const config = await getPricingConfig();
+  let tier = null;
   if (config.intercity?.tiers) {
-    const tier = config.intercity.tiers.find(t => t.id === id);
+    tier = config.intercity.tiers.find(t => t.id === id);
     if (tier) tier.active = !tier.active;
   }
-  await savePricingConfig(config);
-  if (el) el.classList.toggle('on');
+  const saved = await savePricingConfig(config);
+  if (!saved) {
+    if (tier) tier.active = !tier.active;
+    alert(window.lastPricingSaveError || 'Failed to update tier state.');
+    return;
+  }
+  if (el && tier) el.classList.toggle('on', Boolean(tier.active));
 }
 
 async function toggleAmbulanceCategory(id, el) {
   const config = _ensureAdminDefaults(await getPricingConfig());
   const cat = config.ambulance.categories.find(c => c.id === id);
   if (cat) {
-    cat.active = cat.active === false;
+    const prev = cat.active !== false;
+    cat.active = !prev;
+    const saved = await savePricingConfig(config);
+    if (!saved) {
+      cat.active = prev;
+      alert(window.lastPricingSaveError || 'Failed to update ambulance category.');
+      return;
+    }
     if (el) {
       el.classList.toggle('on', cat.active);
       el.setAttribute('aria-checked', String(cat.active));
     }
-    await savePricingConfig(config);
   }
 }
 
@@ -553,11 +582,12 @@ async function addAmbulanceCategory() {
     defaultEquipment: []
   });
 
-  await savePricingConfig(config);
-  if (nameInp) nameInp.value = '';
-  if (baseInp) baseInp.value = '';
-  if (perKmInp) perKmInp.value = '';
-  renderPricingAdmin();
+  if (await _commitPricingSave(config)) {
+    if (nameInp) nameInp.value = '';
+    if (baseInp) baseInp.value = '';
+    if (perKmInp) perKmInp.value = '';
+    renderPricingAdmin();
+  }
 }
 
 async function saveAmbulanceRates() {
@@ -568,8 +598,7 @@ async function saveAmbulanceRates() {
       cat[inp.dataset.field] = Math.max(0, _numOrDefault(inp.value, cat[inp.dataset.field] ?? 0));
     }
   });
-  await savePricingConfig(config);
-  alert('Ambulance Rates Saved Successfully!');
+  await _commitPricingSave(config, 'Ambulance Rates Saved Successfully!');
 }
 
 async function toggleEwTier(sectionKey, id, el) {
@@ -578,12 +607,18 @@ async function toggleEwTier(sectionKey, id, el) {
   const list = section?.tiers || section?.categories || [];
   const item = list.find(x => x.id === id);
   if (item) {
-    item.active = item.active === false;
+    const prev = item.active !== false;
+    item.active = !prev;
+    const saved = await savePricingConfig(config);
+    if (!saved) {
+      item.active = prev;
+      alert(window.lastPricingSaveError || 'Failed to update tier status.');
+      return;
+    }
     if (el) {
       el.classList.toggle('on', item.active);
       el.setAttribute('aria-checked', String(item.active));
     }
-    await savePricingConfig(config);
   }
 }
 
@@ -653,8 +688,7 @@ async function saveEventWeddingRates() {
     }
   });
 
-  await savePricingConfig(config);
-  alert('Event & Wedding Rates Saved Successfully!');
+  await _commitPricingSave(config, 'Event & Wedding Rates Saved Successfully!');
 }
 
 async function saveHourlyRates() {
@@ -671,8 +705,7 @@ async function saveHourlyRates() {
     config.hourly.includedDistance = Math.max(0, _numOrDefault(distInput.value, config.hourly.includedDistance ?? 40));
   }
 
-  await savePricingConfig(config);
-  alert('Hourly Rental Rates & Included Distance Saved Successfully!');
+  await _commitPricingSave(config, 'Hourly Rental Rates & Included Distance Saved Successfully!');
 }
 
 async function saveIntercityRates() {
@@ -689,8 +722,7 @@ async function saveIntercityRates() {
   config.intercity.maxSameDayDistance = Math.max(0, _numOrDefault(document.getElementById('ic-maxdist')?.value, config.intercity.maxSameDayDistance ?? 250));
   config.intercity.dailyWaitingCharge = Math.max(0, _numOrDefault(document.getElementById('ic-wait')?.value, config.intercity.dailyWaitingCharge ?? 2000));
 
-  await savePricingConfig(config);
-  alert('Intercity Rates & Variables Saved Successfully!');
+  await _commitPricingSave(config, 'Intercity Rates & Variables Saved Successfully!');
 }
 
 async function saveCorporateRates() {
@@ -705,8 +737,7 @@ async function saveCorporateRates() {
 
   config.corporate.maxBookingDays = Math.max(1, _intOrDefault(document.getElementById('corp-max-days')?.value, config.corporate.maxBookingDays ?? 30));
 
-  await savePricingConfig(config);
-  alert('Corporate Fixed Daily Rates Saved Successfully!');
+  await _commitPricingSave(config, 'Corporate Fixed Daily Rates Saved Successfully!');
 }
 
 async function saveAirportRates() {
@@ -725,8 +756,7 @@ async function saveAirportRates() {
   config.airport.roundTripSurcharge = Math.max(0, _numOrDefault(document.getElementById('air-round')?.value, config.airport.roundTripSurcharge ?? 500));
   config.airport.lateNightSurcharge = Math.max(0, _numOrDefault(document.getElementById('air-late')?.value, config.airport.lateNightSurcharge ?? 300));
 
-  await savePricingConfig(config);
-  alert('Airport Transfer 8-Zone Grid & Surcharges Saved Successfully!');
+  await _commitPricingSave(config, 'Airport Transfer 8-Zone Grid & Surcharges Saved Successfully!');
 }
 
 async function saveTourRates() {
@@ -745,8 +775,7 @@ async function saveTourRates() {
       }
     }
   });
-  await savePricingConfig(config);
-  alert('Travel & Tour Packages Saved Successfully!');
+  await _commitPricingSave(config, 'Travel & Tour Packages Saved Successfully!');
 }
 
 async function addTourRoute() {
@@ -758,8 +787,9 @@ async function addTourRoute() {
     days: 2,
     rates: { sedan_economy: 12000, sedan_standard: 14000, sedan_premium: 16000, noah: 18000, hiace: 20000 }
   });
-  await savePricingConfig(config);
-  renderPricingAdmin();
+  if (await _commitPricingSave(config)) {
+    renderPricingAdmin();
+  }
 }
 
 window.switchPricingTab = switchPricingTab;

@@ -10,8 +10,9 @@ class TelemetryService {
         const mem = process.memoryUsage();
         const toMB = (bytes) => (bytes / 1024 / 1024).toFixed(2);
 
-        // Fetch pool stats from active database engine
-        const dbStats = db.getPoolStats ? db.getPoolStats() : { engine: 'SQLite-WAL', isConnected: true };
+        // Fetch pool stats from active database engine (redact internal filesystem dbPath from telemetry output)
+        const rawDbStats = db.getPoolStats ? db.getPoolStats() : { engine: 'SQLite-WAL', isConnected: true };
+        const { dbPath: _omittedDbPath, ...dbStats } = rawDbStats;
 
         // Fetch cache stats
         const cacheStats = cache.getStats ? cache.getStats() : { backend: 'memory-lru' };
@@ -35,8 +36,8 @@ class TelemetryService {
             architecture: 'Uber/Pathao Enterprise Grade Ride-Hailing & Fleet Backend',
             database: {
                 ...dbStats,
-                highAvailability: true,
-                walMode: true,
+                highAvailability: db.isPostgres ? db.isPostgres() : false,
+                walMode: !(db.isPostgres && db.isPostgres()),
                 dualEngineSupport: ['PostgreSQL Pool', 'SQLite-WAL']
             },
             caching: {

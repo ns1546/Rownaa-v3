@@ -18,6 +18,33 @@ function formatJoinedRow(row) {
     };
 }
 
+function appendCustomerFilter(customerFilter, alias = '') {
+    if (!customerFilter) return null;
+    const prefix = alias ? `${alias}.` : '';
+    if (typeof customerFilter === 'string') {
+        return { sql: `${prefix}customerId = ?`, params: [customerFilter] };
+    }
+    if (typeof customerFilter === 'object') {
+        const clauses = [];
+        const params = [];
+        if (customerFilter.id) {
+            clauses.push(`${prefix}customerId = ?`);
+            params.push(customerFilter.id);
+        }
+        const phones = Array.isArray(customerFilter.phones)
+            ? [...new Set(customerFilter.phones.map(p => String(p || '').trim()).filter(Boolean))]
+            : [];
+        if (phones.length > 0) {
+            const ph = phones.map(() => '?').join(', ');
+            clauses.push(`(${prefix}customerPhone IS NOT NULL AND ${prefix}customerPhone <> '' AND ${prefix}customerPhone IN (${ph}))`);
+            params.push(...phones);
+        }
+        if (clauses.length === 0) return null;
+        return { sql: `(${clauses.join(' OR ')})`, params };
+    }
+    return null;
+}
+
 class BookingsRepository {
     async findAssignmentsByBookingIds(bookingIds, tx = null) {
         if (!bookingIds || bookingIds.length === 0) return new Map();
@@ -73,9 +100,10 @@ class BookingsRepository {
             sql += ' AND (b.id LIKE ? OR b.customerName LIKE ? OR b.customerPhone LIKE ? OR b.vehicle LIKE ? OR b.service LIKE ? OR b.pickupLocation LIKE ? OR b.dropoffLocation LIKE ?)';
             params.push(q, q, q, q, q, q, q);
         }
-        if (customerId) {
-            sql += ' AND b.customerId = ?';
-            params.push(customerId);
+        const custClause = appendCustomerFilter(customerId, 'b');
+        if (custClause) {
+            sql += ` AND ${custClause.sql}`;
+            params.push(...custClause.params);
         }
         if (ownerId) {
             sql += ' AND (b.ownerId = ? OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = b.id AND ba.ownerId = ?))';
@@ -114,9 +142,10 @@ class BookingsRepository {
             sql += ' AND (id LIKE ? OR customerName LIKE ? OR customerPhone LIKE ? OR vehicle LIKE ? OR service LIKE ? OR pickupLocation LIKE ? OR dropoffLocation LIKE ?)';
             params.push(q, q, q, q, q, q, q);
         }
-        if (customerId) {
-            sql += ' AND customerId = ?';
-            params.push(customerId);
+        const custClause = appendCustomerFilter(customerId, '');
+        if (custClause) {
+            sql += ` AND ${custClause.sql}`;
+            params.push(...custClause.params);
         }
         if (ownerId) {
             sql += ' AND (ownerId = ? OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = bookings.id AND ba.ownerId = ?))';
@@ -176,8 +205,9 @@ class BookingsRepository {
                 serviceType, subType, vehicleId, driverId, organizationId, isReplacementDriver,
                 isInsideDhaka, totalCars, approximateGuestCount, quoteStatus,
                 carFare, decorationTier, decorationCharge, advancePercent, advanceAmount,
-                driverBalance, customerTotalPrice, linkedBookingId, ambulanceCategoryId, metadataJson
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                driverBalance, customerTotalPrice, linkedBookingId, ambulanceCategoryId, metadataJson,
+                paymentMethod, transactionRef, paymentStatus, paymentMode
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 booking.id,
                 booking.service,
@@ -218,7 +248,11 @@ class BookingsRepository {
                 booking.customerTotalPrice !== undefined ? booking.customerTotalPrice : null,
                 booking.linkedBookingId || null,
                 booking.ambulanceCategoryId || null,
-                booking.metadataJson || null
+                booking.metadataJson || null,
+                booking.paymentMethod || null,
+                booking.transactionRef || null,
+                booking.paymentStatus || 'unpaid',
+                booking.paymentMode || null
             ]
         );
         return this.findById(booking.id, tx);
@@ -281,7 +315,8 @@ class BookingsRepository {
             'status', 'vehicle', 'vehicleId', 'driverId', 'driverName', 'driverPhone',
             'organizationId', 'ownerId', 'isReplacementDriver', 'quoteStatus',
             'carFare', 'decorationTier', 'decorationCharge', 'advancePercent',
-            'advanceAmount', 'driverBalance', 'customerTotalPrice', 'price', 'metadataJson'
+            'advanceAmount', 'driverBalance', 'customerTotalPrice', 'price', 'metadataJson',
+            'paymentMethod', 'transactionRef', 'paymentStatus', 'paymentMode'
         ];
         const fields = [];
         const values = [];

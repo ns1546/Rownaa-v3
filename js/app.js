@@ -20,8 +20,9 @@ function populateHomeAmbulanceCategories() {
     sel.innerHTML = '<option value="">No active ambulance categories</option>';
     return;
   }
+  const escOpt = (s) => String(s ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c] || c));
   const prevVal = sel.value;
-  sel.innerHTML = activeCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  sel.innerHTML = activeCats.map(c => `<option value="${escOpt(c.id)}">${escOpt(c.name)}</option>`).join('');
   if (prevVal && activeCats.some(c => c.id === prevVal)) {
     sel.value = prevVal;
   }
@@ -33,7 +34,7 @@ window.addEventListener('pricingUpdated', populateHomeAmbulanceCategories);
 function initNav() {
   const nav = document.getElementById('site-nav');
   if (!nav) return;
-  
+
   const burger = document.getElementById('nav-burger');
   const navCenter = document.getElementById('nav-center');
   if (burger && navCenter) {
@@ -53,11 +54,11 @@ function initNav() {
   let lastScroll = 0;
   window.addEventListener('scroll', () => {
     const currentScroll = window.pageYOffset;
-    
+
     // Background blur
     if (currentScroll > 50) nav.classList.add('scrolled');
     else nav.classList.remove('scrolled');
-    
+
     // Hide/show on scroll direction
     if (currentScroll > lastScroll && currentScroll > 200) {
       nav.classList.add('hidden');
@@ -72,13 +73,13 @@ function initNav() {
 function initParallax() {
   const img = document.getElementById('hero-parallax-img');
   const hdLines = document.querySelectorAll('.hd-line');
-  
+
   window.addEventListener('scroll', () => {
     const scrollY = window.pageYOffset;
     if (scrollY > window.innerHeight) return; // Stop calculating if out of view
-    
+
     if (img) img.style.transform = `translateY(${scrollY * 0.4}px)`;
-    
+
     hdLines.forEach(line => {
       const speed = parseFloat(line.dataset.speed || 0.1);
       line.style.transform = `translateY(${scrollY * speed}px)`;
@@ -88,24 +89,54 @@ function initParallax() {
 
 // --- REVEAL ON SCROLL ---
 function initReveal() {
-  const reveals = document.querySelectorAll('[data-reveal]');
-  
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('revealed');
-        observer.unobserve(entry.target);
+  const reveals = Array.from(document.querySelectorAll('[data-reveal]'));
+  if (!reveals.length) return;
+
+  const revealVisibleNow = () => {
+    const cutoff = window.innerHeight + 140;
+    for (let i = 0; i < reveals.length; i++) {
+      const el = reveals[i];
+      if (el.classList.contains('revealed')) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= cutoff) {
+        el.classList.add('revealed');
       }
+    }
+  };
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.01, rootMargin: '140px 0px 140px 0px' });
+
+    reveals.forEach(el => observer.observe(el));
+  } else {
+    reveals.forEach(el => el.classList.add('revealed'));
+  }
+
+  revealVisibleNow();
+  let revealTick = false;
+  const scheduleRevealSweep = () => {
+    if (revealTick) return;
+    revealTick = true;
+    requestAnimationFrame(() => {
+      revealTick = false;
+      revealVisibleNow();
     });
-  }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
-  
-  reveals.forEach(el => observer.observe(el));
+  };
+  window.addEventListener('scroll', scheduleRevealSweep, { passive: true });
+  window.addEventListener('load', revealVisibleNow, { passive: true });
 }
 
 // --- NUMBER ANIMATION ---
 function initNumbers() {
   const nums = document.querySelectorAll('.tsp-num');
-  
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -114,24 +145,24 @@ function initNumbers() {
         const isFloat = target % 1 !== 0;
         const duration = 2000;
         const start = performance.now();
-        
+
         function tick(now) {
           const progress = Math.min((now - start) / duration, 1);
           const ease = 1 - Math.pow(1 - progress, 4); // Quartic ease out
           const val = ease * target;
-          
+
           el.textContent = isFloat ? val.toFixed(1) : Math.floor(val);
-          
+
           if (progress < 1) requestAnimationFrame(tick);
           else el.textContent = target;
         }
-        
+
         requestAnimationFrame(tick);
         observer.unobserve(el);
       }
     });
   }, { threshold: 0.5 });
-  
+
   nums.forEach(num => observer.observe(num));
 }
 
@@ -139,13 +170,17 @@ function initNumbers() {
 function initBookingConsole() {
   const tabs = document.querySelectorAll('.bs-tab');
   const forms = document.querySelectorAll('.bs-form');
-  
+
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
+      tabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
       forms.forEach(f => f.classList.remove('active'));
-      
+
       tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
       const target = document.getElementById('bsf-' + tab.dataset.svc);
       if (target) target.classList.add('active');
     });
@@ -155,12 +190,12 @@ function initBookingConsole() {
 // --- COUNTERS & SEAT LOGIC ---
 const CAPS = { sedan: 4, suv: 6, microbus: 10, hiace: 12 };
 
-window.cnt = function(id, delta) {
+window.cnt = function (id, delta) {
   const el = document.getElementById(id);
   if (!el) return;
   let val = Math.max(1, Math.min(30, parseInt(el.textContent) + delta));
   el.textContent = val;
-  
+
   const map = { 'af-pax': 'airport', 'hf-pax': 'hourly', 'ic-pax': 'intercity', 'tf-pax': 'tour', 'cf-pax': 'corporate' };
   const svc = map[id];
   if (svc) updateSeats(svc, val);
@@ -170,18 +205,18 @@ function updateSeats(svc, pax) {
   const msg = document.getElementById('sm-' + svc);
   if (!msg) return;
   if (pax <= 4) { msg.classList.remove('show'); return; }
-  
+
   let rem = pax;
   let res = [];
-  if (rem > 6) { const c = Math.floor(rem / CAPS.hiace); if(c>0){ res.push(`${c}x Noah/Hiace`); rem -= c*CAPS.hiace; } }
+  if (rem > 6) { const c = Math.floor(rem / CAPS.hiace); if (c > 0) { res.push(`${c}x Noah/Hiace`); rem -= c * CAPS.hiace; } }
   if (rem > 4) { const c = Math.ceil(rem / CAPS.suv); res.push(`${c}x SUV`); rem = 0; }
   else if (rem > 0) { res.push(`1x Sedan`); rem = 0; }
-  
+
   msg.textContent = `Requires: ${res.join(' + ')}`;
   msg.classList.add('show');
 }
 
-window.goBook = function(svc) {
+window.goBook = function (svc) {
   let valid = true;
   const form = document.getElementById('bsf-' + svc);
   let loc = '';
@@ -288,7 +323,7 @@ window.goBook = function(svc) {
   }
 }
 
-window.selectSvc = function(svc) {
+window.selectSvc = function (svc) {
   const section = document.getElementById('booking-section');
   if (section) {
     const top = section.getBoundingClientRect().top + window.pageYOffset - 100;
@@ -320,7 +355,7 @@ function initCursorLight() {
   let mouseY = window.innerHeight / 2;
   let cursorX = mouseX;
   let cursorY = mouseY;
-  
+
   // Smooth follow using linear interpolation
   function loop() {
     cursorX += (mouseX - cursorX) * 0.15;
@@ -328,19 +363,19 @@ function initCursorLight() {
     cursor.style.transform = `translate(calc(${cursorX}px - 50%), calc(${cursorY}px - 50%))`;
     requestAnimationFrame(loop);
   }
-  
+
   window.addEventListener('mousemove', (e) => {
     mouseX = e.clientX;
     mouseY = e.clientY;
   });
-  
+
   loop();
 }
 
 // --- MAGNETIC HOVER PHYSICS ---
 function initMagneticElements() {
   const magnetics = document.querySelectorAll('.magnetic');
-  
+
   magnetics.forEach(btn => {
     btn.addEventListener('mousemove', (e) => {
       const rect = btn.getBoundingClientRect();
@@ -348,11 +383,11 @@ function initMagneticElements() {
       const w = rect.height / 2;
       const x = e.clientX - rect.left - h;
       const y = e.clientY - rect.top - w;
-      
+
       // Pull element towards mouse
       btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
     });
-    
+
     btn.addEventListener('mouseleave', () => {
       btn.style.transform = `translate(0px, 0px)`;
     });
@@ -362,26 +397,26 @@ function initMagneticElements() {
 // --- 3D TILT PHYSICS (For Owner Section) ---
 function init3DTilt() {
   const containers = document.querySelectorAll('.tilt-container');
-  
+
   containers.forEach(container => {
     const el = container.querySelector('.tilt-element');
-    if(!el) return;
-    
+    if (!el) return;
+
     container.addEventListener('mousemove', (e) => {
       const rect = container.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      
+
       // Calculate rotation based on mouse position relative to center
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
-      
+
       const rotateX = ((y - centerY) / centerY) * -10; // Max 10 deg tilt
       const rotateY = ((x - centerX) / centerX) * 10;
-      
+
       el.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
     });
-    
+
     container.addEventListener('mouseleave', () => {
       el.style.transform = `rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
     });
@@ -399,14 +434,15 @@ function initMaskReveals() {
       }
     });
   }, { threshold: 0.2, rootMargin: "0px" });
-  
+
   reveals.forEach(el => observer.observe(el));
 }
 
-// --- LIVE PLATFORM CMS SETTINGS SYNC (/api/settings) ---
+// --- LIVE PLATFORM CMS SETTINGS SYNC (/api/settings) & LIVE FLEET ---
 (function syncPublicPlatformSettings() {
   if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:') return;
-  document.addEventListener('DOMContentLoaded', async () => {
+
+  async function applySettingsSnapshot() {
     try {
       const res = await fetch('/api/settings');
       if (!res.ok) return;
@@ -415,20 +451,86 @@ function initMaskReveals() {
       if (!s) return;
       window.RownaaPlatformSettings = s;
 
-      // Apply disabled service toggles to storefront tabs if present
+      // Apply disabled service toggles to storefront tabs & suggestion links
       if (s.services) {
         const svcMap = {
           airport: '[data-svc="airport"]',
           hourly: '[data-svc="hourly"]',
-          ambulance: '[data-svc="ambulance"]',
-          event_wedding: '[data-svc="event_wedding"]'
+          intercity: '[data-svc="intercity"]',
+          tour: '[data-svc="tour"]',
+          event_wedding: '[data-svc="event"]',
+          event: '[data-svc="event"]',
+          corporate: '[data-svc="corporate"]',
+          ambulance: '[data-svc="ambulance"]'
         };
         Object.entries(svcMap).forEach(([key, sel]) => {
-          if (s.services[key] === false) {
-            document.querySelectorAll(sel).forEach(el => { el.style.display = 'none'; });
-          }
+          const isOn = s.services[key] !== false;
+          document.querySelectorAll(sel).forEach(el => { el.style.display = isOn ? '' : 'none'; });
+        });
+        const activeTab = document.querySelector('.bs-tab.active');
+        if (activeTab && activeTab.style.display === 'none') {
+          const firstVisible = Array.from(document.querySelectorAll('.bs-tab')).find(t => t.style.display !== 'none');
+          if (firstVisible) firstVisible.click();
+        }
+      }
+
+      if (s.identity && s.identity.supportEmail) {
+        document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+          a.setAttribute('href', `mailto:${s.identity.supportEmail}`);
         });
       }
-    } catch (_) {}
+    } catch (_) { }
+  }
+
+  async function hydrateHomepageFleet() {
+    const grid = document.getElementById('cyc-fleet-grid');
+    if (!grid) return;
+    try {
+      const res = await fetch('/api/inventory?limit=6&status=Available');
+      if (!res.ok) return;
+      const data = await res.json();
+      const cars = Array.isArray(data.vehicles) ? data.vehicles : (Array.isArray(data.data) ? data.data : []);
+      if (cars.length === 0) return;
+      const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      grid.innerHTML = cars.slice(0, 6).map(car => {
+        const nameLower = String(car.name || '').toLowerCase();
+        let fallbackImg = 'assets/real/toyota-axio.jpg';
+        if (nameLower.includes('noah') || nameLower.includes('voxy')) fallbackImg = 'assets/real/toyota-noah.jpg';
+        else if (nameLower.includes('hiace') || nameLower.includes('micro')) fallbackImg = 'assets/real/toyota-hiace.jpg';
+        else if (nameLower.includes('prado') || nameLower.includes('suv')) fallbackImg = 'assets/real/toyota-prado.jpg';
+        else if (nameLower.includes('premio') || nameLower.includes('allion')) fallbackImg = 'assets/real/toyota-premio.jpg';
+        const imgSrc = car.image && !String(car.image).includes('unsplash') ? car.image : fallbackImg;
+        const rate = Number(car.baseRate || car.price || 2800);
+        return `
+          <div class="cyc-card" data-cat="${esc(String(car.category || 'sedan').toLowerCase())}">
+            <div class="cyc-card-img-wrap">
+              <img src="${esc(imgSrc)}" alt="${esc(car.name)}" class="cyc-card-img" loading="lazy" onerror="this.onerror=null;this.src='${fallbackImg}'" />
+              <span class="cyc-badge-pill">${esc(car.category || 'Verified Fleet')}</span>
+            </div>
+            <div class="cyc-card-content">
+              <div class="cyc-card-head">
+                <h3 class="cyc-car-name">${esc(car.name)}</h3>
+                <div class="cyc-car-price">৳${rate.toLocaleString()} <span class="cyc-price-sub">/ base</span></div>
+              </div>
+              <p class="cyc-car-desc">${esc(car.description || `${Number(car.seats) || 4}-seat chauffeur-driven vehicle available for instant booking.`)}</p>
+              <div class="cyc-specs-row">
+                <span class="cyc-spec-item">${Number(car.seats) || 4} Seats</span>
+                <span class="cyc-spec-item">${Number(car.bags) || 2} Bags</span>
+                <span class="cyc-spec-item">${car.hasAc !== false ? 'AC' : 'Standard'}</span>
+              </div>
+              <div class="cyc-perk-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
+                <span>Chauffeur included</span>
+              </div>
+              <a href="find-cars.html?car=${encodeURIComponent(car.name || '')}&carId=${encodeURIComponent(car.id || '')}" class="cyc-btn-book">Select car</a>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (_) { }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applySettingsSnapshot();
   });
+  window.addEventListener('settingsUpdated', applySettingsSnapshot);
 })();

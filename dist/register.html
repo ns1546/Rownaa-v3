@@ -1,36 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Create Account — Rownaa</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-<style>.auth-page{background:var(--surface);justify-content:center;align-items:center;min-height:100vh;padding:120px 4vw;display:flex}.auth-card{background:var(--bg-color);border:1px solid var(--border);border-radius:1.5rem;width:100%;max-width:540px;padding:4rem;box-shadow:0 30px 60px #00000080;opacity:1!important;transform:none!important}.auth-card h1{text-transform:uppercase;margin-bottom:.5rem;font-size:2.5rem}.auth-card p{color:var(--text-muted);margin-bottom:3rem}.auth-form{flex-direction:column;gap:1.5rem;display:flex}.af-row{gap:1rem;display:flex}.af-field{flex-direction:column;flex:1;gap:.5rem;display:flex;position:relative}.af-field label{text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-size:.75rem;font-weight:600}.af-field input{background:var(--surface);border:1px solid var(--border);color:var(--text-main);font-family:var(--font-body);border-radius:.5rem;outline:none;width:100%;padding:1rem;font-size:1rem;transition:border-color .3s}.af-field input:focus{border-color:var(--accent)}.af-submit{background:var(--text-main);color:var(--bg-color);font-family:var(--font-display);text-transform:uppercase;border:none;border-radius:.5rem;margin-top:1rem;padding:1.25rem;font-size:1rem;font-weight:700;transition:background .3s,transform .2s}.af-submit:hover{background:var(--accent);transform:translateY(-2px)}.auth-links{text-align:center;color:var(--text-muted);flex-direction:column;gap:.5rem;margin-top:2rem;font-size:.875rem;display:flex}.auth-links a{color:var(--text-main);font-weight:500;transition:color .3s}.auth-links a:hover{color:var(--accent)}.input-with-btn{gap:.5rem;display:flex}.input-with-btn button{background:var(--surface-hover);color:var(--text-main);border:1px solid var(--border);white-space:nowrap;border-radius:.5rem;padding:0 1rem;font-size:.875rem;font-weight:600;transition:background .3s}.input-with-btn button:hover{background:var(--accent);color:#000;border-color:var(--accent)}@media (width<=768px){.auth-card{padding:2rem}.af-row{flex-direction:column;gap:1.5rem}}</style>
-  <link rel="stylesheet" crossorigin href="/assets/main.Cq9p77Jt.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111315" />
+  <title>Create account — Rownaa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="js/mobile-ux.js?v=4" defer></script>
+  <style>.af-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;display:grid}@media (width<=600px){.af-row{grid-template-columns:1fr}}</style>
+  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CGFEaiVb.css">
+  <link rel="stylesheet" crossorigin href="/assets/uber-theme.B1qFGRbh.css">
 </head>
-<body>
+<body class="uber-theme">
 
-<header class="site-nav scrolled" id="site-nav">
+<header class="site-nav" id="site-nav">
   <div class="nav-wrap">
-    <a href="index.html" class="wordmark">Rownaa<sup>®</sup></a>
+    <a href="index.html" class="wordmark">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/>
+          <path d="M5 17H3v-4l2-5h10l3 5h3v4h-2M9.5 17h5"/>
+        </svg>
+      </span>
+      <span>Rownaa</span>
+    </a>
     <div class="nav-right">
-      <a href="login-sliding.html" class="nav-text-link">Sign In →</a>
+      <a href="login-sliding.html" class="nav-text-link">Log in</a>
     </div>
   </div>
 </header>
 
-<div class="auth-page">
-  <div class="auth-card revealed">
+<main class="auth-page">
+  <div class="auth-card">
     <h1>Create account</h1>
-    <p>Book your first ride in minutes. No hidden fees.</p>
+    <p>Book verified cars across Bangladesh with transparent fares.</p>
+
     <form class="auth-form" id="register-form">
-      <div id="reg-error" style="display:none;color:#ef4444;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);padding:10px 14px;border-radius:8px;font-size:0.85rem;"></div>
+      <div id="reg-error" style="display:none;color:#c62828;background:rgba(198,40,40,0.08);border:1px solid rgba(198,40,40,0.22);padding:10px 14px;border-radius:8px;font-size:0.85rem;"></div>
       <div class="af-field">
-        <label for="reg-name">Full Name</label>
+        <label for="reg-name">Full name</label>
         <input type="text" id="reg-name" placeholder="Enter your full name" required />
       </div>
       <div class="af-field">
-        <label for="reg-phone">Mobile Number</label>
+        <label for="reg-email">Email address (Gmail / Email for OTP code)</label>
+        <input type="email" id="reg-email" placeholder="you@gmail.com" required />
+      </div>
+      <div class="af-field">
+        <label for="reg-phone">Mobile number</label>
         <input type="tel" id="reg-phone" placeholder="+880 1XXXXXXXXX" required />
       </div>
       <div class="af-row">
@@ -39,18 +57,24 @@
           <input type="password" id="reg-pass" placeholder="Min 6 characters" minlength="6" required />
         </div>
         <div class="af-field">
-          <label for="reg-pass-confirm">Confirm Password</label>
+          <label for="reg-pass-confirm">Confirm password</label>
           <input type="password" id="reg-pass-confirm" placeholder="Repeat password" minlength="6" required />
         </div>
       </div>
-      <button type="submit" class="af-submit" id="btn-reg-submit">Join Rownaa</button>
+      <button type="submit" class="af-submit" id="btn-reg-submit">Create account</button>
     </form>
+
+    <div id="reg-google-wrap" style="margin-top:12px;display:none;">
+      <button type="button" id="btn-reg-google-fallback" onclick="startRegisterGoogle()" style="width:100%;height:42px;border-radius:8px;border:1px solid rgba(17,19,21,0.16);background:#fff;color:#111315;font-weight:600;font-size:0.85rem;cursor:pointer;">Sign up with Google</button>
+      <div id="reg-gsi-btn" style="margin-top:6px;"></div>
+    </div>
+
     <div class="auth-links">
-      <span>Already have an account? <a href="login-sliding.html">Sign in</a></span>
+      <span>Already have an account? <a href="login-sliding.html">Log in</a></span>
       <span>Want to list your car? <a href="owner-register.html">Register as owner</a></span>
     </div>
   </div>
-</div>
+</main>
 
 <script src="js/app.js"></script>
 <script src="js/auth.js"></script>
@@ -65,18 +89,19 @@
     if (errEl) errEl.style.display = 'none';
 
     const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim().toLowerCase();
     const phone = document.getElementById('reg-phone').value.trim();
     const p1 = document.getElementById('reg-pass').value;
     const p2 = document.getElementById('reg-pass-confirm').value;
 
-    if (!name || !phone) return showErr('Full name and mobile number are required.');
+    if (!name || !email || !phone) return showErr('Full name, email address, and mobile number are required.');
     if (p1.length < 6) return showErr('Password must be at least 6 characters.');
     if (p1 !== p2) return showErr('Passwords do not match.');
 
     const submitBtn = document.getElementById('btn-reg-submit');
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerText = 'Creating Account...';
+      submitBtn.innerText = 'Creating account...';
     }
 
     try {
@@ -84,29 +109,174 @@
         credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: phone, phone, password: p1, name, role: 'customer' })
+        body: JSON.stringify({ username: email, email, phone, password: p1, name, role: 'customer' })
       });
       const data = await res.json();
+      if (res.ok && data.requiresEmailVerification) {
+        document.getElementById('reg-verify-email').value = email;
+        document.getElementById('reg-verify-msg').style.display = 'none';
+        document.getElementById('reg-verify-modal').style.display = 'flex';
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Create account'; }
+        return;
+      }
       if (res.ok && (data.success || data.token)) {
-        if (data.token) {
-          try { localStorage.setItem('rownaa_session_token', data.token); } catch (_) {}
-        }
+        try {
+          localStorage.removeItem('rownaa_token');
+          localStorage.removeItem('rownaa_session_token');
+        } catch (_) {}
         if (data.user) {
           try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (_) {}
           window.rownaaSession = data.user;
         }
-        const redirectUrl = new URLSearchParams(window.location.search).get('redirect');
-        window.location.href = redirectUrl || 'customer-panel.html';
+        const rawRedirect = new URLSearchParams(window.location.search).get('redirect');
+        const safeRedirect = (rawRedirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(rawRedirect) && !rawRedirect.includes('admin') && !rawRedirect.includes('owner')) ? rawRedirect : null;
+        window.location.href = safeRedirect || 'customer-panel.html';
       } else {
         showErr(data.error || 'Registration failed. Account may already exist.');
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Join Rownaa'; }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Create account'; }
       }
     } catch (err) {
       console.error('Registration network error:', err);
       showErr('Unable to connect to server. Please try again.');
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Join Rownaa'; }
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Create account'; }
     }
   });
+
+  function routeAfterRegAuth(data) {
+    try {
+      localStorage.removeItem('rownaa_token');
+      localStorage.removeItem('rownaa_session_token');
+    } catch (_) {}
+    if (data && data.user) {
+      try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (_) {}
+      window.rownaaSession = data.user;
+    }
+    const urlParams = new URLSearchParams(window.location.search);
+    const rawRedirect = urlParams.get('redirect');
+    const redirectUrl = (rawRedirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(rawRedirect)) ? rawRedirect : null;
+    const role = (data && (data.role || (data.user && data.user.role))) || 'customer';
+    if (redirectUrl && role !== 'admin' && !redirectUrl.includes('admin') && (role === 'owner' || !redirectUrl.includes('owner')) && (role === 'driver' || !redirectUrl.includes('driver'))) {
+      window.location.href = redirectUrl;
+      return;
+    }
+    if (role === 'admin') window.location.href = 'admin-panel.html';
+    else if (role === 'owner') window.location.href = 'owner-panel.html';
+    else if (role === 'driver') window.location.href = 'driver-panel.html';
+    else window.location.href = 'customer-panel.html';
+  }
+  window.submitRegEmailVerify = async function() {
+    const email = document.getElementById('reg-verify-email').value.trim();
+    const code = document.getElementById('reg-verify-code').value.trim();
+    const msgEl = document.getElementById('reg-verify-msg');
+    if (!/^\d{6}$/.test(code)) {
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#c62828';
+      msgEl.textContent = 'Enter the exact 6-digit verification code.';
+      return;
+    }
+    try {
+      const res = await fetch('/api/auth/verify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ identifier: email, email, code })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        routeAfterRegAuth(data);
+      } else {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#c62828';
+        msgEl.textContent = data.error || 'Verification failed.';
+      }
+    } catch (_) {
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#c62828';
+      msgEl.textContent = 'Connection error verifying code.';
+    }
+  };
+  window.resendRegEmailVerify = async function() {
+    const email = document.getElementById('reg-verify-email').value.trim();
+    const msgEl = document.getElementById('reg-verify-msg');
+    try {
+      const res = await fetch('/api/auth/resend-verification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ identifier: email, email })
+      });
+      const data = await res.json().catch(() => ({}));
+      msgEl.style.display = 'block';
+      msgEl.style.color = res.ok ? '#0a6847' : '#c62828';
+      msgEl.textContent = data.message || data.error || (res.ok ? 'Sent.' : 'Could not resend code.');
+    } catch (_) {
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#c62828';
+      msgEl.textContent = 'Connection error resending code.';
+    }
+  };
+  let regProvidersCache = null;
+  window.startRegisterGoogle = function() {
+    if (!regProvidersCache || !regProvidersCache.googleEnabled) {
+      alert('Google Sign-Up is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env.');
+      return;
+    }
+    if (regProvidersCache.googleOAuthCodeEnabled) {
+      const red = new URLSearchParams(window.location.search).get('redirect') || '';
+      window.location.href = `/api/auth/google/start?role=customer&redirect=${encodeURIComponent(red)}`;
+      return;
+    }
+    if (window.google?.accounts?.id) window.google.accounts.id.prompt();
+  };
+  document.addEventListener('DOMContentLoaded', async () => {
+    const oauthErr = new URLSearchParams(window.location.search).get('oauthError');
+    if (oauthErr) alert(oauthErr);
+    if (window.location.protocol === 'file:') return;
+    try {
+      const res = await fetch('/api/auth/providers');
+      if (!res.ok) return;
+      regProvidersCache = await res.json();
+      const gWrap = document.getElementById('reg-google-wrap');
+      if (regProvidersCache.googleEnabled && regProvidersCache.googleClientId) {
+        if (gWrap) gWrap.style.display = 'block';
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.onload = () => {
+          if (window.google?.accounts?.id) {
+            window.google.accounts.id.initialize({
+              client_id: regProvidersCache.googleClientId,
+              callback: async (resp) => {
+                try {
+                  const r = await fetch('/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ credential: resp.credential }) });
+                  const d = await r.json().catch(() => ({}));
+                  if (r.ok && d.success) routeAfterRegAuth(d);
+                  else alert(d.error || 'Google sign-up failed.');
+                } catch (_) {
+                  alert('Connection error during Google sign-up.');
+                }
+              }
+            });
+            window.google.accounts.id.renderButton(document.getElementById('reg-gsi-btn'), { theme: 'outline', size: 'large', width: 320, text: 'signup_with' });
+            document.getElementById('btn-reg-google-fallback').style.display = 'none';
+          }
+        };
+        document.head.appendChild(s);
+      }
+    } catch (_) {}
+  });
 </script>
+<div id="reg-verify-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;color:#111315;border-radius:12px;max-width:380px;width:100%;padding:22px;position:relative;">
+    <button type="button" onclick="document.getElementById('reg-verify-modal').style.display='none'" style="position:absolute;top:10px;right:12px;border:none;background:none;font-size:1.3rem;cursor:pointer;">&times;</button>
+    <h3 style="margin:0 0 8px;">Verify your email</h3>
+    <p style="font-size:0.82rem;color:#4a4f56;margin:0 0 10px;">Enter the 6-digit verification code sent from Rownaa Official Email.</p>
+    <input type="hidden" id="reg-verify-email" value="" />
+    <div id="reg-verify-msg" style="display:none;font-size:0.82rem;margin-bottom:8px;"></div>
+    <input type="text" id="reg-verify-code" maxlength="6" placeholder="6-digit code" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;" />
+    <button type="button" onclick="submitRegEmailVerify()" class="af-submit" style="width:100%;margin-bottom:8px;">Verify &amp; Continue</button>
+    <button type="button" onclick="resendRegEmailVerify()" style="background:none;border:none;color:#0a6847;font-size:0.82rem;cursor:pointer;text-decoration:underline;">Resend code</button>
+  </div>
+</div>
 </body>
 </html>

@@ -46,8 +46,17 @@ class PlatformRepository {
 
     async upsertPartnerSub(sub) {
         await db.execute(
-            `INSERT OR REPLACE INTO partner_subscriptions (id, ownerId, ownerName, planId, planName, startedAt, expiresAt, status, lastRemindedAt, createdAt)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO partner_subscriptions (id, ownerId, ownerName, planId, planName, startedAt, expiresAt, status, lastRemindedAt, createdAt)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET
+               ownerId = excluded.ownerId,
+               ownerName = excluded.ownerName,
+               planId = excluded.planId,
+               planName = excluded.planName,
+               startedAt = excluded.startedAt,
+               expiresAt = excluded.expiresAt,
+               status = excluded.status,
+               lastRemindedAt = excluded.lastRemindedAt`,
             [sub.id, sub.ownerId || null, sub.ownerName, sub.planId || null, sub.planName, sub.startedAt, sub.expiresAt, sub.status, sub.lastRemindedAt || null, sub.createdAt]
         );
         return this.findPartnerSubById(sub.id);

@@ -1,21 +1,52 @@
 // ============================================================================
-// ROWNAA ENTERPRISE DUAL-ENGINE DATABASE ROUTER (Uber / Pathao Scale)
-// Supports High-Concurrency PostgreSQL Connection Pool with PostGIS
-// with automatic fallback to optimized SQLite3 WAL Mode
+// ROWNAA ENTERPRISE DUAL-ENGINE DATABASE ROUTER
+// Supports High-Concurrency PostgreSQL Connection Pool (with strict startup check)
+// or crash-safe SQLite3 WAL Mode (with FULL synchronous + WAL checkpointing).
 // ============================================================================
 
-const sqliteDb = require('../../database');
+const fs = require('fs');
+const path = require('path');
 
+let sqliteDb = null;
 let pgPool = null;
 let currentEngine = 'sqlite';
 
-// Helper to translate '?' placeholders to '$1, $2, ...' for PostgreSQL
-function translateSqlPlaceholders(sql) {
-    let index = 1;
-    return sql.replace(/\?/g, () => `$${index++}`);
+function getSqliteDb() {
+    if (!sqliteDb) {
+        sqliteDb = require('../../database');
+    }
+    return sqliteDb;
 }
 
-// Check if PostgreSQL is configured via environment variables
+// String-literal-aware '?' -> '$1, $2' SQL translator for PostgreSQL
+function translateSqlPlaceholders(sql) {
+    let out = '';
+    let index = 1;
+    let inSingle = false;
+    let inDouble = false;
+    for (let i = 0; i < sql.length; i++) {
+        const ch = sql[i];
+        const next = sql[i + 1];
+        if (ch === "'" && !inDouble) {
+            out += ch;
+            if (inSingle && next === "'") {
+                out += next;
+                i++;
+            } else {
+                inSingle = !inSingle;
+            }
+        } else if (ch === '"' && !inSingle) {
+            inDouble = !inDouble;
+            out += ch;
+        } else if (ch === '?' && !inSingle && !inDouble) {
+            out += `$${index++}`;
+        } else {
+            out += ch;
+        }
+    }
+    return out;
+}
+
 const isPostgresConfigured = Boolean(
     process.env.DB_ENGINE === 'postgres' ||
     process.env.DATABASE_URL ||
@@ -26,17 +57,26 @@ const isPostgresConfigured = Boolean(
 if (isPostgresConfigured) {
     try {
         const { Pool } = require('pg');
+        if (process.env.NODE_ENV === 'production' && !process.env.DATABASE_URL && !process.env.PG_PASSWORD && !process.env.POSTGRES_PASSWORD) {
+            throw new Error('PostgreSQL password or DATABASE_URL is required in production');
+        }
         const poolConfig = process.env.DATABASE_URL
-            ? { connectionString: process.env.DATABASE_URL }
+            ? {
+                connectionString: process.env.DATABASE_URL,
+                ssl: process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+                max: parseInt(process.env.PG_POOL_SIZE || '25', 10),
+                idleTimeoutMillis: 30000,
+                connectionTimeoutMillis: 5000
+            }
             : {
                 host: process.env.PG_HOST || process.env.POSTGRES_HOST || '127.0.0.1',
                 port: parseInt(process.env.PG_PORT || process.env.POSTGRES_PORT || '5432', 10),
                 user: process.env.PG_USER || process.env.POSTGRES_USER || 'rownaa',
-                password: process.env.PG_PASSWORD || process.env.POSTGRES_PASSWORD || 'secure_password',
+                password: process.env.PG_PASSWORD || process.env.POSTGRES_PASSWORD,
                 database: process.env.PG_DATABASE || process.env.POSTGRES_DB || 'rownaa_db',
                 max: parseInt(process.env.PG_POOL_SIZE || '25', 10),
                 idleTimeoutMillis: 30000,
-                connectionTimeoutMillis: 5000,
+                connectionTimeoutMillis: 5000
             };
 
         pgPool = new Pool(poolConfig);
@@ -45,19 +85,31 @@ if (isPostgresConfigured) {
         pgPool.on('error', (err) => {
             console.error('[Enterprise-DB] PostgreSQL unexpected idle client error:', err.message);
         });
-
-        console.log(`[Enterprise-DB] Initialized PostgreSQL connection pool (Max: ${poolConfig.max || 25} clients)`);
     } catch (err) {
-        console.warn('[Enterprise-DB] Failed to load pg driver, falling back to SQLite WAL mode:', err.message);
+        if (process.env.NODE_ENV === 'production') {
+            throw new Error(`[FATAL] PostgreSQL configured in production but failed to initialize: ${err.message}`);
+        }
+        console.warn('[Enterprise-DB] Failed to load pg driver in dev/test, falling back to SQLite WAL:', err.message);
         pgPool = null;
         currentEngine = 'sqlite';
     }
+} else {
+    getSqliteDb();
 }
 
-// Enterprise Router Object
 const dbRouter = {
     getEngineName() {
         return currentEngine === 'postgres' ? 'PostgreSQL' : 'SQLite3-WAL';
+    },
+
+    isPostgres() {
+        return currentEngine === 'postgres' && Boolean(pgPool);
+    },
+
+    getDbFilePath() {
+        if (currentEngine === 'postgres') return null;
+        const db = getSqliteDb();
+        return db.getDbPath ? db.getDbPath() : path.resolve(__dirname, '..', '..', process.env.NODE_ENV === 'test' ? 'rownaa.test.db' : 'rownaa.db');
     },
 
     getPoolStats() {
@@ -71,14 +123,60 @@ const dbRouter = {
                 max: pgPool.options?.max || 25
             };
         }
-        const base = sqliteDb.getPoolStats ? sqliteDb.getPoolStats() : {};
+        const db = getSqliteDb();
+        return db.getPoolStats ? db.getPoolStats() : { engine: 'SQLite-WAL', isConnected: true };
+    },
+
+    async verifyConnection() {
+        if (currentEngine === 'postgres' && pgPool) {
+            await pgPool.query('SELECT 1 AS ok');
+            return { ok: true, engine: 'PostgreSQL' };
+        }
+        await getSqliteDb().queryOne('SELECT 1 AS ok');
+        return { ok: true, engine: 'SQLite3-WAL' };
+    },
+
+    async getDiagnostics() {
+        const stats = this.getPoolStats();
+        let integrity = 'unknown';
+        let dbBytes = 0;
+        let walBytes = 0;
+
+        if (currentEngine === 'sqlite') {
+            const dbPath = this.getDbFilePath();
+            try {
+                if (dbPath && fs.existsSync(dbPath)) dbBytes = fs.statSync(dbPath).size;
+                if (dbPath && fs.existsSync(`${dbPath}-wal`)) walBytes = fs.statSync(`${dbPath}-wal`).size;
+                const row = await this.queryOne('PRAGMA quick_check');
+                integrity = row ? (row.quick_check || 'ok') : 'ok';
+            } catch (err) {
+                integrity = `error: ${err.message}`;
+            }
+        } else {
+            try {
+                await pgPool.query('SELECT 1');
+                integrity = 'ok';
+            } catch (err) {
+                integrity = `error: ${err.message}`;
+            }
+        }
+
         return {
-            engine: 'SQLite-WAL',
-            journalMode: 'WAL',
-            busyTimeoutMs: 10000,
-            isConnected: true,
-            ...base
+            ...stats,
+            dbBytes,
+            walBytes,
+            integrity
         };
+    },
+
+    async close() {
+        if (currentEngine === 'postgres' && pgPool) {
+            await pgPool.end();
+            return;
+        }
+        if (sqliteDb && typeof sqliteDb.checkpointAndClose === 'function') {
+            await sqliteDb.checkpointAndClose();
+        }
     },
 
     async queryOne(sql, params = []) {
@@ -87,7 +185,7 @@ const dbRouter = {
             const res = await pgPool.query(pgSql, params);
             return res.rows[0] || null;
         }
-        return await sqliteDb.queryOne(sql, params);
+        return await getSqliteDb().queryOne(sql, params);
     },
 
     async queryAll(sql, params = []) {
@@ -96,7 +194,7 @@ const dbRouter = {
             const res = await pgPool.query(pgSql, params);
             return res.rows || [];
         }
-        return await sqliteDb.queryAll(sql, params);
+        return await getSqliteDb().queryAll(sql, params);
     },
 
     async execute(sql, params = []) {
@@ -108,14 +206,14 @@ const dbRouter = {
                 changes: res.rowCount || 0
             };
         }
-        return await sqliteDb.execute(sql, params);
+        return await getSqliteDb().execute(sql, params);
     },
 
     async transaction(callback) {
         if (currentEngine === 'postgres' && pgPool) {
             const client = await pgPool.connect();
             try {
-                await client.query('BEGIN');
+                await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
                 const txExecutor = {
                     queryOne: async (s, p = []) => {
                         const r = await client.query(translateSqlPlaceholders(s), p);
@@ -140,14 +238,8 @@ const dbRouter = {
                 client.release();
             }
         }
-        return await sqliteDb.transaction(callback);
-    },
-
-    // Legacy backwards compatibility proxies for sqlite methods
-    run: (...args) => sqliteDb.run(...args),
-    get: (...args) => sqliteDb.get(...args),
-    all: (...args) => sqliteDb.all(...args),
-    serialize: (...args) => sqliteDb.serialize(...args)
+        return await getSqliteDb().transaction(callback);
+    }
 };
 
 module.exports = dbRouter;

@@ -3,848 +3,1933 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>Rownaa — Premium Car Rental, Bangladesh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111315" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/assets/manifest.D3WllVY7.json" />
+  <title>Rownaa — Book a car with a verified driver in Bangladesh</title>
   <meta name="description"
-    content="Bangladesh's first premium car rental marketplace. Airport transfers, corporate transport, intercity travel. Book with verified drivers." />
+    content="Chauffeur-driven car rental across Bangladesh. Airport pickups, hourly rentals, intercity travel, corporate transport, and 24/7 ambulance dispatch." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Figtree:ital,wght@0,300..800;1,300..800&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
     rel="stylesheet" />
   <script src="js/auth.js"></script>
-
-  <style>.choose-car-section{background:#08080a;border-top:1px solid #ffffff0f;border-bottom:1px solid #ffffff0f;padding:90px 24px}.cyc-container{max-width:1280px;margin:0 auto}.cyc-header-wrap{flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:36px;display:flex}.cyc-tag{text-transform:uppercase;letter-spacing:.16em;color:var(--accent,#d4ff00);align-items:center;gap:8px;margin-bottom:10px;font-size:.78rem;font-weight:700;display:flex}.cyc-main-title{font-family:var(--font-display,sans-serif);color:#fff;margin:0 0 10px;font-size:clamp(2rem,3.8vw,3rem);font-weight:800;line-height:1.15}.cyc-main-sub{color:var(--text-secondary,#a1a1aa);font-weight:400}.cyc-lead-p{color:var(--text-secondary,#a1a1aa);max-width:560px;margin:0;font-size:.88rem}.cyc-filter-tabs{background:#ffffff08;border:1px solid #ffffff14;border-radius:9999px;flex-wrap:wrap;gap:8px;padding:6px;display:flex}.cyc-tab-btn{color:var(--text-secondary,#a1a1aa);cursor:pointer;background:0 0;border:none;border-radius:9999px;padding:8px 16px;font-size:.82rem;font-weight:600;transition:all .25s}.cyc-tab-btn:hover{color:#fff;background:#ffffff0f}.cyc-tab-btn.active{background:var(--accent,#d4ff00);color:#000;font-weight:700}.cyc-fleet-grid{grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:24px;display:grid}.cyc-card{background:#ffffff05;border:1px solid #ffffff12;border-radius:16px;flex-direction:column;transition:all .35s cubic-bezier(.16,1,.3,1);display:flex;overflow:hidden}.cyc-card:hover{border-color:#d4ff0059;transform:translateY(-4px);box-shadow:0 16px 36px #0006}.cyc-card-img-wrap{background:#111;width:100%;height:200px;position:relative;overflow:hidden}.cyc-card-img{object-fit:cover;width:100%;height:100%;transition:transform .6s}.cyc-card:hover .cyc-card-img{transform:scale(1.05)}.cyc-badge-pill{text-transform:uppercase;letter-spacing:.08em;color:var(--accent,#d4ff00);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:#000000bf;border:1px solid #d4ff004d;border-radius:9999px;padding:5px 12px;font-size:.7rem;font-weight:700;position:absolute;top:14px;left:14px}.cyc-card-content{flex-direction:column;flex:1;padding:22px;display:flex}.cyc-card-head{justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;display:flex}.cyc-car-name{font-family:var(--font-display,sans-serif);color:#fff;margin:0;font-size:1.15rem;font-weight:700}.cyc-car-price{font-family:var(--font-display,sans-serif);color:var(--accent,#d4ff00);white-space:nowrap;font-size:1.15rem;font-weight:800}.cyc-price-sub{color:var(--text-tertiary,#71717a);font-size:.72rem;font-weight:500}.cyc-car-desc{color:var(--text-secondary,#a1a1aa);margin:0 0 16px;font-size:.8rem;line-height:1.45}.cyc-specs-row{flex-wrap:wrap;gap:8px;margin-bottom:14px;display:flex}.cyc-spec-item{color:var(--text-secondary,#a1a1aa);background:#ffffff0a;border:1px solid #ffffff0f;border-radius:6px;align-items:center;gap:5px;padding:4px 10px;font-size:.74rem;display:inline-flex}.cyc-perk-line{color:#fff;align-items:center;gap:7px;margin-top:auto;margin-bottom:18px;font-size:.76rem;font-weight:600;display:flex}.cyc-card-actions{margin-top:auto}.cyc-btn-book{color:#fff;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:10px;justify-content:center;align-items:center;gap:8px;width:100%;padding:11px;font-size:.85rem;font-weight:700;text-decoration:none;transition:all .25s;display:flex}.cyc-btn-book:hover{background:var(--accent,#d4ff00);color:#000;border-color:var(--accent,#d4ff00)}@media (width<=768px){.cyc-fleet-grid{grid-template-columns:1fr}.cyc-filter-tabs{flex-wrap:nowrap;justify-content:flex-start;width:100%;padding:4px;overflow-x:auto}.cyc-tab-btn{white-space:nowrap;padding:7px 14px;font-size:.78rem}}</style>
-
-  <link rel="stylesheet" crossorigin href="/assets/main.Cq9p77Jt.css">
+  <script src="js/mobile-ux.js?v=4" defer></script>
+  <link rel="stylesheet" crossorigin href="/assets/main.DUpu8ZhP.css">
+  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CGFEaiVb.css">
 </head>
 
-<body>
+<body class="uber-theme">
 
-  <div id="cursor-light"></div>
+  <!-- 1 & 2. ROWNAA INTERACTIVE PENDULUM WIPE HERO + DUAL-FACE NAVIGATION -->
+  <section class="pwh-root" id="pwh-root" aria-label="Rownaa Chauffeur & Car Rental Hero">
 
-  <!-- NAV -->
-  <header class="site-nav" id="site-nav">
-    <div class="nav-wrap">
-      <a href="index.html" class="wordmark">Rownaa<sup>®</sup></a>
-      <nav class="nav-center" id="nav-center">
-        <a href="#services">Services</a>
-        <a href="find-cars.html">Book Now</a>
-        <a href="owner-register.html">For Owners</a>
-        <a href="#about">About</a>
-      </nav>
-      <div class="nav-right">
-        <a href="login-sliding.html" class="nav-text-link">Sign in</a>
-        <a href="register.html" class="nav-cta">Get Started</a>
-        <button class="nav-burger" id="nav-burger" aria-label="Menu">
-          <span></span><span></span>
+    <!-- FACE L (Underlayer — Warm Mineral Stone: The Answer) -->
+    <div class="pwh-face pwh-face-l" aria-hidden="true">
+      <div class="pwh-bar">
+        <div class="pwh-bar-left">
+          <a href="index.html" class="pwh-brand" tabindex="-1">
+            <img src="/assets/rownaa-logo.XXdoLoq1.png" alt="Rownaa" class="rn-brand-logo" width="407" height="269" />
+          </a>
+          <div class="pwh-menu-wrap">
+            <button type="button" class="pwh-menu-btn" data-hero-menu-btn aria-haspopup="menu" aria-expanded="false" aria-controls="nav-center" tabindex="-1">
+              <span>Menu</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="pwh-bar-right">
+          <a href="login-sliding.html" class="pwh-btn-ghost pwh-btn-text" tabindex="-1">Log in</a>
+          <a href="register.html" class="pwh-btn-solid" tabindex="-1">Get started</a>
+          <button type="button" class="pwh-burger" id="pwh-burger-l" tabindex="-1" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" y1="8" x2="20" y2="8" />
+              <line x1="4" y1="16" x2="20" y2="16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="pwh-head" id="pwh-head-l">YOUR RIDER<br>IS WAITING</div>
+
+      <div class="pwh-foot">
+        <p class="pwh-tagline">Book verified chauffeur-driven sedans, Noah &amp; HiAce microbuses, and 24/7 ambulances
+          anywhere in Bangladesh.</p>
+        <div class="pwh-cta-row">
+          <a href="#booking-section" class="pwh-cta" tabindex="-1">Book now</a>
+        </div>
+      </div>
+
+      <div class="pwh-road" aria-hidden="true"></div>
+      <div class="pwh-cars">
+        <img src="/assets/hero-cars-lineup.CntGGXOz.png?v=2"
+          alt="Rownaa fleet lineup: HiAce, Land Cruiser, Sedan, Ambulance, and Hilux ready for dispatch" width="7680"
+          height="2095" fetchpriority="high" decoding="async" />
+      </div>
+    </div>
+
+    <!-- Wipe Edge Cast Shadow -->
+    <div class="pwh-shade" id="pwh-shade" aria-hidden="true"></div>
+
+    <!-- FACE R (Top Clipped Layer — Asphalt Ink: The Question) -->
+    <div class="pwh-face pwh-face-r" id="pwh-face-r">
+      <header class="pwh-bar" id="site-nav">
+        <div class="pwh-bar-left">
+          <a href="index.html" class="pwh-brand">
+            <img src="/assets/rownaa-logo.XXdoLoq1.png" alt="Rownaa" class="rn-brand-logo" width="407" height="269" />
+          </a>
+          <div class="pwh-menu-wrap" id="pwh-menu-wrap">
+            <button type="button" class="pwh-menu-btn" id="pwh-menu-btn" data-hero-menu-btn aria-haspopup="menu" aria-expanded="false" aria-controls="nav-center">
+              <span>Menu</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="pwh-bar-right">
+          <a href="login-sliding.html" class="pwh-btn-ghost pwh-btn-text">Log in</a>
+          <a href="register.html" class="pwh-btn-solid">Get started</a>
+          <button type="button" class="pwh-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="4" y1="8" x2="20" y2="8" />
+              <line x1="4" y1="16" x2="20" y2="16" />
+            </svg>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <!-- Desktop CreateMenu Popover (outside clipped faces so it opens cleanly from either side) -->
+    <div class="pwh-create-panel" id="nav-center" role="menu" aria-label="Primary navigation" hidden>
+      <div class="pwh-create-head">
+        <span>Menu</span>
+        <button type="button" class="pwh-create-close" id="pwh-menu-close" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
         </button>
       </div>
+      <nav class="pwh-create-grid" aria-label="Primary navigation">
+        <a href="services.html" class="pwh-create-tile" style="--i:0" role="menuitem">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+          </svg>
+          <span>Services</span>
+        </a>
+        <a href="find-cars.html" class="pwh-create-tile" style="--i:1" role="menuitem">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2" />
+            <circle cx="6.5" cy="16.5" r="2.5" />
+            <circle cx="16.5" cy="16.5" r="2.5" />
+          </svg>
+          <span>Fleet</span>
+        </a>
+        <a href="for-owners.html" class="pwh-create-tile" style="--i:2" role="menuitem">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span>For owners</span>
+        </a>
+        <a href="drive-with-us.html" class="pwh-create-tile" style="--i:3" role="menuitem">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polygon points="3 11 22 2 13 21 11 13 3 11" />
+          </svg>
+          <span>Drive with us</span>
+        </a>
+        <a href="corporate.html" class="pwh-create-tile" style="--i:4" role="menuitem">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+            <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+            <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+          </svg>
+          <span>Corporate</span>
+        </a>
+        <a href="how-it-works.html" class="pwh-create-tile" style="--i:5" role="menuitem">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+            <line x1="4" y1="22" x2="4" y2="15" />
+          </svg>
+          <span>How it works</span>
+        </a>
+      </nav>
     </div>
-  </header>
 
-  <!-- HERO — Full bleed editorial layout -->
-  <section class="hero-editorial" id="hero">
-    <div class="hero-bg-image">
-      <img src="/assets/hero-car.DlpZ9bZ5.png" alt="" class="hero-bg-img" id="hero-parallax-img"
-        onerror="this.parentElement.style.background='linear-gradient(160deg,#0a0a0a 0%,#111 60%,#0d1f0d 100%)'" />
-      <div class="hero-scrim"></div>
+    <!-- Steel Cord Vector Layer -->
+    <svg class="pwh-rope" aria-hidden="true">
+      <line id="pwh-rope-sh" stroke="rgba(0,0,0,0.34)" stroke-width="4.5" stroke-linecap="round" />
+      <line id="pwh-rope" stroke="#9ea0a6" stroke-width="2.1" stroke-linecap="round" />
+      <line id="pwh-rope-hi" stroke="#eef0f3" stroke-width="0.9" stroke-linecap="round" />
+    </svg>
+
+    <!-- Swinging Metallic Rownaa Smart Key-Fob Charm -->
+    <div class="pwh-charmbox" id="pwh-charmbox">
+      <button type="button" class="pwh-charm" id="pwh-charm"
+        aria-label="Rownaa smart key charm — drag, tap, or press Left/Right arrows to swing">
+        <svg viewBox="0 0 240 292" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="pwhChrome" x1="40" y1="0" x2="200" y2="280" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F6F5F1" />
+              <stop offset="35%" stop-color="#C8CCD2" />
+              <stop offset="70%" stop-color="#8A8E96" />
+              <stop offset="100%" stop-color="#E5E4DF" />
+            </linearGradient>
+            <linearGradient id="pwhBody" x1="65" y1="54" x2="175" y2="275" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#272A30" />
+              <stop offset="50%" stop-color="#17191C" />
+              <stop offset="100%" stop-color="#0E1012" />
+            </linearGradient>
+            <linearGradient id="pwhEmerald" x1="85" y1="100" x2="155" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#108960" />
+              <stop offset="100%" stop-color="#074B33" />
+            </linearGradient>
+          </defs>
+          <!-- Top Split Keyring -->
+          <circle cx="120" cy="24" r="16" stroke="url(#pwhChrome)" stroke-width="5.5" />
+          <circle cx="120" cy="24" r="11" stroke="rgba(17,19,21,0.45)" stroke-width="1.2" />
+          <!-- Machined Collar Link -->
+          <rect x="108" y="38" width="24" height="22" rx="6" fill="url(#pwhChrome)" />
+          <circle cx="120" cy="49" r="3.5" fill="#17191C" />
+          <!-- Sculpted Key Fob Chassis -->
+          <rect x="52" y="56" width="136" height="220" rx="34" fill="url(#pwhChrome)" />
+          <rect x="58" y="62" width="124" height="208" rx="28" fill="url(#pwhBody)" />
+          <!-- Specular Ridge -->
+          <rect x="64" y="68" width="112" height="196" rx="23" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+          <!-- Rownaa Emerald Enamel Crest -->
+          <rect x="84" y="92" width="72" height="58" rx="14" fill="url(#pwhEmerald)" stroke="rgba(255,255,255,0.22)"
+            stroke-width="1.5" />
+          <circle cx="106" cy="126" r="6.5" stroke="#F6F5F1" stroke-width="2.4" />
+          <circle cx="134" cy="126" r="6.5" stroke="#F6F5F1" stroke-width="2.4" />
+          <path d="M99 126H94v-8l5-10h42l5 10h-5M112.5 126h15" stroke="#F6F5F1" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Engraved Key Function Pad -->
+          <rect x="84" y="168" width="72" height="24" rx="8" fill="#1F2227" stroke="rgba(255,255,255,0.1)"
+            stroke-width="1" />
+          <path d="M114 180h12M120 175v10" stroke="#A6A9B0" stroke-width="2" stroke-linecap="round" />
+          <rect x="84" y="202" width="72" height="24" rx="8" fill="#1F2227" stroke="rgba(255,255,255,0.1)"
+            stroke-width="1" />
+          <rect x="111" y="211" width="18" height="7" rx="3.5" stroke="#A6A9B0" stroke-width="1.8" />
+          <!-- Bottom Emergency Blade Eyelet -->
+          <rect x="108" y="242" width="24" height="8" rx="4" fill="#2F333A" />
+        </svg>
+      </button>
     </div>
 
-    <div class="hero-top-strip">
-      <span class="hero-kicker">Bangladesh's Premier Car Rental Marketplace</span>
-      <span class="hero-year">Est. 2024</span>
-    </div>
+    <p class="pwh-sr-only" id="pwh-live" aria-live="polite"></p>
 
-    <div class="hero-text-block">
-      <h1 class="hero-display">
-        <span class="hd-line" data-speed="0.1">Book</span>
-        <span class="hd-line hd-line--indent" data-speed="0.15">a car.</span>
-        <span class="hd-line hd-line--em" data-speed="0.2" style="position: relative;">
-          Anywhere.
-          <!-- MOVING CAR ANIMATION -->
-          <div class="hero-car-anim">
-            <div class="hc-wind hc-wind-1"></div>
-            <div class="hc-wind hc-wind-2"></div>
-            <div class="hc-wind hc-wind-3"></div>
-            <img src="/assets/hero-car.DlpZ9bZ5.png" alt="Driving Car" class="hc-img" />
-          </div>
-        </span>
-      </h1>
-    </div>
-  </section>
-
-  <!-- BOOKING CONSOLE — Detached, below hero -->
-  <section class="booking-section" id="booking-section">
-    <div class="bs-inner">
-      <div class="bs-label">
-        <span class="bs-label-text">What are you booking?</span>
+    <!-- Mobile Navigation Sheet -->
+    <div class="pwh-sheet" id="pwh-sheet" data-open="false" role="dialog" aria-modal="true"
+      aria-label="Navigation menu">
+      <div class="pwh-sheet-head">
+        <a href="index.html" class="pwh-brand">
+          <span class="pwh-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="7" cy="17" r="2.5" />
+              <circle cx="17" cy="17" r="2.5" />
+              <path d="M5 17H3v-4l2-5h10l3 5h3v4h-2M9.5 17h5" />
+            </svg>
+          </span>
+          <span>Rownaa</span>
+        </a>
+        <button type="button" class="pwh-sheet-close" id="pwh-sheet-close" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
       </div>
-      <div class="bs-console">
-        <div class="bs-tabs" id="bs-tabs">
-          <button type="button" class="bs-tab active" data-svc="airport">✈ Airport</button>
-          <button type="button" class="bs-tab" data-svc="hourly">◷ Hourly</button>
-          <button type="button" class="bs-tab" data-svc="intercity">⇌ Intercity</button>
-          <button type="button" class="bs-tab" data-svc="tour">◎ Tour</button>
-          <button type="button" class="bs-tab" data-svc="event">◈ Event</button>
-          <button type="button" class="bs-tab" data-svc="corporate">⊞ Corporate</button>
-          <button type="button" class="bs-tab" data-svc="ambulance">✚ Ambulance</button>
-        </div>
-        <div class="bs-forms">
-
-          <div class="bs-form active" id="bsf-airport">
-            <div class="bf-row">
-              <div class="bf-field">
-                <label>Pickup Type</label>
-                <select id="af-type">
-                  <option>From Airport</option>
-                  <option>To Airport</option>
-                </select>
-              </div>
-              <div class="bf-field">
-                <label>Trip</label>
-                <select id="af-trip">
-                  <option>One Way</option>
-                  <option>Round Trip</option>
-                </select>
-              </div>
-              <div class="bf-field bf-wide">
-                <label>Location</label>
-                <input type="text" id="af-loc" placeholder="Area or address in Bangladesh" />
-              </div>
-              <div class="bf-field">
-                <label>Date</label>
-                <input type="date" id="af-date" />
-              </div>
-              <div class="bf-field">
-                <label>Time</label>
-                <input type="time" id="af-time" />
-              </div>
-              <div class="bf-field bf-counter">
-                <label>Passengers</label>
-                <div class="counter"><button onclick="cnt('af-pax',-1)">−</button><span id="af-pax">1</span><button
-                    onclick="cnt('af-pax',1)">+</button></div>
-              </div>
-            </div>
-            <div class="seat-msg" id="sm-airport"></div>
-            <button class="bf-submit" onclick="goBook('airport')">Find Available Cars <span>→</span></button>
-          </div>
-
-          <div class="bs-form" id="bsf-hourly">
-            <div class="bf-row">
-              <div class="bf-field bf-wide">
-                <label>Pickup Location</label>
-                <input type="text" id="hf-loc" placeholder="Enter area or address" />
-              </div>
-              <div class="bf-field">
-                <label>Start Date & Time</label>
-                <input type="datetime-local" id="hf-start" />
-              </div>
-              <div class="bf-field">
-                <label>Duration</label>
-                <select id="hf-duration">
-                  <option>2 Hours</option>
-                  <option>4 Hours</option>
-                  <option>6 Hours</option>
-                  <option>8 Hours</option>
-                  <option>Full Day</option>
-                </select>
-              </div>
-              <div class="bf-field">
-                <label>Trip Scope</label>
-                <select id="hf-scope">
-                  <option>Within City</option>
-                  <option>Outside City</option>
-                </select>
-              </div>
-              <div class="bf-field bf-counter">
-                <label>Passengers</label>
-                <div class="counter"><button onclick="cnt('hf-pax',-1)">−</button><span id="hf-pax">1</span><button
-                    onclick="cnt('hf-pax',1)">+</button></div>
-              </div>
-            </div>
-            <div class="seat-msg" id="sm-hourly"></div>
-            <button class="bf-submit" onclick="goBook('hourly')">Find Available Cars <span>→</span></button>
-          </div>
-
-          <div class="bs-form" id="bsf-intercity">
-            <div class="bf-row">
-              <div class="bf-field">
-                <label>From</label>
-                <select id="ic-from">
-                  <option>Dhaka</option>
-                  <option>Chittagong</option>
-                  <option>Sylhet</option>
-                  <option>Rajshahi</option>
-                  <option>Khulna</option>
-                  <option>Barisal</option>
-                  <option>Cox's Bazar</option>
-                </select>
-              </div>
-              <div class="bf-field">
-                <label>To</label>
-                <select id="ic-to">
-                  <option>Chittagong</option>
-                  <option>Dhaka</option>
-                  <option>Sylhet</option>
-                  <option>Rajshahi</option>
-                  <option>Khulna</option>
-                  <option>Barisal</option>
-                  <option>Cox's Bazar</option>
-                </select>
-              </div>
-              <div class="bf-field">
-                <label>Date</label>
-                <input type="date" id="ic-date" />
-              </div>
-              <div class="bf-field">
-                <label>Trip</label>
-                <select id="ic-trip">
-                  <option>One Way</option>
-                  <option>Round Trip</option>
-                </select>
-              </div>
-              <div class="bf-field bf-counter">
-                <label>Passengers</label>
-                <div class="counter"><button onclick="cnt('ic-pax',-1)">−</button><span id="ic-pax">1</span><button
-                    onclick="cnt('ic-pax',1)">+</button></div>
-              </div>
-            </div>
-            <div class="seat-msg" id="sm-intercity"></div>
-            <button class="bf-submit" onclick="goBook('intercity')">Find Available Cars <span>→</span></button>
-          </div>
-
-          <div class="bs-form" id="bsf-tour">
-            <div class="bf-row">
-              <div class="bf-field">
-                <label>From</label>
-                <select id="tf-from">
-                  <option>Dhaka</option>
-                  <option>Chittagong</option>
-                  <option>Sylhet</option>
-                </select>
-              </div>
-              <div class="bf-field bf-wide">
-                <label>Destinations</label>
-                <input type="text" id="tf-dest" placeholder="e.g. Cox's Bazar, Bandarban, Sajek" />
-              </div>
-              <div class="bf-field">
-                <label>Start Date</label>
-                <input type="date" id="tf-date" />
-              </div>
-              <div class="bf-field">
-                <label>Duration</label>
-                <select id="tf-duration">
-                  <option>1 Day</option>
-                  <option>2 Days</option>
-                  <option>3 Days</option>
-                  <option>4 Days</option>
-                  <option>5+ Days</option>
-                </select>
-              </div>
-              <div class="bf-field bf-counter">
-                <label>Passengers</label>
-                <div class="counter"><button onclick="cnt('tf-pax',-1)">−</button><span id="tf-pax">1</span><button
-                    onclick="cnt('tf-pax',1)">+</button></div>
-              </div>
-            </div>
-            <div class="seat-msg" id="sm-tour"></div>
-            <button class="bf-submit" onclick="goBook('tour')">Find Available Cars <span>→</span></button>
-          </div>
-
-          <div class="bs-form" id="bsf-event">
-            <div class="bf-row">
-              <div class="bf-field">
-                <label for="ef-type">Event Option</label>
-                <select id="ef-type">
-                  <option value="wedding_groom">Wedding Groom Car</option>
-                  <option value="wedding_guest">Wedding Guest Car</option>
-                  <option value="event">Event Car</option>
-                </select>
-              </div>
-              <div class="bf-field">
-                <label for="ef-pickup">Pickup</label>
-                <input type="text" id="ef-pickup" placeholder="Pickup address or area" />
-              </div>
-              <div class="bf-field bf-wide">
-                <label for="ef-venue">Venue / Dropoff</label>
-                <input type="text" id="ef-venue" placeholder="Venue address or area" />
-              </div>
-              <div class="bf-field">
-                <label for="ef-date">Date</label>
-                <input type="date" id="ef-date" />
-              </div>
-              <div class="bf-field bf-counter">
-                <label>Cars Needed</label>
-                <div class="counter"><button type="button" onclick="cnt('ef-cars',-1)" aria-label="Decrease cars">−</button><span id="ef-cars">1</span><button type="button"
-                    onclick="cnt('ef-cars',1)" aria-label="Increase cars">+</button></div>
-              </div>
-            </div>
-            <button type="button" class="bf-submit" onclick="goBook('event')">Continue to Event &amp; Wedding <span>→</span></button>
-          </div>
-
-          <div class="bs-form" id="bsf-corporate">
-            <div class="bf-row">
-              <div class="bf-field">
-                <label>Company Name</label>
-                <input type="text" id="cf-co" placeholder="Your company" />
-              </div>
-              <div class="bf-field">
-                <label>Office Pickup</label>
-                <input type="text" id="cf-pick" placeholder="Office location" />
-              </div>
-              <div class="bf-field">
-                <label>Drop Location</label>
-                <input type="text" id="cf-drop" placeholder="Destination" />
-              </div>
-              <div class="bf-field">
-                <label>Contract Type</label>
-                <select id="cf-contract">
-                  <option>One-Time</option>
-                  <option>Daily</option>
-                  <option>Weekly</option>
-                  <option>Monthly</option>
-                </select>
-              </div>
-              <div class="bf-field bf-counter">
-                <label>Passengers</label>
-                <div class="counter"><button onclick="cnt('cf-pax',-1)">−</button><span id="cf-pax">1</span><button
-                    onclick="cnt('cf-pax',1)">+</button></div>
-              </div>
-            </div>
-            <div class="seat-msg" id="sm-corporate"></div>
-            <button class="bf-submit" onclick="goBook('corporate')">Find Available Cars <span>→</span></button>
-          </div>
-
-          <div class="bs-form" id="bsf-ambulance">
-            <div class="bf-row">
-              <div class="bf-field">
-                <label for="amb-cat">Ambulance Category</label>
-                <select id="amb-cat">
-                  <option value="">Loading ambulance categories...</option>
-                </select>
-              </div>
-              <div class="bf-field bf-wide">
-                <label for="amb-pick">Pickup Location</label>
-                <input type="text" id="amb-pick" placeholder="Home, clinic, or hospital pickup" />
-              </div>
-              <div class="bf-field bf-wide">
-                <label for="amb-drop">Hospital / Dropoff</label>
-                <input type="text" id="amb-drop" placeholder="Destination hospital or address" />
-              </div>
-              <div class="bf-field">
-                <label for="amb-date">Date</label>
-                <input type="date" id="amb-date" />
-              </div>
-              <div class="bf-field">
-                <label for="amb-time">Time</label>
-                <input type="time" id="amb-time" />
-              </div>
-            </div>
-            <button type="button" class="bf-submit" onclick="goBook('ambulance')">Book Ambulance <span>→</span></button>
-          </div>
-
-        </div>
+      <div class="pwh-sheet-links">
+        <a href="services.html">Services</a>
+        <a href="find-cars.html">Fleet</a>
+        <a href="for-owners.html">For owners</a>
+        <a href="drive-with-us.html">Drive with us</a>
+        <a href="corporate.html">Corporate</a>
+        <a href="how-it-works.html">How it works</a>
+      </div>
+      <div class="pwh-sheet-actions">
+        <a href="login-sliding.html"
+          style="background:transparent; color:#ece7dd; border:1px solid rgba(236,231,221,0.28);">Log in</a>
+        <a href="register.html" style="background:#0a6847; color:#ffffff; border:none;">Get started</a>
       </div>
     </div>
   </section>
 
-  <!-- SERVICES — Horizontal editorial list -->
-  <section class="services-editorial" id="services">
-    <div class="se-head">
-      <h2 class="se-title">Seven services.<br />One platform.</h2>
-      <p class="se-sub">Every type of journey across Bangladesh — handled with precision.</p>
-    </div>
-    <div class="se-list">
-      <div class="se-item" onclick="selectSvc('airport')">
-        <div class="se-num">01</div>
-        <div class="se-body">
-          <div class="se-name">Airport Transfer</div>
-          <div class="se-desc">Seamless pickups and drops. From airport or to airport. One-way or return.</div>
-        </div>
-        <div class="se-arrow">↗</div>
-      </div>
-      <div class="se-item" onclick="selectSvc('hourly')">
-        <div class="se-num">02</div>
-        <div class="se-body">
-          <div class="se-name">Hourly Rental</div>
-          <div class="se-desc">Your schedule, your car. By the hour or full day. City or beyond.</div>
-        </div>
-        <div class="se-arrow">↗</div>
-      </div>
-      <div class="se-item" onclick="selectSvc('intercity')">
-        <div class="se-num">03</div>
-        <div class="se-body">
-          <div class="se-name">Intercity Travel</div>
-          <div class="se-desc">Point-to-point across Bangladesh. Comfortable rides. Verified drivers.</div>
-        </div>
-        <div class="se-arrow">↗</div>
-      </div>
-      <div class="se-item" onclick="selectSvc('tour')">
-        <div class="se-num">04</div>
-        <div class="se-body">
-          <div class="se-name">Travel & Tour</div>
-          <div class="se-desc">Multi-destination tour packages. Itinerary-ready. Driver included.</div>
-        </div>
-        <div class="se-arrow">↗</div>
-      </div>
-      <div class="se-item" onclick="selectSvc('event')">
-        <div class="se-num">05</div>
-        <div class="se-body">
-          <div class="se-name">Event & Wedding</div>
-          <div class="se-desc">Premium transport for your biggest days. Multiple cars. On-time guaranteed.</div>
-        </div>
-        <div class="se-arrow">↗</div>
-      </div>
-      <div class="se-item" onclick="selectSvc('corporate')">
-        <div class="se-num">06</div>
-        <div class="se-body">
-          <div class="se-name">Corporate Transport</div>
-          <div class="se-desc">Daily, weekly, or monthly contracts. Professional. Reliable. Scalable.</div>
-        </div>
-        <div class="se-arrow">↗</div>
-      </div>
-      <div class="se-item" onclick="document.getElementById('choose-your-car').scrollIntoView({behavior:'smooth'})" style="border-left:3px solid var(--accent); background:rgba(212,255,0,0.02);">
-        <div class="se-num" style="color:var(--accent);">07</div>
-        <div class="se-body">
-          <div class="se-name" style="color:var(--accent); font-weight:700;">Choose Your Car</div>
-          <div class="se-desc">Handpick your exact vehicle model with real specs, passenger capacity, verified photos, and transparent pricing.</div>
-        </div>
-        <div class="se-arrow" style="color:var(--accent);">↗</div>
-      </div>
-      <div class="se-item" onclick="selectSvc('ambulance')">
-        <div class="se-num">08</div>
-        <div class="se-body">
-          <div class="se-name">Ambulance Service</div>
-          <div class="se-desc">24/7 rapid patient &amp; emergency transfer. General, AC, ICU/Oxygen, and Freezer Van options across Bangladesh.</div>
-        </div>
-        <div class="se-arrow">↗</div>
-      </div>
-    </div>
-  </section>
+  <main id="main-content">
 
-  <!-- CHOOSE YOUR CAR — Interactive Vehicle Selection & Fleet Showcase -->
-  <section class="choose-car-section" id="choose-your-car">
-    <div class="cyc-container">
-      <div class="cyc-header-wrap">
-        <div>
-          <div class="cyc-tag">
-            <i class="ph-bold ph-car-profile"></i> Handpick Your Exact Vehicle
+    <!-- 2. STANDALONE BOOKING CONSOLE SECTION BELOW HERO (IMAGE-FREE) -->
+    <section class="booking-band" id="hero">
+      <div class="uber-container">
+        <div class="booking-band-inner">
+          <div class="booking-band-head">
+            <div>
+              <h2 class="booking-band-heading">Reserve your <span class="rn-text-rotate"
+                  data-text-rotate="airport pickup|hourly sedan|intercity HiAce|corporate ride|24/7 ambulance"
+                  data-rotate-interval="2600" data-rotate-stagger="22">airport pickup</span></h2>
+              <p class="booking-band-sub">Select service type, route, and schedule for instant master-tariff fares
+                across all 64 districts.</p>
+            </div>
           </div>
-          <h2 class="cyc-main-title">
-            Choose Your Car.<br/><span class="cyc-main-sub">Transparent specs. Dedicated chauffeur.</span>
-          </h2>
-          <p class="cyc-lead-p">
-            Select the exact car model tailored to your journey, passengers, and luggage requirements across Bangladesh.
-          </p>
-        </div>
-        <!-- Filter Tabs -->
-        <div class="cyc-filter-tabs">
-          <button type="button" class="cyc-tab-btn active" onclick="filterCycFleet('all', this)">All Fleet (5)</button>
-          <button type="button" class="cyc-tab-btn" onclick="filterCycFleet('sedan', this)">Executive Sedan</button>
-          <button type="button" class="cyc-tab-btn" onclick="filterCycFleet('mpv', this)">7-Seater MPV</button>
-          <button type="button" class="cyc-tab-btn" onclick="filterCycFleet('microbus', this)">14-Seater HiAce</button>
-          <button type="button" class="cyc-tab-btn" onclick="filterCycFleet('suv', this)">VIP Luxury SUV</button>
+          <div class="booking-band-main">
+            <div class="booking-section" id="booking-section">
+              <div class="bs-inner">
+                <div class="bs-label">
+                  <span class="bs-label-text">Trip details</span>
+                  <span class="bs-guarantee-tag">Flexible bKash, Nagad &amp; Cash</span>
+                </div>
+
+                <div class="bs-console">
+                  <div class="bs-tabs" id="bs-tabs" role="tablist" aria-label="Service types">
+                    <button type="button" class="bs-tab active" data-svc="airport" role="tab" aria-selected="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path
+                          d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+                      </svg>
+                      <span>Airport</span>
+                    </button>
+                    <button type="button" class="bs-tab" data-svc="hourly" role="tab" aria-selected="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <polyline points="12 7 12 12 15 14" />
+                      </svg>
+                      <span>Hourly</span>
+                    </button>
+                    <button type="button" class="bs-tab" data-svc="intercity" role="tab" aria-selected="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M7 17l-4-4 4-4M3 13h18M17 7l4 4-4 4" />
+                      </svg>
+                      <span>Intercity</span>
+                    </button>
+                    <button type="button" class="bs-tab" data-svc="tour" role="tab" aria-selected="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                      </svg>
+                      <span>Tour</span>
+                    </button>
+                    <button type="button" class="bs-tab" data-svc="event" role="tab" aria-selected="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="17" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                      </svg>
+                      <span>Event</span>
+                    </button>
+                    <button type="button" class="bs-tab" data-svc="corporate" role="tab" aria-selected="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <rect x="3" y="7" width="18" height="14" rx="2" />
+                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      <span>Corporate</span>
+                    </button>
+                    <button type="button" class="bs-tab" data-svc="ambulance" role="tab" aria-selected="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      <span>Ambulance</span>
+                    </button>
+                  </div>
+
+                  <div class="bs-forms">
+
+                    <!-- AIRPORT FORM -->
+                    <div class="bs-form active" id="bsf-airport">
+                      <div class="bf-row">
+                        <div class="bf-field">
+                          <label for="af-type">Pickup type</label>
+                          <select id="af-type">
+                            <option>From Airport</option>
+                            <option>To Airport</option>
+                          </select>
+                        </div>
+                        <div class="bf-field">
+                          <label for="af-trip">Trip</label>
+                          <select id="af-trip">
+                            <option>One Way</option>
+                            <option>Round Trip</option>
+                          </select>
+                        </div>
+                        <div class="bf-field bf-wide">
+                          <label for="af-loc">Location</label>
+                          <input type="text" id="af-loc" placeholder="Gulshan 2, Banani, Dhanmondi" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="af-date">Date</label>
+                          <input type="date" id="af-date" aria-label="Pickup date" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="af-time">Time</label>
+                          <input type="time" id="af-time" aria-label="Pickup time" />
+                        </div>
+                        <div class="bf-field bf-wide bf-counter">
+                          <label>Passengers</label>
+                          <div class="counter">
+                            <button type="button" onclick="cnt('af-pax',-1)" aria-label="Decrease passengers">−</button>
+                            <span id="af-pax">1</span>
+                            <button type="button" onclick="cnt('af-pax',1)" aria-label="Increase passengers">+</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="seat-msg" id="sm-airport"></div>
+                      <div class="bf-actions-row">
+                        <button type="button" class="bf-submit" onclick="goBook('airport')">See available cars</button>
+                        <a href="login-sliding.html" class="uber-inline-login-link">Log in to view recent trips</a>
+                      </div>
+                    </div>
+
+                    <!-- HOURLY FORM -->
+                    <div class="bs-form" id="bsf-hourly">
+                      <div class="bf-row">
+                        <div class="bf-field bf-wide">
+                          <label for="hf-loc">Pickup location</label>
+                          <input type="text" id="hf-loc" placeholder="Area or street address" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="hf-start">Start date and time</label>
+                          <input type="datetime-local" id="hf-start" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="hf-duration">Duration</label>
+                          <select id="hf-duration">
+                            <option>2 Hours</option>
+                            <option>4 Hours</option>
+                            <option>6 Hours</option>
+                            <option>8 Hours</option>
+                            <option>Full Day</option>
+                          </select>
+                        </div>
+                        <div class="bf-field">
+                          <label for="hf-scope">Trip scope</label>
+                          <select id="hf-scope">
+                            <option>Within City</option>
+                            <option>Outside City</option>
+                          </select>
+                        </div>
+                        <div class="bf-field bf-counter">
+                          <label>Passengers</label>
+                          <div class="counter">
+                            <button type="button" onclick="cnt('hf-pax',-1)" aria-label="Decrease passengers">−</button>
+                            <span id="hf-pax">1</span>
+                            <button type="button" onclick="cnt('hf-pax',1)" aria-label="Increase passengers">+</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="seat-msg" id="sm-hourly"></div>
+                      <div class="bf-actions-row">
+                        <button type="button" class="bf-submit" onclick="goBook('hourly')">See available cars</button>
+                      </div>
+                    </div>
+
+                    <!-- INTERCITY FORM -->
+                    <div class="bs-form" id="bsf-intercity">
+                      <div class="bf-row">
+                        <div class="bf-field">
+                          <label for="ic-from">From</label>
+                          <select id="ic-from">
+                            <option>Dhaka</option>
+                            <option>Chittagong</option>
+                            <option>Sylhet</option>
+                            <option>Rajshahi</option>
+                            <option>Khulna</option>
+                            <option>Barisal</option>
+                            <option>Cox's Bazar</option>
+                          </select>
+                        </div>
+                        <div class="bf-field">
+                          <label for="ic-to">To</label>
+                          <select id="ic-to">
+                            <option>Chittagong</option>
+                            <option>Dhaka</option>
+                            <option>Sylhet</option>
+                            <option>Rajshahi</option>
+                            <option>Khulna</option>
+                            <option>Barisal</option>
+                            <option>Cox's Bazar</option>
+                          </select>
+                        </div>
+                        <div class="bf-field">
+                          <label for="ic-date">Date</label>
+                          <input type="date" id="ic-date" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="ic-trip">Trip</label>
+                          <select id="ic-trip">
+                            <option>One Way</option>
+                            <option>Round Trip</option>
+                          </select>
+                        </div>
+                        <div class="bf-field bf-wide bf-counter">
+                          <label>Passengers</label>
+                          <div class="counter">
+                            <button type="button" onclick="cnt('ic-pax',-1)" aria-label="Decrease passengers">−</button>
+                            <span id="ic-pax">1</span>
+                            <button type="button" onclick="cnt('ic-pax',1)" aria-label="Increase passengers">+</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="seat-msg" id="sm-intercity"></div>
+                      <div class="bf-actions-row">
+                        <button type="button" class="bf-submit" onclick="goBook('intercity')">See available
+                          cars</button>
+                      </div>
+                    </div>
+
+                    <!-- TOUR FORM -->
+                    <div class="bs-form" id="bsf-tour">
+                      <div class="bf-row">
+                        <div class="bf-field">
+                          <label for="tf-from">From</label>
+                          <select id="tf-from">
+                            <option>Dhaka</option>
+                            <option>Chittagong</option>
+                            <option>Sylhet</option>
+                          </select>
+                        </div>
+                        <div class="bf-field">
+                          <label for="tf-duration">Duration</label>
+                          <select id="tf-duration">
+                            <option>1 Day</option>
+                            <option>2 Days</option>
+                            <option>3 Days</option>
+                            <option>4 Days</option>
+                            <option>5+ Days</option>
+                          </select>
+                        </div>
+                        <div class="bf-field bf-wide">
+                          <label for="tf-dest">Destinations</label>
+                          <input type="text" id="tf-dest" placeholder="Cox's Bazar, Bandarban, Sajek" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="tf-date">Start date</label>
+                          <input type="date" id="tf-date" />
+                        </div>
+                        <div class="bf-field bf-counter">
+                          <label>Passengers</label>
+                          <div class="counter">
+                            <button type="button" onclick="cnt('tf-pax',-1)" aria-label="Decrease passengers">−</button>
+                            <span id="tf-pax">1</span>
+                            <button type="button" onclick="cnt('tf-pax',1)" aria-label="Increase passengers">+</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="seat-msg" id="sm-tour"></div>
+                      <div class="bf-actions-row">
+                        <button type="button" class="bf-submit" onclick="goBook('tour')">See available cars</button>
+                      </div>
+                    </div>
+
+                    <!-- EVENT FORM -->
+                    <div class="bs-form" id="bsf-event">
+                      <div class="bf-row">
+                        <div class="bf-field">
+                          <label for="ef-type">Event option</label>
+                          <select id="ef-type">
+                            <option value="wedding_groom">Wedding Groom Car</option>
+                            <option value="wedding_guest">Wedding Guest Car</option>
+                            <option value="event">Event Car</option>
+                          </select>
+                        </div>
+                        <div class="bf-field">
+                          <label for="ef-date">Date</label>
+                          <input type="date" id="ef-date" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="ef-pickup">Pickup</label>
+                          <input type="text" id="ef-pickup" placeholder="Pickup area" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="ef-venue">Venue</label>
+                          <input type="text" id="ef-venue" placeholder="Convention hall or address" />
+                        </div>
+                        <div class="bf-field bf-wide bf-counter">
+                          <label>Cars needed</label>
+                          <div class="counter">
+                            <button type="button" onclick="cnt('ef-cars',-1)" aria-label="Decrease cars">−</button>
+                            <span id="ef-cars">1</span>
+                            <button type="button" onclick="cnt('ef-cars',1)" aria-label="Increase cars">+</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="bf-actions-row">
+                        <button type="button" class="bf-submit" onclick="goBook('event')">Continue to event
+                          booking</button>
+                      </div>
+                    </div>
+
+                    <!-- CORPORATE FORM -->
+                    <div class="bs-form" id="bsf-corporate">
+                      <div class="bf-row">
+                        <div class="bf-field">
+                          <label for="cf-co">Company</label>
+                          <input type="text" id="cf-co" placeholder="Company name" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="cf-contract">Contract</label>
+                          <select id="cf-contract">
+                            <option>One-Time</option>
+                            <option>Daily</option>
+                            <option>Weekly</option>
+                            <option>Monthly</option>
+                          </select>
+                        </div>
+                        <div class="bf-field">
+                          <label for="cf-pick">Office pickup</label>
+                          <input type="text" id="cf-pick" placeholder="Office location" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="cf-drop">Drop location</label>
+                          <input type="text" id="cf-drop" placeholder="Destination" />
+                        </div>
+                        <div class="bf-field bf-wide bf-counter">
+                          <label>Passengers</label>
+                          <div class="counter">
+                            <button type="button" onclick="cnt('cf-pax',-1)" aria-label="Decrease passengers">−</button>
+                            <span id="cf-pax">1</span>
+                            <button type="button" onclick="cnt('cf-pax',1)" aria-label="Increase passengers">+</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="seat-msg" id="sm-corporate"></div>
+                      <div class="bf-actions-row">
+                        <button type="button" class="bf-submit" onclick="goBook('corporate')">See available
+                          cars</button>
+                      </div>
+                    </div>
+
+                    <!-- AMBULANCE FORM -->
+                    <div class="bs-form" id="bsf-ambulance">
+                      <div class="bf-row">
+                        <div class="bf-field bf-wide">
+                          <label for="amb-cat">Ambulance category</label>
+                          <select id="amb-cat">
+                            <option value="">Loading categories...</option>
+                          </select>
+                        </div>
+                        <div class="bf-field">
+                          <label for="amb-pick">Pickup</label>
+                          <input type="text" id="amb-pick" placeholder="Home or clinic" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="amb-drop">Hospital</label>
+                          <input type="text" id="amb-drop" placeholder="Destination hospital" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="amb-date">Date</label>
+                          <input type="date" id="amb-date" />
+                        </div>
+                        <div class="bf-field">
+                          <label for="amb-time">Time</label>
+                          <input type="time" id="amb-time" />
+                        </div>
+                      </div>
+                      <div class="bf-actions-row">
+                        <button type="button" class="bf-submit" onclick="goBook('ambulance')">Book ambulance</button>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <!-- Fleet Grid -->
-      <div class="cyc-fleet-grid" id="cyc-fleet-grid">
-        <!-- 1: Toyota Premio -->
-        <div class="cyc-card" data-cat="sedan">
-          <div class="cyc-card-img-wrap">
-            <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80" alt="Toyota Premio" class="cyc-card-img" loading="lazy"/>
-            <span class="cyc-badge-pill">Executive VIP Sedan</span>
+    <!-- 3. SERVICES — COMPACT 3x2 MOBILE APP TILES / 3-COL DESKTOP -->
+    <section class="uber-section" id="services">
+      <div class="uber-container">
+        <div class="uber-section-head">
+          <h2 class="uber-section-title">Services</h2>
+          <p class="uber-section-sub">Select a service to calculate your fare and browse available vehicles.</p>
+        </div>
+
+        <div class="uber-suggestions-grid">
+
+          <div class="uber-suggestion-card" data-svc="airport" onclick="selectSvc('airport')" role="button"
+            tabindex="0">
+            <div class="usc-body">
+              <div class="usc-title">Airport</div>
+              <div class="usc-desc">Pickups and drops for Hazrat Shahjalal, Chattogram, and Sylhet terminals.</div>
+              <span class="usc-btn">Select</span>
+            </div>
+            <div class="usc-icon usc-icon--airport" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <rect x="4" y="34" width="40" height="6" rx="3" fill="#CBD5E1" />
+                <path d="M10 37h4M20 37h8M34 37h4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+                <path
+                  d="M8 27l11-4 13-13c1.6-1.6 4.2-2 5.4-.8 1.2 1.2.8 3.8-.8 5.4L24 27l-4 11-3.5-3.5 1.8-6.2-6.2 1.8L8 27z"
+                  fill="#0F172A" />
+                <path d="M22 19l-10-4 2.8-2.8L26 15l-4 4z" fill="#0A6847" />
+                <path d="M28 24l4 10 2.8-2.8L32 20l-4 4z" fill="#0A6847" />
+                <circle cx="34.5" cy="12.5" r="1.5" fill="#38BDF8" />
+              </svg>
+            </div>
           </div>
-          <div class="cyc-card-content">
-            <div class="cyc-card-head">
+
+          <div class="uber-suggestion-card" data-svc="hourly" onclick="selectSvc('hourly')" role="button" tabindex="0">
+            <div class="usc-body">
+              <div class="usc-title">Hourly</div>
+              <div class="usc-desc">Car and chauffeur on standby for 2 to 12 hours or full-day city errands.</div>
+              <span class="usc-btn">Select</span>
+            </div>
+            <div class="usc-icon usc-icon--hourly" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <rect x="20" y="5" width="8" height="4" rx="1.5" fill="#0A6847" />
+                <path d="M35 11l3 3" stroke="#0A6847" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="24" cy="25" r="16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" />
+                <circle cx="24" cy="25" r="12.5" fill="#ECFDF5" />
+                <path d="M24 15v10l6.5 4" stroke="#0A6847" stroke-width="2.6" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <circle cx="24" cy="25" r="2.2" fill="#0F172A" />
+                <path d="M12 37h24l-2-5H14l-2 5z" fill="#0F172A" />
+                <circle cx="16.5" cy="39" r="2.5" fill="#0A6847" stroke="#FFFFFF" stroke-width="1" />
+                <circle cx="31.5" cy="39" r="2.5" fill="#0A6847" stroke="#FFFFFF" stroke-width="1" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="uber-suggestion-card" data-svc="intercity" onclick="selectSvc('intercity')" role="button"
+            tabindex="0">
+            <div class="usc-body">
+              <div class="usc-title">Intercity</div>
+              <div class="usc-desc">Point-to-point highway travel across 64 districts with transparent pricing.</div>
+              <span class="usc-btn">Select</span>
+            </div>
+            <div class="usc-icon usc-icon--intercity" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M14 40L20 14h8l6 26H14z" fill="#334155" />
+                <path d="M24 17v4M24 25v5M24 34v5" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M12 10c-2.8 0-5 2.2-5 5 0 3.8 5 9 5 9s5-5.2 5-9c0-2.8-2.2-5-5-5z" fill="#0A6847" />
+                <circle cx="12" cy="15" r="2" fill="#FFFFFF" />
+                <path d="M36 6c-2.8 0-5 2.2-5 5 0 3.8 5 9 5 9s5-5.2 5-9c0-2.8-2.2-5-5-5z" fill="#DC2626" />
+                <circle cx="36" cy="11" r="2" fill="#FFFFFF" />
+                <rect x="17" y="29" width="14" height="7" rx="2.5" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5" />
+                <rect x="19" y="25" width="10" height="5" rx="2" fill="#0F172A" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="uber-suggestion-card" data-svc="tour" onclick="selectSvc('tour')" role="button" tabindex="0">
+            <div class="usc-body">
+              <div class="usc-title">Tour</div>
+              <div class="usc-desc">Multi-day family itineraries to Cox's Bazar, Sylhet, Sajek, and Bandarban.</div>
+              <span class="usc-btn">Select</span>
+            </div>
+            <div class="usc-icon usc-icon--tour" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="35" cy="13" r="5" fill="#F59E0B" />
+                <path d="M6 36l11-16 8 10 6-7 11 13H6z" fill="#0A6847" />
+                <path d="M21 36l10-13 11 13H21z" fill="#059669" />
+                <path d="M17 20l-3.5 5h7L17 20z" fill="#ECFDF5" opacity="0.85" />
+                <path d="M18 36c2-4 5-6 9-6s7 2 9 6H18z" fill="#1E293B" />
+                <path d="M24 32.5h6" stroke="#FBBF24" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="uber-suggestion-card" data-svc="event" onclick="selectSvc('event')" role="button" tabindex="0">
+            <div class="usc-body">
+              <div class="usc-title">Wedding</div>
+              <div class="usc-desc">Coordinated groom cars and guest shuttles for weddings and receptions.</div>
+              <span class="usc-btn">Select</span>
+            </div>
+            <div class="usc-icon usc-icon--wedding" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="19" cy="15" r="6.5" stroke="#D97706" stroke-width="2.6" />
+                <circle cx="29" cy="15" r="6.5" stroke="#F59E0B" stroke-width="2.6" />
+                <path d="M10 34l3-7h22l3 7v5H10v-5z" fill="#0F172A" />
+                <path d="M15 27l3-5h12l3 5H15z" fill="#334155" />
+                <path d="M13 28l11 5 11-5" stroke="#E11D48" stroke-width="2.4" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <circle cx="24" cy="33" r="2.8" fill="#E11D48" />
+                <circle cx="15.5" cy="39.5" r="3" fill="#475569" stroke="#FFFFFF" stroke-width="1.2" />
+                <circle cx="32.5" cy="39.5" r="3" fill="#475569" stroke="#FFFFFF" stroke-width="1.2" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="uber-suggestion-card" data-svc="ambulance" onclick="selectSvc('ambulance')" role="button"
+            tabindex="0">
+            <div class="usc-body">
+              <div class="usc-title">Ambulance</div>
+              <div class="usc-desc">24/7 patient transfer with AC, ICU/Oxygen, and Freezer Van options.</div>
+              <span class="usc-btn">Select</span>
+            </div>
+            <div class="usc-icon usc-icon--ambulance" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <rect x="19" y="10" width="6" height="3.5" rx="1.5" fill="#EF4444" />
+                <path d="M6 19a3 3 0 0 1 3-3h21l5 7h4a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V19z" fill="#FFFFFF"
+                  stroke="#0F172A" stroke-width="2" />
+                <path d="M30 19h4.5l3.5 5H30v-5z" fill="#BAE6FD" />
+                <rect x="6" y="29" width="36" height="3" fill="#DC2626" />
+                <path d="M17 19.5v7M13.5 23h7" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="14.5" cy="37" r="4" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.5" />
+                <circle cx="34.5" cy="37" r="4" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.5" />
+              </svg>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FLEET SHOWCASE — INTERNATIONAL EDITORIAL CAROUSEL -->
+    <section class="choose-car-section" id="choose-your-car">
+      <div class="cyc-container">
+        <div class="cyc-header-wrap">
+          <div data-reveal>
+            <span class="rn-wl-eyebrow">VERIFIED FLEET · CHAUFFEUR INCLUDED</span>
+            <h2 class="cyc-main-title">Choose your <strong>vehicle.</strong></h2>
+          </div>
+          <div class="cyc-controls-row" data-reveal data-reveal-delay="1">
+            <div class="cyc-filter-tabs" role="tablist" aria-label="Filter fleet by vehicle type">
+              <button type="button" class="cyc-tab-btn active" onclick="filterCycFleet('all', this)">All (5)</button>
+              <button type="button" class="cyc-tab-btn" onclick="filterCycFleet('sedan', this)">Sedan</button>
+              <button type="button" class="cyc-tab-btn" onclick="filterCycFleet('mpv', this)">7-Seater</button>
+              <button type="button" class="cyc-tab-btn" onclick="filterCycFleet('microbus', this)">HiAce</button>
+              <button type="button" class="cyc-tab-btn" onclick="filterCycFleet('suv', this)">SUV</button>
+            </div>
+            <div class="cyc-arrows" aria-label="Carousel controls">
+              <button type="button" class="cyc-arrow-btn" id="cyc-prev" aria-label="Previous vehicle">←</button>
+              <button type="button" class="cyc-arrow-btn" id="cyc-next" aria-label="Next vehicle">→</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cyc-fleet-grid" id="cyc-fleet-grid">
+          <article class="cyc-card" data-cat="sedan">
+            <div class="cyc-card-img-wrap">
+              <img src="/assets/toyota-premio.YJM9Z5vF.jpg" alt="White Toyota Premio sedan" class="cyc-card-img"
+                loading="lazy" />
+            </div>
+            <div class="cyc-card-content">
+              <div class="cyc-card-top">
+                <span class="cyc-cat-kicker">EXECUTIVE SEDAN</span>
+                <div class="cyc-car-price">৳2,800 <span class="cyc-price-sub">/ trip</span></div>
+              </div>
               <h3 class="cyc-car-name">Toyota Premio / Allion</h3>
-              <div class="cyc-car-price">৳2,800 <span class="cyc-price-sub">/ trip</span></div>
+              <p class="cyc-car-desc">Business travel, airport pickups, and city appointments with quiet cabin comfort.
+              </p>
+              <div class="cyc-spec-strip">
+                <div><small>Capacity</small><strong>4 Seats</strong></div>
+                <div><small>Luggage</small><strong>3 Bags</strong></div>
+                <div><small>Driver</small><strong>Included</strong></div>
+              </div>
+              <a href="find-cars.html?car=Toyota+Premio&service=hourly"
+                class="rn-wl-btn rn-wl-btn--light cyc-wl-btn">SELECT VEHICLE</a>
             </div>
-            <p class="cyc-car-desc">Premium executive comfort for corporate executives, weddings, and airport VIP meet & greet.</p>
-            <div class="cyc-specs-row">
-              <span class="cyc-spec-item"><i class="ph-bold ph-users"></i> 4 Seats</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-suitcase"></i> 3 Bags</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-snowflake"></i> Chilled AC</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-gas-can"></i> Octane</span>
-            </div>
-            <div class="cyc-perk-line">
-              <i class="ph-fill ph-check-circle" style="color:var(--accent);"></i> Suited Executive Chauffeur Included
-            </div>
-            <div class="cyc-card-actions">
-              <a href="find-cars.html?car=Toyota+Premio&service=hourly" class="cyc-btn-book">
-                <span>Select This Car</span> <i class="ph-bold ph-arrow-right"></i>
-              </a>
-            </div>
-          </div>
-        </div>
+          </article>
 
-        <!-- 2: Toyota Noah Hybrid -->
-        <div class="cyc-card" data-cat="mpv">
-          <div class="cyc-card-img-wrap">
-            <img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80" alt="Toyota Noah" class="cyc-card-img" loading="lazy"/>
-            <span class="cyc-badge-pill" style="background:rgba(0,255,163,0.15); color:#00ffa3; border-color:rgba(0,255,163,0.3);">7-Seater Family MPV</span>
-          </div>
-          <div class="cyc-card-content">
-            <div class="cyc-card-head">
+          <article class="cyc-card" data-cat="mpv">
+            <div class="cyc-card-img-wrap">
+              <img src="/assets/toyota-noah.gEP8ylPr.jpg" alt="White Toyota Noah Hybrid MPV" class="cyc-card-img"
+                loading="lazy" />
+            </div>
+            <div class="cyc-card-content">
+              <div class="cyc-card-top">
+                <span class="cyc-cat-kicker">7-SEATER MPV</span>
+                <div class="cyc-car-price">৳3,800 <span class="cyc-price-sub">/ trip</span></div>
+              </div>
               <h3 class="cyc-car-name">Toyota Noah / Voxy</h3>
-              <div class="cyc-car-price">৳3,800 <span class="cyc-price-sub">/ trip</span></div>
+              <p class="cyc-car-desc">Spacious 7-seater hybrid MPV suited for family airport runs and highway travel.
+              </p>
+              <div class="cyc-spec-strip">
+                <div><small>Capacity</small><strong>7 Seats</strong></div>
+                <div><small>Luggage</small><strong>4 Bags</strong></div>
+                <div><small>Driver</small><strong>Highway</strong></div>
+              </div>
+              <a href="find-cars.html?car=Toyota+Noah&service=tour" class="rn-wl-btn rn-wl-btn--light cyc-wl-btn">SELECT
+                VEHICLE</a>
             </div>
-            <p class="cyc-car-desc">Spacious 7-seater multi-purpose vehicle designed for highway tours, airport luggage, and family trips.</p>
-            <div class="cyc-specs-row">
-              <span class="cyc-spec-item"><i class="ph-bold ph-users"></i> 7 Seats</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-suitcase"></i> 4 Bags</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-snowflake"></i> Dual AC</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-leaf"></i> Hybrid</span>
-            </div>
-            <div class="cyc-perk-line">
-              <i class="ph-fill ph-check-circle" style="color:var(--accent);"></i> Highway Tour Expert Driver Included
-            </div>
-            <div class="cyc-card-actions">
-              <a href="find-cars.html?car=Toyota+Noah&service=tour" class="cyc-btn-book">
-                <span>Select This Car</span> <i class="ph-bold ph-arrow-right"></i>
-              </a>
-            </div>
-          </div>
-        </div>
+          </article>
 
-        <!-- 3: Toyota HiAce Grand Cabin -->
-        <div class="cyc-card" data-cat="microbus">
-          <div class="cyc-card-img-wrap">
-            <img src="https://images.unsplash.com/photo-1559297434-fae8a1916a79?auto=format&fit=crop&w=800&q=80" alt="Toyota HiAce" class="cyc-card-img" loading="lazy"/>
-            <span class="cyc-badge-pill" style="background:rgba(255,193,7,0.15); color:#ffc107; border-color:rgba(255,193,7,0.3);">14-Seater Grand Cabin</span>
-          </div>
-          <div class="cyc-card-content">
-            <div class="cyc-card-head">
+          <article class="cyc-card" data-cat="microbus">
+            <div class="cyc-card-img-wrap">
+              <img src="/assets/toyota-hiace.dL5sDm_-.jpg" alt="White Toyota HiAce Super GL microbus" class="cyc-card-img"
+                loading="lazy" />
+            </div>
+            <div class="cyc-card-content">
+              <div class="cyc-card-top">
+                <span class="cyc-cat-kicker">14-SEATER MICROBUS</span>
+                <div class="cyc-car-price">৳4,800 <span class="cyc-price-sub">/ trip</span></div>
+              </div>
               <h3 class="cyc-car-name">Toyota HiAce Super GL</h3>
-              <div class="cyc-car-price">৳4,800 <span class="cyc-price-sub">/ trip</span></div>
+              <p class="cyc-car-desc">High-roof microbus for office teams, wedding guests, and intercity group tours.
+              </p>
+              <div class="cyc-spec-strip">
+                <div><small>Capacity</small><strong>14 Seats</strong></div>
+                <div><small>Luggage</small><strong>8 Bags</strong></div>
+                <div><small>Driver</small><strong>Commercial</strong></div>
+              </div>
+              <a href="find-cars.html?car=Toyota+HiAce&service=intercity"
+                class="rn-wl-btn rn-wl-btn--light cyc-wl-btn">SELECT VEHICLE</a>
             </div>
-            <p class="cyc-car-desc">High-roof microbus for corporate teams, wedding delegations, and intercity group tours.</p>
-            <div class="cyc-specs-row">
-              <span class="cyc-spec-item"><i class="ph-bold ph-users"></i> 14 Seats</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-suitcase"></i> 8 Bags</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-snowflake"></i> Full Cabin AC</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-gas-can"></i> Dual Fuel</span>
-            </div>
-            <div class="cyc-perk-line">
-              <i class="ph-fill ph-check-circle" style="color:var(--accent);"></i> Heavy Commercial BRTA Master Driver
-            </div>
-            <div class="cyc-card-actions">
-              <a href="find-cars.html?car=Toyota+HiAce&service=intercity" class="cyc-btn-book">
-                <span>Select This Car</span> <i class="ph-bold ph-arrow-right"></i>
-              </a>
-            </div>
-          </div>
-        </div>
+          </article>
 
-        <!-- 4: Toyota Land Cruiser Prado -->
-        <div class="cyc-card" data-cat="suv">
-          <div class="cyc-card-img-wrap">
-            <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80" alt="Toyota Prado" class="cyc-card-img" loading="lazy"/>
-            <span class="cyc-badge-pill" style="background:rgba(212,255,0,0.18); color:var(--accent); border-color:rgba(212,255,0,0.4);">VIP Luxury 4x4 SUV</span>
-          </div>
-          <div class="cyc-card-content">
-            <div class="cyc-card-head">
+          <article class="cyc-card" data-cat="suv">
+            <div class="cyc-card-img-wrap">
+              <img src="/assets/toyota-prado.DRbGJwL3.jpg" alt="White Toyota Land Cruiser Prado SUV" class="cyc-card-img"
+                loading="lazy" />
+            </div>
+            <div class="cyc-card-content">
+              <div class="cyc-card-top">
+                <span class="cyc-cat-kicker">4×4 EXECUTIVE SUV</span>
+                <div class="cyc-car-price">৳9,500 <span class="cyc-price-sub">/ day</span></div>
+              </div>
               <h3 class="cyc-car-name">Toyota Land Cruiser Prado</h3>
-              <div class="cyc-car-price">৳9,500 <span class="cyc-price-sub">/ day</span></div>
+              <p class="cyc-car-desc">Full-size 4WD SUV for senior executives, diplomatic visits, and outstation travel.
+              </p>
+              <div class="cyc-spec-strip">
+                <div><small>Capacity</small><strong>7 Seats</strong></div>
+                <div><small>Luggage</small><strong>5 Bags</strong></div>
+                <div><small>Driver</small><strong>Executive</strong></div>
+              </div>
+              <a href="find-cars.html?car=Toyota+Prado&service=event"
+                class="rn-wl-btn rn-wl-btn--light cyc-wl-btn">SELECT VEHICLE</a>
             </div>
-            <p class="cyc-car-desc">Flagship executive SUV for embassy guests, high-profile delegations, and luxury motorcades.</p>
-            <div class="cyc-specs-row">
-              <span class="cyc-spec-item"><i class="ph-bold ph-users"></i> 7 Seats</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-suitcase"></i> 5 Bags</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-snowflake"></i> Quad Climate</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-shield-check"></i> 4WD Armor</span>
-            </div>
-            <div class="cyc-perk-line">
-              <i class="ph-fill ph-check-circle" style="color:var(--accent);"></i> VIP Protocol & Security-Trained Chauffeur
-            </div>
-            <div class="cyc-card-actions">
-              <a href="find-cars.html?car=Toyota+Prado&service=event" class="cyc-btn-book">
-                <span>Select This Car</span> <i class="ph-bold ph-arrow-right"></i>
-              </a>
-            </div>
-          </div>
-        </div>
+          </article>
 
-        <!-- 5: Toyota Axio -->
-        <div class="cyc-card" data-cat="sedan">
-          <div class="cyc-card-img-wrap">
-            <img src="https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80" alt="Toyota Axio" class="cyc-card-img" loading="lazy"/>
-            <span class="cyc-badge-pill">Economy City Sedan</span>
-          </div>
-          <div class="cyc-card-content">
-            <div class="cyc-card-head">
+          <article class="cyc-card" data-cat="sedan">
+            <div class="cyc-card-img-wrap">
+              <img src="/assets/toyota-axio.Cy9MBaFy.jpg" alt="White Toyota Corolla Axio sedan" class="cyc-card-img"
+                loading="lazy" />
+            </div>
+            <div class="cyc-card-content">
+              <div class="cyc-card-top">
+                <span class="cyc-cat-kicker">CITY ECONOMY</span>
+                <div class="cyc-car-price">৳2,200 <span class="cyc-price-sub">/ trip</span></div>
+              </div>
               <h3 class="cyc-car-name">Toyota Axio / Corolla</h3>
-              <div class="cyc-car-price">৳2,200 <span class="cyc-price-sub">/ trip</span></div>
+              <p class="cyc-car-desc">Practical city sedan for daily office runs, errands, and budget airport transfers.
+              </p>
+              <div class="cyc-spec-strip">
+                <div><small>Capacity</small><strong>4 Seats</strong></div>
+                <div><small>Luggage</small><strong>2 Bags</strong></div>
+                <div><small>Driver</small><strong>Included</strong></div>
+              </div>
+              <a href="find-cars.html?car=Toyota+Axio&service=hourly"
+                class="rn-wl-btn rn-wl-btn--light cyc-wl-btn">SELECT VEHICLE</a>
             </div>
-            <p class="cyc-car-desc">Reliable, efficient sedan for city office runs, personal errands, and budget-friendly airport pickups.</p>
-            <div class="cyc-specs-row">
-              <span class="cyc-spec-item"><i class="ph-bold ph-users"></i> 4 Seats</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-suitcase"></i> 2 Bags</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-snowflake"></i> Chilled AC</span>
-              <span class="cyc-spec-item"><i class="ph-bold ph-gas-can"></i> CNG / Octane</span>
+          </article>
+        </div>
+      </div>
+    </section>
+    </section>
+
+    <!-- 4B. INTERACTIVE DHAKA CITY MAP & PHONE LENS DISPATCH SIMULATOR -->
+    <section class="rn-gr-section" id="rownaa-city-lens" aria-label="Interactive Dhaka Dispatch Map">
+      <div class="rn-gr-stage" id="rn-gr-stage">
+        <div class="rn-gr-plan" id="rn-gr-plan">
+          <svg class="rn-gr-route-svg" aria-hidden="true">
+            <path id="rn-gr-page-preview" fill="none" stroke="rgba(28,25,23,0.65)" stroke-width="3"
+              stroke-linecap="round" stroke-dasharray="1 9" />
+            <path id="rn-gr-page-route" fill="none" stroke="#0a6847" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="rn-gr-flag" id="rn-gr-flag" aria-hidden="true">
+          <span class="rn-gr-flag-pill">
+            <span class="rn-gr-flag-icon">⚑</span>
+            <span id="rn-gr-flag-name">Gulshan 2</span>
+            <span class="rn-gr-flag-meta" id="rn-gr-flag-meta">৳1,560 · 8 min</span>
+          </span>
+          <span class="rn-gr-flag-stem"></span>
+          <span class="rn-gr-flag-dot"></span>
+        </div>
+
+        <div class="rn-gr-page-car" id="rn-gr-page-car" aria-hidden="true"></div>
+
+        <div class="rn-gr-cursor-tag" id="rn-gr-cursor-tag" aria-hidden="true">
+          <span class="rn-gr-cursor-ring"></span>
+          <span class="rn-gr-cursor-label" id="rn-gr-cursor-label">Go to Banani</span>
+        </div>
+
+        <div class="rn-gr-phone-spot" id="rn-gr-phone">
+          <span class="rn-gr-phone-glow" aria-hidden="true"></span>
+          <div class="rn-gr-phone">
+            <div class="rn-gr-bezel">
+              <div class="rn-gr-screen" id="rn-gr-screen">
+                <div class="rn-gr-screen-map" id="rn-gr-screen-map"></div>
+                <svg class="rn-gr-route-svg" aria-hidden="true">
+                  <path id="rn-gr-lens-preview" fill="none" stroke="rgba(28,25,23,0.55)" stroke-width="4"
+                    stroke-linecap="round" stroke-dasharray="1 8" />
+                  <path id="rn-gr-lens-route" fill="none" stroke="#0a6847" stroke-width="5" stroke-linecap="round" />
+                </svg>
+
+                <div class="rn-gr-pin" id="rn-gr-pin" aria-hidden="true">
+                  <div class="rn-gr-pin-inner">
+                    <span class="rn-gr-pin-chip" id="rn-gr-pin-chip">2 min</span>
+                    <span class="rn-gr-pin-head"></span>
+                    <span class="rn-gr-pin-stem"></span>
+                  </div>
+                </div>
+
+                <span class="rn-gr-screen-top" aria-hidden="true"></span>
+                <span class="rn-gr-notch" aria-hidden="true"></span>
+
+                <div class="rn-gr-phone-head">
+                  <div class="rn-gr-phone-brand">
+                    <img src="/assets/rownaa-logo.XXdoLoq1.png" alt="Rownaa"
+                      style="height:22px;width:auto;display:block;object-fit:contain;" width="407" height="269" />
+                    <span
+                      style="background:#e4f2ec;color:#0a6847;padding:2px 7px;border-radius:9999px;font-size:9.5px;">Live</span>
+                  </div>
+                  <div class="rn-gr-search-card">
+                    <div class="rn-gr-search-row">
+                      <span>📍</span>
+                      <div>
+                        <small>Pickup</small>
+                        <strong id="rn-gr-pickup-district">Gulshan 2</strong>
+                      </div>
+                    </div>
+                    <div class="rn-gr-search-row">
+                      <span>⚑</span>
+                      <div>
+                        <small>Drop-off</small>
+                        <strong id="rn-gr-drop-label" style="font-weight:400;color:#57534e;">Tap map to set
+                          drop-off</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rn-gr-sheet">
+                  <span class="rn-gr-sheet-grab" aria-hidden="true"></span>
+                  <div id="rn-gr-sheet-content"></div>
+                </div>
+              </div>
             </div>
-            <div class="cyc-perk-line">
-              <i class="ph-fill ph-check-circle" style="color:var(--accent);"></i> Verified City Chauffeur Included
+          </div>
+        </div>
+      </div>
+
+      <div class="rn-gr-layout">
+        <div class="rn-gr-copy">
+          <div class="rn-gr-ticker">
+            <span class="rn-gr-ticker-tag"><span class="rn-gr-live-dot"></span>LIVE</span>
+            <span><strong id="rn-gr-ticker-count">148</strong> chauffeurs active in <strong
+                id="rn-gr-ticker-city">Gulshan 2</strong></span>
+          </div>
+
+          <h2 class="rn-gr-title">
+            Dhaka in<br />
+            <span class="rn-text-rotate" data-text-rotate="real time.|your pocket.|60 seconds.|64 districts."
+              data-rotate-interval="2800" data-rotate-stagger="20">real time.</span>
+          </h2>
+
+          <p class="rn-gr-lede">
+            Tap any Dhaka district on the live map to preview master-tariff fares in ৳ BDT, then press and hold inside
+            the phone to dispatch a verified chauffeur.
+          </p>
+
+          <div class="rn-gr-actions">
+            <a href="#booking-section" class="rn-gr-cta-roll">
+              <span>Book a real ride</span>
+              <span class="rn-gr-cta-tile" aria-hidden="true">↗</span>
+            </a>
+            <a href="find-cars.html" class="rn-wl-text-link">Browse fleet →</a>
+          </div>
+
+          <p class="rn-gr-hint-pill">Interactive preview · Tap map for drop-off · Hold button to dispatch</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DOORSTEP DISPATCH SPOTLIGHT (Editorial Doorway-to-Chauffeur Showcase) -->
+    <section class="uber-section rn-doorstep-sec" id="how-it-works">
+      <div class="uber-container">
+        <div class="rn-doorstep-grid">
+          <div class="rn-doorstep-visual" data-reveal="media">
+            <img src="/assets/step-through-door-cutout.eCFP4YjW.png"
+              alt="Traveler stepping through doorway to a waiting Rownaa chauffeur sedan" loading="lazy" />
+            <div class="rn-doorstep-badge" aria-live="polite">
+              <span class="rn-doorstep-dot" aria-hidden="true"></span>
+              <span id="rn-doorstep-status">01 · Pick service — Airport, Hourly &amp; Intercity</span>
             </div>
-            <div class="cyc-card-actions">
-              <a href="find-cars.html?car=Toyota+Axio&service=hourly" class="cyc-btn-book">
-                <span>Select This Car</span> <i class="ph-bold ph-arrow-right"></i>
-              </a>
+          </div>
+
+          <div class="rn-doorstep-content">
+            <span class="rn-wl-eyebrow" data-reveal>DOOR-TO-DOOR DISPATCH</span>
+            <h2 class="rn-doorstep-title" data-reveal data-reveal-delay="1">Step out.<br /><strong>Your ride is already
+                waiting.</strong></h2>
+            <p class="rn-doorstep-lead" data-reveal data-reveal-delay="2">Lock your car and verified chauffeur in under
+              60 seconds with 20% advance via
+              bKash, Nagad, or Cash.</p>
+
+            <div class="rn-step-cards" data-reveal data-reveal-delay="2">
+              <button type="button" class="rn-step-tile is-active"
+                data-doorstep-step="01 · Pick service — Airport, Hourly &amp; Intercity">
+                <span class="rn-step-num">01</span>
+                <div>
+                  <strong>Pick service</strong>
+                  <small>Airport, Hourly, Intercity, Tour, Wedding or Ambulance</small>
+                </div>
+              </button>
+              <button type="button" class="rn-step-tile"
+                data-doorstep-step="02 · Choose vehicle — Toyota Premio, Noah, HiAce &amp; Prado">
+                <span class="rn-step-num">02</span>
+                <div>
+                  <strong>Choose vehicle</strong>
+                  <small>Verified Toyota sedans, Noah, HiAce &amp; Prado</small>
+                </div>
+              </button>
+              <button type="button" class="rn-step-tile"
+                data-doorstep-step="03 · 20% to confirm — Instant driver details via bKash or Nagad">
+                <span class="rn-step-num">03</span>
+                <div>
+                  <strong>20% to confirm</strong>
+                  <small>Instant driver details via bKash, Nagad or Cash</small>
+                </div>
+              </button>
+              <button type="button" class="rn-step-tile"
+                data-doorstep-step="04 · Ride &amp; invoice — Live tracking &amp; digital VAT receipt">
+                <span class="rn-step-num">04</span>
+                <div>
+                  <strong>Ride &amp; invoice</strong>
+                  <small>Live tracking &amp; digital trip receipt</small>
+                </div>
+              </button>
+            </div>
+
+            <div class="rn-bolt-actions" data-reveal data-reveal-delay="3">
+              <a href="find-cars.html" class="rn-wl-btn rn-wl-btn--light">BROWSE AVAILABLE FLEET</a>
+              <a href="login-sliding.html" class="rn-wl-text-link">Log in to account →</a>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- HOW IT WORKS — Cinematic numbered steps -->
-  <section class="process-section" id="how-it-works">
-    <div class="ps-inner">
-      <div class="ps-header">
-        <p class="ps-overline">The process</p>
-        <h2 class="ps-title">Four steps<br />to your ride.</h2>
-      </div>
-      <div class="ps-steps">
-        <div class="ps-step" data-reveal>
-          <div class="pss-num">01</div>
-          <div class="pss-content">
-            <h3>Choose your service</h3>
-            <p>Seven tailored services for every kind of journey — from airport runs to week-long tours. Pick exactly what
-              you need.</p>
+    <!-- 6. EARN WITH ROWNAA (Weiss & Lameraner Dark Editorial Theme) -->
+    <section class="rn-wl-dark rn-bolt-earn" id="about">
+      <div class="uber-container">
+        <div class="rn-bolt-earn-head">
+          <div class="rn-bolt-head-copy" data-reveal>
+            <span class="rn-wl-eyebrow rn-wl-eyebrow--dark">PARTNER WITH ROWNAA</span>
+            <h2 class="rn-wl-h2"><strong>Earn money</strong><br /><span class="rn-text-rotate rn-text-rotate--dark"
+                data-text-rotate="with Rownaa.|driving on your schedule.|growing your fleet.|keeping 90% fare share."
+                data-rotate-interval="3000" data-rotate-stagger="18">with Rownaa.</span></h2>
+          </div>
+          <div class="rn-bolt-tabs" role="tablist" aria-label="Partner options" data-reveal data-reveal-delay="1">
+            <button type="button" class="rn-bolt-tab is-active" role="tab" aria-selected="true"
+              aria-controls="rn-earn-driver" data-earn-tab="driver">Driver</button>
+            <button type="button" class="rn-bolt-tab" role="tab" aria-selected="false" aria-controls="rn-earn-owner"
+              data-earn-tab="owner">Fleet owner</button>
           </div>
         </div>
-        <div class="ps-step" data-reveal>
-          <div class="pss-num">02</div>
-          <div class="pss-content">
-            <h3>Browse verified cars</h3>
-            <p>Every car and driver is manually approved by our team. Location-matched. Documents verified. No
-              compromises.</p>
+
+        <div class="rn-bolt-panel is-active" id="rn-earn-driver" role="tabpanel">
+          <div class="rn-bolt-split">
+            <div class="rn-bolt-media" data-reveal="media">
+              <img src="/assets/rownaa-earn-driver.Cl3Fq_OR.jpg"
+                alt="Rownaa chauffeur opening passenger door of a white sedan in Dhaka" loading="lazy" />
+            </div>
+            <div class="rn-bolt-copy">
+              <h3 data-reveal>Drive and earn on your own schedule.</h3>
+              <p data-reveal data-reveal-delay="1">Pair with verified fleet owners across Bangladesh and accept
+                pre-scheduled airport, corporate, and
+                intercity trips.</p>
+              <div class="rn-bolt-features">
+                <div class="rn-bolt-feat" data-reveal data-reveal-delay="1">
+                  <span class="rn-bolt-feat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Steady high-value trips</strong>
+                    <span>Airport pickups, hourly city rentals, and 64-district highway routes.</span>
+                  </div>
+                </div>
+                <div class="rn-bolt-feat" data-reveal data-reveal-delay="2">
+                  <span class="rn-bolt-feat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                      <path d="M2 10h20" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Reliable weekly payouts</strong>
+                    <span>Clear trip logs and direct bKash or bank settlements every week.</span>
+                  </div>
+                </div>
+                <div class="rn-bolt-feat" data-reveal data-reveal-delay="3">
+                  <span class="rn-bolt-feat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path
+                        d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>24/7 dispatch support</strong>
+                    <span>Live operations assistance whenever you are on the road.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="rn-bolt-actions" data-reveal data-reveal-delay="4">
+                <a href="drive-with-us.html" class="rn-wl-btn rn-wl-btn--dark">LEARN MORE &amp; APPLY</a>
+                <a href="driver-register.html" class="rn-wl-text-link rn-wl-text-link--dark">Direct registration →</a>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="ps-step" data-reveal>
-          <div class="pss-num">03</div>
-          <div class="pss-content">
-            <h3>Pay 20% to confirm</h3>
-            <p>Secure your booking with just 20% advance via bKash or SSLCommerz. The rest is paid directly to your
-              driver.</p>
+
+        <div class="rn-bolt-panel" id="rn-earn-owner" role="tabpanel" hidden>
+          <div class="rn-bolt-split">
+            <div class="rn-bolt-media rn-bolt-media--portrait">
+              <img src="/assets/rownaa-earn-owner.B8lSj7IV.jpg"
+                alt="Rownaa fleet owner standing beside white Toyota sedans and Noah MPV in Dhaka" loading="lazy" />
+            </div>
+            <div class="rn-bolt-copy">
+              <h3>Grow your fleet business with 90% fare share.</h3>
+              <p>List your Sedan, Noah, HiAce, Prado, or Ambulance and manage bookings, drivers, and settlements from
+                one dashboard.</p>
+              <div class="rn-bolt-features">
+                <div class="rn-bolt-feat">
+                  <span class="rn-bolt-feat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M12 20V10M18 20V4M6 20v-4" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Keep 90% of trip fares</strong>
+                    <span>Transparent master-tariff pricing with zero hidden deductions.</span>
+                  </div>
+                </div>
+                <div class="rn-bolt-feat">
+                  <span class="rn-bolt-feat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <rect x="3" y="3" width="18" height="18" rx="3" />
+                      <path d="M9 12l2 2 4-4" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Full booking control</strong>
+                    <span>Review trip details and assign your verified drivers in real time.</span>
+                  </div>
+                </div>
+                <div class="rn-bolt-feat">
+                  <span class="rn-bolt-feat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 3" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>Fast settlements</strong>
+                    <span>20% confirmed advance and scheduled weekly bKash or bank payouts.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="rn-bolt-actions">
+                <a href="for-owners.html" class="rn-wl-btn rn-wl-btn--dark">EXPLORE OWNER PROGRAM</a>
+                <a href="owner-register.html" class="rn-wl-text-link rn-wl-text-link--dark">Register your car →</a>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="ps-step" data-reveal>
-          <div class="pss-num">04</div>
-          <div class="pss-content">
-            <h3>Ride & review</h3>
-            <p>Your driver arrives on time. After the trip, rate your experience. Your feedback keeps the platform
-              trustworthy.</p>
+      </div>
+    </section>
+
+    <!-- 7. NATIONWIDE & CORPORATE COVERAGE (Weiss & Lameraner Light Editorial Band) -->
+    <section class="rn-wl-light rn-bolt-city" id="trust">
+      <div class="uber-container">
+        <a href="corporate.html" class="rn-zt" data-reveal>
+          <div>
+            <span class="rn-zt-k">NATIONWIDE &amp; CORPORATE</span>
+            <h2 class="rn-zt-h">
+              <b>ONE FLEET</b>
+              <span>ACROSS 64 DISTRICTS.</span>
+            </h2>
+          </div>
+          <p class="rn-zt-sub">Every vehicle and chauffeur is KYC-verified for executive &amp; intercity travel.</p>
+        </a>
+
+        <div class="rn-bolt-split rn-bolt-split--media-right">
+          <div class="rn-bolt-copy">
+            <p data-reveal>From Hazrat Shahjalal Airport pickups to corporate office shuttles and nationwide highway
+              travel — every
+              vehicle and chauffeur is KYC-verified.</p>
+            <div class="rn-bolt-stats" data-reveal data-reveal-delay="1">
+              <div class="rn-bolt-stat">
+                <strong><span class="tsp-num" data-count="64">64</span></strong>
+                <span>Districts covered</span>
+              </div>
+              <div class="rn-bolt-stat">
+                <strong>24/7</strong>
+                <span>Live dispatch</span>
+              </div>
+              <div class="rn-bolt-stat">
+                <strong><span class="tsp-num" data-count="100">100</span>%</strong>
+                <span>KYC verified</span>
+              </div>
+              <div class="rn-bolt-stat">
+                <strong>90%</strong>
+                <span>Owner fare share</span>
+              </div>
+            </div>
+            <div class="rn-bolt-actions" data-reveal data-reveal-delay="2">
+              <a href="corporate.html" class="rn-wl-btn rn-wl-btn--light">EXPLORE CORPORATE PLANS</a>
+              <a href="find-cars.html?service=corporate" class="rn-wl-text-link">Browse corporate fleet →</a>
+            </div>
+          </div>
+          <div class="rn-bolt-media rn-bolt-media--illustration" data-reveal="media">
+            <img src="/assets/nationwide-corporate-bd.CvKpfcFv.png"
+              alt="Rownaa nationwide 64-district Bangladesh coverage with airport, memorial, and executive fleet"
+              loading="lazy" />
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- MARQUEE — Full dark strip -->
-  <div class="ticker">
-    <div class="ticker-track">
-      <span>Airport Transfer</span><em>—</em>
-      <span>Intercity Travel</span><em>—</em>
-      <span>Wedding Transport</span><em>—</em>
-      <span>Corporate Fleet</span><em>—</em>
-      <span>Tour Packages</span><em>—</em>
-      <span>Hourly Rental</span><em>—</em>
-      <span>Airport Transfer</span><em>—</em>
-      <span>Intercity Travel</span><em>—</em>
-      <span>Wedding Transport</span><em>—</em>
-      <span>Corporate Fleet</span><em>—</em>
-      <span>Tour Packages</span><em>—</em>
-      <span>Hourly Rental</span><em>—</em>
-    </div>
-  </div>
+    <!-- 7B. ROWNAA 3D DIMENSIONAL WORKFLOW EXPERIENCE (GSAP ScrollTrigger) -->
+    <div class="af-experience simple" id="rownaa-flow"
+      aria-label="How Rownaa connects passengers, chauffeurs, and fleet billing">
+      <section class="experience-section">
+        <div class="viewport">
+          <div class="scene">
+            <div class="ambient"></div>
 
-  <!-- OWNER SECTION — Split full-bleed -->
-  <section class="owner-section" id="about">
-    <div class="os-image">
-      <img src="/assets/driver.BOZaQedT.png" alt="Car owner" class="os-img"
-        onerror="this.parentElement.style.background='#111'" />
-      <div class="os-image-overlay"></div>
+            <div class="intro">
+              <p class="eyebrow"><span></span>BUILT AROUND BANGLADESH MOBILITY</p>
+              <h2 class="af-intro-title">Less friction.<br /><em>Every mile.</em></h2>
+              <p class="intro-description">
+                Your booking, chauffeur dispatch, and digital VAT invoice.<br />
+                Connected into one reliable operating flow.
+              </p>
+              <button type="button" class="primary">
+                See how Rownaa flows <span aria-hidden="true">↓</span>
+              </button>
+            </div>
+
+            <div class="chapter-copy">
+              <!-- Chapter 0: Instant Dispatch -->
+              <section class="service-chapter" id="rn-flow-0" data-chapter="0" data-kind="workflow">
+                <article class="flow-copy">
+                  <p class="eyebrow">PASSENGER BOOKING</p>
+                  <h2>One request.<br />A verified chauffeur.</h2>
+                  <p class="flow-description">Book an airport pickup, hourly sedan, or intercity HiAce in under 60
+                    seconds with 20% advance.</p>
+                  <ol>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Choose service &amp; route</h3>
+                        <p>Pick Airport, Hourly, Intercity, Tour, Wedding, or Ambulance.</p>
+                      </div>
+                    </li>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Lock 20% advance</h3>
+                        <p>Confirm via bKash, Nagad, or Cash with published master-tariff rates.</p>
+                      </div>
+                    </li>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Chauffeur assigned</h3>
+                        <p>Receive driver details, vehicle plate, and live dispatch support.</p>
+                      </div>
+                    </li>
+                  </ol>
+                </article>
+                <div class="stage" aria-hidden="true">
+                  <div class="world">
+                    <div class="flow-panel diagram-0">
+                      <div class="panel-top">
+                        <span class="panel-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="6" cy="6" r="3" />
+                            <circle cx="18" cy="18" r="3" />
+                            <path d="M6 9v6a3 3 0 003 3h6" />
+                          </svg></span>
+                        <strong>Instant dispatch</strong>
+                        <span class="panel-status"><b></b>Tariff &amp; KYC live</span>
+                        <span class="panel-menu">···</span>
+                      </div>
+                      <div class="panel-body">
+                        <aside class="rail">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                          </svg>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="6" cy="6" r="3" />
+                            <circle cx="18" cy="18" r="3" />
+                            <path d="M6 9v6a3 3 0 003 3h6" />
+                          </svg>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+                          </svg>
+                          <span></span>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                              d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+                          </svg>
+                        </aside>
+                        <div class="canvas" data-flow-chapter="0">
+                          <div class="canvas-caption">PASSENGER BOOKING FLOW</div>
+                          <svg class="connections">
+                            <path class="main-wire" stroke="#55e2a0" />
+                            <path class="signal" />
+                          </svg>
+                          <div class="nodes">
+                            <div class="node" data-step="0" style="left:5%; top:34%; --node-color:#0284c7;">
+                              <div class="node-face">
+                                <span class="node-glow"></span>
+                                <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+                                  </svg></div>
+                                <strong>Passenger books</strong>
+                                <small>WEBSITE &amp; MOBILE</small>
+                              </div>
+                              <span class="port right"></span>
+                            </div>
+                            <div class="node" data-step="1" style="left:36%; top:34%; --node-color:#7c3aed;">
+                              <div class="node-face">
+                                <span class="node-glow"></span>
+                                <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                  </svg></div>
+                                <strong>Dispatch engine</strong>
+                                <small>KYC &amp; TARIFF CHECK</small>
+                              </div>
+                              <span class="port left"></span><span class="port right"></span>
+                            </div>
+                            <div class="node" data-step="2" style="left:72%; top:16%; --node-color:#0a6847;">
+                              <div class="node-face">
+                                <span class="node-glow"></span>
+                                <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </svg></div>
+                                <strong>Chauffeur ready</strong>
+                                <small>LIVE TRIP DETAILS</small>
+                              </div>
+                              <span class="port left"></span>
+                            </div>
+                            <div class="node" data-step="2" style="left:72%; top:56%; --node-color:#d97706;">
+                              <div class="node-face">
+                                <span class="node-glow"></span>
+                                <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                                    <path d="M2 10h20" />
+                                  </svg></div>
+                                <strong>20% confirmed</strong>
+                                <small>BKASH · NAGAD · CASH</small>
+                              </div>
+                              <span class="port left"></span>
+                            </div>
+                          </div>
+                          <p class="diagram-note">ONE BOOKING · VERIFIED DRIVER &amp; FARE LOCKED</p>
+                        </div>
+                      </div>
+                      <div class="panel-bottom">
+                        <span>24/7 Operations Center</span>
+                        <span>Dhaka · Chattogram · 64 Districts</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Chapter 1: Fleet Operations -->
+              <section class="service-chapter" id="rn-flow-1" data-chapter="1" data-kind="workflow">
+                <article class="flow-copy">
+                  <p class="eyebrow">OWNER &amp; DRIVER NETWORK</p>
+                  <h2>One dashboard.<br />90% fare share.</h2>
+                  <p class="flow-description">Fleet owners list verified Toyota sedans, Noah, HiAce, and Prado vehicles
+                    and dispatch drivers in real time.</p>
+                  <ol>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Trip request arrives</h3>
+                        <p>Pre-scheduled airport, corporate, and intercity bookings route to fleet owners.</p>
+                      </div>
+                    </li>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Assign verified driver</h3>
+                        <p>Match your KYC-approved chauffeur and track pickup milestones live.</p>
+                      </div>
+                    </li>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Weekly settlement</h3>
+                        <p>Keep 90% of trip fares with direct bKash or bank payouts.</p>
+                      </div>
+                    </li>
+                  </ol>
+                </article>
+                <div class="stage" aria-hidden="true">
+                  <div class="world">
+                    <div class="flow-panel diagram-1">
+                      <div class="panel-top">
+                        <span class="panel-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="6" cy="6" r="3" />
+                            <circle cx="18" cy="18" r="3" />
+                            <path d="M6 9v6a3 3 0 003 3h6" />
+                          </svg></span>
+                        <strong>Fleet operations</strong>
+                        <span class="panel-status"><b></b>90% owner share</span>
+                        <span class="panel-menu">···</span>
+                      </div>
+                      <div class="panel-body">
+                        <aside class="rail">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                          </svg>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="6" cy="6" r="3" />
+                            <circle cx="18" cy="18" r="3" />
+                            <path d="M6 9v6a3 3 0 003 3h6" />
+                          </svg>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                          </svg>
+                          <span></span>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        </aside>
+                        <div class="canvas" data-flow-chapter="1">
+                          <div class="canvas-caption">FLEET OWNER &amp; CHAUFFEUR DISPATCH</div>
+                          <svg class="connections">
+                            <path class="main-wire" stroke="#55baff" />
+                            <path class="signal" />
+                          </svg>
+                          <div class="nodes">
+                            <div class="node" data-step="0" style="left:5%; top:18%; --node-color:#0284c7;">
+                              <div class="node-face">
+                                <span class="node-glow"></span>
+                                <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                                  </svg></div>
+                                <strong>Trip request</strong>
+                                <small>64 DISTRICTS</small>
+                              </div>
+                              <span class="port right"></span>
+                            </div>
+                            <div class="node" data-step="1" style="left:36%; top:18%; --node-color:#7c3aed;">
+                              <div class="node-face">
+                                <span class="node-glow"></span>
+                                <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                                    <path d="M9 12l2 2 4-4" />
+                                  </svg></div>
+                                <strong>Owner portal</strong>
+                                <small>ASSIGN CHAUFFEUR</small>
+                              </div>
+                              <span class="port left"></span><span class="port right"></span><span
+                                class="port bottom"></span>
+                            </div>
+                            <div class="node" data-step="2" style="left:72%; top:18%; --node-color:#0a6847;">
+                              <div class="node-face">
+                                <span class="node-glow"></span>
+                                <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <circle cx="12" cy="7" r="4" />
+                                    <path d="M5.5 21a6.5 6.5 0 0113 0" />
+                                  </svg></div>
+                                <strong>Driver dispatched</strong>
+                                <small>LIVE TRIP LOG</small>
+                              </div>
+                              <span class="port left"></span>
+                            </div>
+                            <div class="node" data-step="2" style="left:36%; top:64%; --node-color:#db2777;">
+                              <div class="node-face">
+                                <span class="node-glow"></span>
+                                <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                                  </svg></div>
+                                <strong>90% settlement</strong>
+                                <small>WEEKLY PAYOUT</small>
+                              </div>
+                              <span class="port top"></span>
+                            </div>
+                          </div>
+                          <p class="diagram-note">REAL-TIME FLEET CONTROL · ZERO HIDDEN DEDUCTIONS</p>
+                        </div>
+                      </div>
+                      <div class="panel-bottom">
+                        <span>Owner &amp; Driver Portals</span>
+                        <span>Zero-trust KYC verified</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Chapter 2: Corporate & Digital VAT Billing -->
+              <section class="service-chapter" id="rn-flow-2" data-chapter="2" data-kind="build">
+                <article class="flow-copy">
+                  <p class="eyebrow">CORPORATE &amp; DIGITAL BILLING</p>
+                  <h2>Every trip logged.<br />Digital VAT ready.</h2>
+                  <p class="flow-description">Automated trip sheets, corporate monthly billing, and instant downloadable
+                    VAT invoices for every ride.</p>
+                  <ol>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Trip ledger</h3>
+                        <p>Every airport, hourly, and intercity ride recorded with transparent fares.</p>
+                      </div>
+                    </li>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Master tariff</h3>
+                        <p>Automated distance, waiting, and corporate rate calculations.</p>
+                      </div>
+                    </li>
+                    <li><span>•</span>
+                      <div>
+                        <h3>Digital VAT receipt</h3>
+                        <p>Download verified PDF invoices anytime from your customer portal.</p>
+                      </div>
+                    </li>
+                  </ol>
+                </article>
+                <div class="stage" aria-hidden="true">
+                  <div class="world">
+                    <div class="flow-panel diagram-2 development-panel">
+                      <div class="panel-top">
+                        <strong>Corporate &amp; VAT</strong>
+                        <span class="panel-status"><b></b>Audit-ready ledger</span>
+                      </div>
+                      <div class="build-scenes">
+                        <section class="build-scene data-scene">
+                          <div class="build-label">TRIP LEDGER <span>Live booking records</span></div>
+                          <h3>Structured mobility records.</h3>
+                          <div class="db-toolbar"><b>bookings</b><span>3 recent dispatches</span></div>
+                          <table>
+                            <thead>
+                              <tr>
+                                <th>Ref</th>
+                                <th>Service</th>
+                                <th>Vehicle</th>
+                                <th>Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>RN-4081</td>
+                                <td>Airport Pickup</td>
+                                <td>Toyota Premio</td>
+                                <td><b>completed</b></td>
+                              </tr>
+                              <tr>
+                                <td>RN-4082</td>
+                                <td>Corporate Hourly</td>
+                                <td>Toyota Noah</td>
+                                <td><b>dispatched</b></td>
+                              </tr>
+                              <tr>
+                                <td>RN-4083</td>
+                                <td>Intercity</td>
+                                <td>Toyota HiAce</td>
+                                <td><b>confirmed</b></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </section>
+                        <section class="build-scene code-scene">
+                          <div class="build-label">MASTER TARIFF <span>Zero roadside surcharges</span></div>
+                          <pre><code><span class="code-purple">const</span> <span class="code-blue">fare</span> = calculateTariff({
+  service: <span class="code-gold">"airport_transfer"</span>,
+  vehicle: <span class="code-gold">"Toyota Premio"</span>,
+  advanceRate: <span class="code-mint">0.20</span>,
+  vatIncluded: <span class="code-mint">true</span>
+});</code></pre>
+                        </section>
+                        <section class="build-scene frontend-scene">
+                          <div class="build-label">DIGITAL VAT INVOICE <span>Instant download</span></div>
+                          <div class="invoice-mock">
+                            <div class="invoice-mock-head">
+                              <strong>Rownaa Technologies · VAT Invoice</strong>
+                              <span style="color:#55e2a0; font-size:11px;">PAID · 20% ADVANCE</span>
+                            </div>
+                            <div class="invoice-mock-row"><span>Route</span><strong>HSIA Terminal 1 → Gulshan 2</strong>
+                            </div>
+                            <div class="invoice-mock-row"><span>Vehicle &amp; Chauffeur</span><strong>Toyota Premio ·
+                                KYC Verified</strong></div>
+                            <div class="invoice-mock-row"><span>Total Master Tariff</span><strong>৳ 1,850</strong></div>
+                          </div>
+                        </section>
+                      </div>
+                      <div class="panel-bottom"><span>Airport · Corporate · Intercity · 24/7 Ambulance</span></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="flow-finale">
+              <p class="eyebrow">ONE CONNECTED MOBILITY LAYER</p>
+              <h2>The fleet moves.<br /><em>You stay in control.</em></h2>
+              <a class="rn-wl-btn rn-wl-btn--light" href="#booking-section">BOOK YOUR RIDE NOW</a>
+            </div>
+
+            <nav class="chapter-nav" aria-label="Explore Rownaa workflow">
+              <button type="button" class="active" aria-controls="rn-flow-0" aria-current="step">Instant
+                dispatch<i></i></button>
+              <button type="button" aria-controls="rn-flow-1">Fleet operations<i></i></button>
+              <button type="button" aria-controls="rn-flow-2">Corporate &amp; VAT<i></i></button>
+            </nav>
+
+            <div class="experience-footer">
+              <span class="demo-label">ROWNAA OPERATING LAYER · 64 DISTRICTS</span>
+              <span class="scroll-hint">SCROLL TO EXPLORE ↓</span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
-    <div class="os-content">
-      <p class="os-overline">For car owners & drivers</p>
-      <h2 class="os-title">Your car.<br />Your income.<br />Your schedule.</h2>
-      <p class="os-body">Register your vehicle on Rownaa. Once verified, you receive daily booking requests from
-        customers near your area. Accept what works for you. Earn what you deserve.</p>
-      <ul class="os-list">
-        <li>Verified onboarding — trusted by customers</li>
-        <li>Accept or reject bookings on your terms</li>
-        <li>Manage multiple cars under one account</li>
-        <li>Instant payouts via bKash or bank transfer</li>
-      </ul>
-      <div class="os-actions">
-        <a href="owner-register.html" class="os-cta">Register Your Car</a>
-        <a href="driver-register.html" class="os-cta" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.2); color:#fff; margin-left:10px;">Drive with Us →</a>
-        <div class="os-earn-badge">
-          <span class="oeb-label">Avg. monthly</span>
-          <span class="oeb-val">৳ 38,000+</span>
+
+    <!-- 8. PORTALS & DISPATCH SHOWCASE (Weiss & Lameraner Centered Dark CTA Band) -->
+    <section class="rn-bolt-dark-band" id="portals-section" aria-label="Rownaa Portals">
+      <div class="uber-container">
+        <div class="rn-bolt-banner" data-reveal>
+          <div class="rn-bolt-banner-copy">
+            <span class="rn-wl-eyebrow rn-wl-eyebrow--dark">COMMAND &amp; DISPATCH</span>
+            <h2>Manage every <span class="rn-text-rotate rn-text-rotate--dark"
+                data-text-rotate="ride|vehicle|chauffeur|VAT invoice" data-rotate-interval="2400"
+                data-rotate-stagger="24">ride</span>.<br />All in one place.</h2>
+            <p>Access your Customer, Fleet Owner, or Chauffeur portal to track live trips, assign drivers, and download
+              digital VAT receipts.</p>
+          </div>
+          <div class="rn-bolt-banner-actions">
+            <a href="customer-panel.html" class="rn-wl-btn rn-wl-btn--dark">CUSTOMER PORTAL</a>
+            <a href="owner-panel.html" class="rn-wl-btn rn-wl-btn--dark">FLEET OWNER PORTAL</a>
+            <a href="driver-panel.html" class="rn-wl-btn rn-wl-btn--dark">CHAUFFEUR PORTAL</a>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- TRUST — Minimal dark section -->
-  <section class="trust-strip" id="trust">
-    <div class="ts-inner">
-      <h2 class="ts-title" data-reveal>Built on<br />trust.</h2>
-      <div class="ts-pillars">
-        <div class="ts-pillar" data-reveal>
-          <div class="tsp-num" data-count="500">0</div>
-          <div class="tsp-unit">+</div>
-          <div class="tsp-label">Verified<br />Cars</div>
-        </div>
-        <div class="ts-pillar" data-reveal>
-          <div class="tsp-num" data-count="12">0</div>
-          <div class="tsp-unit">K+</div>
-          <div class="tsp-label">Trips<br />Completed</div>
-        </div>
-        <div class="ts-pillar" data-reveal>
-          <div class="tsp-num" data-count="98">0</div>
-          <div class="tsp-unit">%</div>
-          <div class="tsp-label">On-Time<br />Rate</div>
-        </div>
-        <div class="ts-pillar" data-reveal>
-          <div class="tsp-num" data-count="4.9">0</div>
-          <div class="tsp-unit">★</div>
-          <div class="tsp-label">Average<br />Rating</div>
-        </div>
-      </div>
-    </div>
-  </section>
+  </main>
 
-  <!-- CTA SECTION -->
-  <section class="final-cta">
-    <div class="fc-inner">
-      <h2 class="fc-title" data-reveal>Ready to go?</h2>
-      <p class="fc-sub">No hidden fees. Verified cars. Trusted drivers. Your journey starts here.</p>
-      <div class="fc-actions">
-        <a href="find-cars.html" class="fc-btn-main">Book a Car Now</a>
-        <a href="owner-register.html" class="fc-btn-ghost">List Your Car →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
+  <!-- 9. FOOTER (Bolt Dark Theme + Mobile Accordions) -->
   <footer class="site-footer">
     <div class="sf-top">
-      <div class="sf-brand">
-        <div class="sf-wordmark">Rownaa<sup>®</sup></div>
-        <p>Book a car, anywhere you're headed.<br />Bangladesh's premier car rental marketplace.</p>
+      <div class="sf-header-row">
+        <div class="sf-brand-wrap">
+          <img src="/assets/rownaa-logo.XXdoLoq1.png" alt="Rownaa" class="rn-footer-logo" width="407" height="269" />
+        </div>
+        <p class="sf-brand-desc">Chauffeur-driven sedans, Noah, HiAce &amp; 24/7 ambulance dispatch across 64 districts of Bangladesh.</p>
       </div>
       <div class="sf-nav-groups">
         <div class="sf-group">
-          <h5>Services</h5>
-          <a href="#booking-section" onclick="window.selectSvc('airport'); return false;">Airport Transfer</a>
-          <a href="#booking-section" onclick="window.selectSvc('hourly'); return false;">Hourly Rental</a>
-          <a href="#booking-section" onclick="window.selectSvc('intercity'); return false;">Intercity Travel</a>
-          <a href="#booking-section" onclick="window.selectSvc('tour'); return false;">Travel & Tour</a>
-          <a href="#booking-section" onclick="window.selectSvc('event'); return false;">Event & Wedding</a>
-          <a href="#booking-section" onclick="window.selectSvc('corporate'); return false;">Corporate</a>
-          <a href="#booking-section" onclick="window.selectSvc('ambulance'); return false;">Ambulance Service</a>
+          <button type="button" class="sf-group-toggle" aria-expanded="true" aria-controls="sf-links-company"
+            data-footer-toggle>
+            <span>Company</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <div class="sf-group-links" id="sf-links-company">
+            <a href="#trust">About Rownaa</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="corporate.html">Corporate mobility</a>
+            <a href="mailto:support@rownaa.com">Support</a>
+          </div>
         </div>
         <div class="sf-group">
-          <h5>Platform</h5>
-          <a href="find-cars.html">Book a Car</a>
-          <a href="owner-register.html">List Your Car</a>
-          <a href="driver-register.html">Apply as Chauffeur</a>
-          <a href="login-sliding.html">Sign In</a>
-          <a href="register.html">Create Account</a>
+          <button type="button" class="sf-group-toggle" aria-expanded="true" aria-controls="sf-links-services"
+            data-footer-toggle>
+            <span>Services</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <div class="sf-group-links" id="sf-links-services">
+            <a href="#booking-section" data-svc="airport" onclick="window.selectSvc('airport'); return false;">Airport
+              transfer</a>
+            <a href="#booking-section" data-svc="hourly" onclick="window.selectSvc('hourly'); return false;">Hourly
+              rental</a>
+            <a href="#booking-section" data-svc="intercity"
+              onclick="window.selectSvc('intercity'); return false;">Intercity travel</a>
+            <a href="#booking-section" data-svc="tour" onclick="window.selectSvc('tour'); return false;">Travel and
+              tour</a>
+            <a href="#booking-section" data-svc="event" onclick="window.selectSvc('event'); return false;">Wedding and
+              event</a>
+            <a href="#booking-section" data-svc="ambulance"
+              onclick="window.selectSvc('ambulance'); return false;">Ambulance dispatch</a>
+          </div>
         </div>
         <div class="sf-group">
-          <h5>Company</h5>
-          <a href="#trust">About Rownaa</a>
-          <a href="#services">How It Works</a>
-          <a href="mailto:support@rownaa.com">Help & Support</a>
-          <a href="javascript:void(0)" onclick="openLegalModal('privacy'); return false;">Privacy Policy</a>
-          <a href="javascript:void(0)" onclick="openLegalModal('terms'); return false;">Terms of Service</a>
+          <button type="button" class="sf-group-toggle" aria-expanded="true" aria-controls="sf-links-fleet"
+            data-footer-toggle>
+            <span>Drive and fleet</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <div class="sf-group-links" id="sf-links-fleet">
+            <a href="owner-register.html">Register your car</a>
+            <a href="driver-register.html">Apply as chauffeur</a>
+            <a href="driver-panel.html">Chauffeur portal</a>
+            <a href="find-cars.html">Browse fleet</a>
+          </div>
+        </div>
+        <div class="sf-group">
+          <button type="button" class="sf-group-toggle" aria-expanded="true" aria-controls="sf-links-account"
+            data-footer-toggle>
+            <span>Account</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <div class="sf-group-links" id="sf-links-account">
+            <a href="login-sliding.html">Log in</a>
+            <a href="register.html">Sign up</a>
+            <a href="customer-panel.html">Customer dashboard</a>
+            <a href="invoice.html">Invoice lookup</a>
+          </div>
         </div>
       </div>
     </div>
     <div class="sf-bottom">
-      <span>© 2025 Rownaa. All rights reserved.</span>
-      <span>Made with precision in Bangladesh 🇧🇩</span>
+      <span>© 2026 Rownaa Technologies, Bangladesh</span>
+      <span class="sf-dev-credit">Developed by <a href="https://www.facebook.com/EvoRiseSolutions/" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;">EvoRise Solutions</a></span>
+      <div class="sf-legal-links">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
     </div>
   </footer>
 
   <!-- LEGAL & POLICIES MODAL -->
-  <div id="legalModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:99999; align-items:center; justify-content:center; padding:20px;">
-    <div style="background:#111114; border:1px solid rgba(255,255,255,0.15); border-radius:16px; width:100%; max-width:600px; padding:32px; box-shadow:0 20px 50px rgba(0,0,0,0.8); max-height:85vh; overflow-y:auto; color:#fff;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:16px; margin-bottom:20px;">
-        <h3 id="legal-modal-title" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.3rem; font-weight:700;">Rownaa Terms & Trust Standards</h3>
-        <button type="button" onclick="closeLegalModal()" style="background:none; border:none; color:#aaa; font-size:1.4rem; cursor:pointer;">✕</button>
+  <div id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title"
+    style="display:none; position:fixed; inset:0; background:rgba(17,19,21,0.62); backdrop-filter:blur(4px); z-index:99999; align-items:center; justify-content:center; padding:20px;">
+    <div
+      style="background:#ffffff; border:1px solid rgba(17,19,21,0.12); border-radius:16px; width:100%; max-width:560px; padding:24px; box-shadow:0 20px 48px rgba(17,19,21,0.18); max-height:85vh; overflow-y:auto; color:#111315;">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(17,19,21,0.09); padding-bottom:12px; margin-bottom:16px;">
+        <h3 id="legal-modal-title"
+          style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.15rem; font-weight:600; color:#111315;">Rownaa
+          terms and policies</h3>
+        <button type="button" class="modal-close-btn" onclick="closeLegalModal()" aria-label="Close legal modal"
+          style="background:#f2f2ef; border:none; color:#111315; width:32px; height:32px; border-radius:8px; font-size:1rem; cursor:pointer;">✕</button>
       </div>
-      <div id="legal-modal-content" style="font-size:0.9rem; line-height:1.7; color:rgba(255,255,255,0.8);">
-        <!-- Injected by openLegalModal() -->
-      </div>
-      <div style="margin-top:24px; text-align:right;">
-        <button type="button" onclick="closeLegalModal()" style="background:var(--accent); color:#000; font-weight:700; border:none; padding:10px 24px; border-radius:8px; cursor:pointer;">Understood</button>
+      <div id="legal-modal-content" style="font-size:0.875rem; line-height:1.6; color:#4a4f56;"></div>
+      <div style="margin-top:20px; text-align:right;">
+        <button type="button" onclick="closeLegalModal()"
+          style="background:#0a6847; color:#ffffff; font-weight:500; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; min-height:40px;">Close</button>
       </div>
     </div>
   </div>
 
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="m-nav" id="m-nav" aria-label="Mobile quick navigation">
+    <a href="index.html" class="m-nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </svg>
+      <span>Home</span>
+    </a>
+    <a href="find-cars.html" class="m-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <span>Book</span>
+    </a>
+    <a href="owner-register.html" class="m-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="1" y="3" width="15" height="13" />
+        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+        <circle cx="5.5" cy="18.5" r="2.5" />
+        <circle cx="18.5" cy="18.5" r="2.5" />
+      </svg>
+      <span>Earn</span>
+    </a>
+    <a href="login-sliding.html" class="m-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+      <span>Account</span>
+    </a>
+  </nav>
+
   <script>
-    window.openLegalModal = function(type) {
+    window.switchEarnTab = function (tab, btn) {
+      document.querySelectorAll('.rn-bolt-tab').forEach((el) => {
+        el.classList.remove('is-active');
+        el.setAttribute('aria-selected', 'false');
+      });
+      if (btn) {
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+      }
+      const driverPanel = document.getElementById('rn-earn-driver');
+      const ownerPanel = document.getElementById('rn-earn-owner');
+      if (driverPanel && ownerPanel) {
+        const isDriver = tab === 'driver';
+        driverPanel.hidden = !isDriver;
+        driverPanel.classList.toggle('is-active', isDriver);
+        ownerPanel.hidden = isDriver;
+        ownerPanel.classList.toggle('is-active', !isDriver);
+      }
+    };
+
+    window.openLegalModal = function (type) {
       const modal = document.getElementById('legalModal');
       const title = document.getElementById('legal-modal-title');
       const content = document.getElementById('legal-modal-content');
       if (!modal) return;
       if (type === 'privacy') {
-        title.textContent = 'Privacy & Security Policy';
+        title.textContent = 'Privacy and security policy';
         content.innerHTML = `
-          <p><strong>1. Zero-Trust Passenger Encryption</strong><br/>All rider records, pickup coordinates, and contact details are encrypted in transit and at rest under strict FAANG-grade data protection standards.</p>
-          <p style="margin-top:12px;"><strong>2. Chauffeur Telemetry & Location Sharing</strong><br/>Live GPS coordinates are only shared during an active dispatched trip between the matched customer, chauffeur, and centralized operations control.</p>
-          <p style="margin-top:12px;"><strong>3. Payment & Credentials Protection</strong><br/>Authentication tokens are managed via secure, HttpOnly credentials. We never store raw banking passcodes or MFS PINs.</p>
+          <p><strong>1. Passenger data protection</strong><br/>Rider records, pickup addresses, and contact details are encrypted in transit and stored securely.</p>
+          <p style="margin-top:12px;"><strong>2. Chauffeur location sharing</strong><br/>Trip coordinates are shared only during active dispatched bookings between customer, assigned driver, and operations.</p>
+          <p style="margin-top:12px;"><strong>3. Credential handling</strong><br/>Sessions use HttpOnly cookies. We never store banking passcodes or MFS PINs.</p>
         `;
       } else {
-        title.textContent = 'Terms of Service & Rider Guarantee';
+        title.textContent = 'Terms of service and rider guarantee';
         content.innerHTML = `
-          <p><strong>1. Guaranteed Vehicle Allocation</strong><br/>Every vehicle listed on Rownaa has passed verified inspection of registration, fitness, and tax token credentials before being assigned.</p>
-          <p style="margin-top:12px;"><strong>2. Transparent Official Pricing</strong><br/>All base fares, extra km rates, and chauffeur waiting fees strictly follow the official Master Tariff. No arbitrary surge charges or hidden roadside demands.</p>
-          <p style="margin-top:12px;"><strong>3. Partner Revenue Protection</strong><br/>Fleet owners and drivers receive 90% guaranteed net payout on all completed journeys with automatic weekly settlements.</p>
+          <p><strong>1. Vehicle verification</strong><br/>Every listed vehicle undergoes registration, fitness, and tax-token verification prior to dispatch.</p>
+          <p style="margin-top:12px;"><strong>2. Master tariff pricing</strong><br/>Base fares, extra kilometer charges, and waiting fees follow the published tariff with no unscheduled roadside surcharges.</p>
+          <p style="margin-top:12px;"><strong>3. Partner settlement</strong><br/>Fleet owners and drivers receive 90% net trip fare via scheduled bKash or bank settlements.</p>
         `;
       }
       modal.style.display = 'flex';
     };
-    window.closeLegalModal = function() {
+
+    window.closeLegalModal = function () {
       const modal = document.getElementById('legalModal');
       if (modal) modal.style.display = 'none';
     };
+
+    window.toggleFooterGroup = function (btn) {
+      if (window.innerWidth > 768) return;
+      const group = btn.closest('.sf-group');
+      if (!group) return;
+      const isOpen = group.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    };
   </script>
 
-  <!-- MOBILE BOTTOM NAV -->
-  <nav class="m-nav" id="m-nav">
-    <a href="index.html" class="m-nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="2">
-        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-        <polyline points="9 22 9 12 15 12 15 22" />
-      </svg><span>Home</span></a>
-    <a href="find-cars.html" class="m-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="2">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg><span>Book</span></a>
-    <a href="owner-register.html" class="m-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="2">
-        <rect x="1" y="3" width="15" height="13" />
-        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-        <circle cx="5.5" cy="18.5" r="2.5" />
-        <circle cx="18.5" cy="18.5" r="2.5" />
-      </svg><span>Earn</span></a>
-    <a href="login-sliding.html" class="m-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-        <circle cx="12" cy="7" r="4" />
-      </svg><span>Account</span></a>
-  </nav>
-
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
   <script src="js/pricing-data.js"></script>
   <script src="js/pricing.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/pendulum-hero.js?v=8" defer></script>
+  <script src="js/dimensional-flow.js?v=7" defer></script>
+  <script src="js/subnav.js?v=7" defer></script>
+  <script src="js/text-rotate.js?v=1" defer></script>
+  <script src="js/city-lens.js?v=1" defer></script>
 
   <script>
     function filterCycFleet(cat, btnEl) {
@@ -860,6 +1945,86 @@
         }
       });
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.innerWidth <= 768) {
+        document.querySelectorAll('.sf-group-toggle').forEach((btn) => {
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      document.querySelectorAll('[data-earn-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => window.switchEarnTab(btn.dataset.earnTab, btn));
+      });
+
+      const doorstepStatus = document.getElementById('rn-doorstep-status');
+      const doorstepTiles = document.querySelectorAll('[data-doorstep-step]');
+      doorstepTiles.forEach((tile) => {
+        const activateStep = () => {
+          doorstepTiles.forEach((t) => t.classList.remove('is-active'));
+          tile.classList.add('is-active');
+          if (doorstepStatus) doorstepStatus.textContent = tile.dataset.doorstepStep;
+        };
+        tile.addEventListener('click', activateStep);
+        tile.addEventListener('mouseenter', activateStep);
+      });
+
+      document.querySelectorAll('[data-footer-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => window.toggleFooterGroup(btn));
+      });
+
+      document.querySelectorAll('[data-legal]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.openLegalModal(link.dataset.legal);
+        });
+      });
+
+      const legalModal = document.getElementById('legalModal');
+      if (legalModal) {
+        legalModal.addEventListener('click', (e) => {
+          if (e.target === legalModal) window.closeLegalModal();
+        });
+      }
+
+      const cycGrid = document.getElementById('cyc-fleet-grid');
+      const cycPrev = document.getElementById('cyc-prev');
+      const cycNext = document.getElementById('cyc-next');
+      if (cycGrid && cycPrev && cycNext) {
+        cycPrev.addEventListener('click', () => cycGrid.scrollBy({ left: -380, behavior: 'smooth' }));
+        cycNext.addEventListener('click', () => cycGrid.scrollBy({ left: 380, behavior: 'smooth' }));
+      }
+
+      const navCenter = document.getElementById('nav-center');
+      const burger = document.getElementById('nav-burger');
+      if (navCenter && burger) {
+        navCenter.querySelectorAll('a, button').forEach(el => {
+          el.addEventListener('click', () => {
+            navCenter.classList.remove('active');
+            burger.classList.remove('active');
+          });
+        });
+      }
+
+      document.querySelectorAll('.uber-suggestion-card').forEach(card => {
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (typeof closeLegalModal === 'function') closeLegalModal();
+          if (navCenter && burger) {
+            navCenter.classList.remove('active');
+            burger.classList.remove('active');
+          }
+        }
+      });
+    });
   </script>
 
 </body>

@@ -5,7 +5,8 @@ const path = require('path');
 const fs = require('fs');
 const helmet = require('helmet');
 
-const { ALLOWED_ORIGINS, NODE_ENV } = require('./config/env');
+const { ALLOWED_ORIGINS, NODE_ENV, COOKIE_SECRET, TRUST_PROXY, APP_URL } = require('./config/env');
+const db = require('./config/db');
 const { errorHandler } = require('./middlewares/errorHandler');
 const authRoutes = require('./modules/auth/auth.routes');
 const bookingsRoutes = require('./modules/bookings/bookings.routes');
@@ -19,6 +20,8 @@ const telemetryRoutes = require('./modules/telemetry/telemetry.routes');
 const driversRoutes = require('./modules/drivers/drivers.routes');
 const smsRoutes = require('./modules/sms/sms.routes');
 const fleetRegistryRoutes = require('./modules/fleetRegistry/fleetRegistry.routes');
+const paymentsRoutes = require('./modules/payments/payments.routes');
+const vouchersRoutes = require('./modules/vouchers/vouchers.routes');
 const {
     subscriptionsRoutes,
     settingsRoutes,
@@ -27,36 +30,61 @@ const {
 } = require('./modules/platform/platform.routes');
 
 const app = express();
+app.locals.clearAuthBuckets = () => authBuckets.clear();
 
-// Security Headers
+if (TRUST_PROXY) {
+    app.set('trust proxy', 1);
+}
+
+// Security Headers (enable HSTS only when served over HTTPS)
+const isHttpsApp = String(APP_URL || '').trim().toLowerCase().startsWith('https://');
 app.use(helmet({
     contentSecurityPolicy: false, // Allow external fonts, CDNs, and inline scripts
-    crossOriginEmbedderPolicy: false
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // Required for Google Sign-In GSI popup postMessage
+    hsts: isHttpsApp ? undefined : false
 }));
 
 // Hardened CORS Configuration
 const allowedOriginSet = new Set(ALLOWED_ORIGINS.map(o => o.trim()).filter(Boolean));
-app.use(cors({
-    origin: (origin, callback) => {
-        if (!origin) return callback(null, true); // Same-origin, curl, server-to-server
-        if (allowedOriginSet.has(origin)) return callback(null, true);
-        if (NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
-            return callback(null, true);
-        }
-        return callback(new Error('CORS origin not allowed'));
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
+app.use(cors((req, callback) => {
+    if (req.path.startsWith('/api/payments/callback/') || req.path.startsWith('/api/payments/ipn/')) {
+        // Gateway form POST redirects & webhooks do not need CORS credentials; never reject them with 500
+        return callback(null, { origin: false });
+    }
+    const origin = req.headers.origin;
+    if (!origin || allowedOriginSet.has(origin)) {
+        return callback(null, { origin: true, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] });
+    }
+    if (NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+        return callback(null, { origin: true, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] });
+    }
+    const corsErr = new Error('CORS origin not allowed');
+    corsErr.statusCode = 403;
+    return callback(corsErr);
 }));
 
-// Lightweight In-Memory Auth Rate Limiter (Brute-Force Defense)
+// Lightweight In-Memory Auth Rate Limiter (Brute-Force Defense — Bounded Eviction)
 const authBuckets = new Map();
+const authBucketCleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [k, entry] of authBuckets.entries()) {
+        if (now > entry.resetAt) authBuckets.delete(k);
+    }
+}, 5 * 60 * 1000);
+if (authBucketCleanup.unref) authBucketCleanup.unref();
+
 function authRateLimit(req, res, next) {
     if (NODE_ENV === 'test') return next();
     const key = req.ip || req.connection?.remoteAddress || 'unknown';
     const now = Date.now();
     const windowMs = 15 * 60 * 1000;
-    const maxAttempts = 60;
+    const maxAttempts = NODE_ENV === 'production' ? 20 : 60;
+    while (authBuckets.size >= 10000) {
+        const oldestKey = authBuckets.keys().next().value;
+        if (!oldestKey) break;
+        authBuckets.delete(oldestKey);
+    }
     const entry = authBuckets.get(key) || { count: 0, resetAt: now + windowMs };
     if (now > entry.resetAt) {
         entry.count = 0;
@@ -65,6 +93,8 @@ function authRateLimit(req, res, next) {
     entry.count += 1;
     authBuckets.set(key, entry);
     if (entry.count > maxAttempts) {
+        const retrySec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+        res.setHeader('Retry-After', String(retrySec));
         return res.status(429).json({
             success: false,
             error: 'Too many authentication requests. Please wait a few minutes and try again.'
@@ -73,10 +103,45 @@ function authRateLimit(req, res, next) {
     next();
 }
 
-// Body & Cookie Parsers
-app.use(express.json({ limit: '10mb' }));
+// CSRF Origin/Referer Guard for Cookie-Authenticated Mutations
+app.use('/api', (req, res, next) => {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+    if (req.path.startsWith('/payments/callback/') || req.path.startsWith('/payments/ipn/')) return next();
+    const originHeader = req.headers.origin;
+    const refererHeader = req.headers.referer;
+    const checkOrigin = (rawUrl) => {
+        try {
+            const parsed = new URL(rawUrl);
+            const normalizedOrigin = parsed.origin;
+            if (allowedOriginSet.has(normalizedOrigin)) return true;
+            const host = req.get('host');
+            if (host && (parsed.host === host)) return true;
+            if (NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalizedOrigin)) return true;
+            return false;
+        } catch (_) {
+            return false;
+        }
+    };
+    if (originHeader && !checkOrigin(originHeader)) {
+        return res.status(403).json({ success: false, error: 'Forbidden: Cross-site request blocked.' });
+    }
+    if (!originHeader && refererHeader && !checkOrigin(refererHeader)) {
+        return res.status(403).json({ success: false, error: 'Forbidden: Invalid request referer.' });
+    }
+    next();
+});
+
+// Body & Cookie Parsers (allow up to 32MB JSON specifically for encrypted backup upload restore)
+const jsonDefaultParser = express.json({ limit: '10mb' });
+const jsonRestoreParser = express.json({ limit: '32mb' });
+app.use((req, res, next) => {
+    if (req.path === '/api/settings/db/restore-upload') {
+        return jsonRestoreParser(req, res, next);
+    }
+    return jsonDefaultParser(req, res, next);
+});
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-app.use(cookieParser());
+app.use(cookieParser(COOKIE_SECRET));
 
 // Request logging in development
 if (process.env.NODE_ENV !== 'test') {
@@ -96,9 +161,20 @@ if (process.env.NODE_ENV !== 'test') {
 // ========================================================
 app.use('/api/auth/login', authRateLimit);
 app.use('/api/auth/register', authRateLimit);
+app.use('/api/auth/verify-email', authRateLimit);
+app.use('/api/auth/resend-verification', authRateLimit);
 app.use('/api/auth/forgot-password', authRateLimit);
+app.use('/api/auth/reset-password', authRateLimit);
+app.use('/api/auth/google', authRateLimit);
+app.use('/api/auth/password', authRateLimit);
 app.use('/api/login', authRateLimit);
 app.use('/api/register', authRateLimit);
+app.use('/api/forgot-password', authRateLimit);
+app.use('/api/fleet-registry/register', authRateLimit);
+app.use('/api/drivers/apply', authRateLimit);
+app.use('/api/settings/db/wipe', authRateLimit);
+app.use('/api/settings/db/restore-upload', authRateLimit);
+app.use('/api/users/:id/password', authRateLimit);
 
 app.use('/api/auth', authRoutes);
 // Legacy compatibility aliases for auth endpoints
@@ -125,16 +201,30 @@ app.use('/api/subscriptions', subscriptionsRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/payouts', payoutsRoutes);
 app.use('/api/alerts', alertsRoutes);
+app.use('/api/payments', paymentsRoutes);
+app.use('/api/vouchers', vouchersRoutes);
 
-// System Health Endpoint
-app.get('/api/health', (req, res) => {
-    res.json({
-        status: 'ok',
-        version: '2.0.0',
-        uptime: process.uptime(),
-        timestamp: new Date().toISOString(),
-        engine: 'Rownaa Enterprise Full-Stack Core'
-    });
+// System Health Endpoint (verifies DB reachability)
+app.get('/api/health', async (req, res) => {
+    try {
+        await db.queryOne('SELECT 1 AS ok');
+        res.json({
+            status: 'ok',
+            db: 'ok',
+            dbEngine: db.getEngineName(),
+            version: '2.0.0',
+            uptime: process.uptime(),
+            timestamp: new Date().toISOString(),
+            engine: 'Rownaa Enterprise Full-Stack Core'
+        });
+    } catch (err) {
+        res.status(503).json({
+            status: 'degraded',
+            db: 'error',
+            error: 'Database connectivity check failed',
+            timestamp: new Date().toISOString()
+        });
+    }
 });
 
 // ========================================================
@@ -148,18 +238,40 @@ const BLOCKED_STATIC_PREFIXES = [
     '/plans',
     '/requirements',
     '/node_modules',
+    '/uploads',
+    '/backups',
+    '/db',
+    '/shared',
+    '/lib',
+    '/docs',
+    '/scratch',
+    '/netlify-driver-portal',
+    '/prisma',
+    '/components',
+    '/rownaa-web',
+    '/rownaa-frontend-netlify',
     '/.git',
     '/.env',
     '/.github'
 ];
 const BLOCKED_STATIC_PATTERNS = [
-    /\.(db|db-wal|db-shm|sqlite|sqlite3|env|log|bak|sql|md|lock|yml|yaml)$/i,
-    /^\/(server|database|migrate|seed|package|package-lock|vite\.config|jest\.config|dockerfile|nginx\.conf|agents)/i
+    /\.(db|db-wal|db-shm|sqlite|sqlite3|env|log|bak|enc|sql|md|lock|yml|yaml|ts|tsx)$/i,
+    /\.manifest\.json$/i,
+    /^\/(server|database|migrate|seed|dev-server|package|package-lock|vite\.config|jest\.config|jsconfig|prisma\.config|dockerfile|nginx\.conf|agents)/i
 ];
 
 app.use((req, res, next) => {
     if (req.path.startsWith('/api')) return next();
-    const lowerPath = decodeURIComponent(req.path || '').toLowerCase();
+    let decodedPath = '';
+    try {
+        decodedPath = decodeURIComponent(req.path || '');
+    } catch (_) {
+        return res.status(400).json({ success: false, error: 'Invalid URL path' });
+    }
+    if (decodedPath.includes('..') || decodedPath.includes('\\')) {
+        return res.status(403).json({ success: false, error: 'Forbidden' });
+    }
+    const lowerPath = path.posix.normalize(decodedPath.replace(/\/+/g, '/')).toLowerCase();
     if (
         BLOCKED_STATIC_PREFIXES.some(p => lowerPath === p || lowerPath.startsWith(p + '/')) ||
         BLOCKED_STATIC_PATTERNS.some(rx => rx.test(lowerPath))
@@ -173,9 +285,9 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.resolve(rootDir, 'dist');
 
 // Serve workspace root assets directly for live consistency
-app.use(express.static(rootDir, { dotfiles: 'deny' }));
+app.use(express.static(rootDir, { dotfiles: 'deny', extensions: ['html'] }));
 if (fs.existsSync(distDir)) {
-    app.use(express.static(distDir, { dotfiles: 'deny' }));
+    app.use(express.static(distDir, { dotfiles: 'deny', extensions: ['html'] }));
 }
 
 // 404 for unhandled API routes

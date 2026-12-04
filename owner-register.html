@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Partner with Rownaa — Car &amp; Ambulance Fleet Registration</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,6 +12,8 @@
     rel="stylesheet" />
   <script type="module" src="https://unpkg.com/@phosphor-icons/web"></script>
   <link rel="stylesheet" href="css/design.css" />
+  <link rel="stylesheet" href="css/mobile-app.css?v=2" />
+  <script src="js/mobile-ux.js?v=2" defer></script>
 
   <style>
     :root {
@@ -632,9 +634,46 @@
       color: var(--accent);
     }
 
+    .owner-nav-toggle {
+      display: none;
+      min-width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+      .wizard-page {
+        padding: 108px 20px 56px;
+      }
+
+      .selector-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 768px) {
+      body {
+        overflow-x: clip;
+      }
+
+      .site-nav {
+        height: 60px;
+      }
+
+      .nav-wrap {
+        padding: 0 14px;
+      }
+
       .w-card {
-        padding: 1.5rem 1.2rem;
+        padding: 1.35rem 1rem;
+        border-radius: 1rem;
       }
 
       .selector-grid-2,
@@ -644,7 +683,7 @@
       }
 
       .wizard-page {
-        padding: 100px 14px 48px;
+        padding: 82px 12px calc(32px + env(safe-area-inset-bottom));
       }
 
       .nav-right {
@@ -652,7 +691,103 @@
       }
 
       .nav-text-link {
-        font-size: 0.8rem;
+        font-size: 0.82rem;
+        min-height: 44px;
+      }
+
+      .wf-field input,
+      .wf-field select,
+      .wf-field textarea {
+        font-size: 16px !important;
+        min-height: 46px;
+      }
+
+      .upload-file-btn,
+      .btn-sm-outline,
+      .btn-sm-danger,
+      .btn-prev,
+      .btn-next,
+      .w-step-wrap,
+      #step3-form-body button {
+        min-height: 44px !important;
+      }
+
+      #sv-photo-preview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+
+      .w-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 40;
+        background: rgba(22, 22, 26, 0.96);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        padding: 12px 0 calc(10px + env(safe-area-inset-bottom));
+        margin-top: 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .btn-prev,
+      .btn-next {
+        padding: 0.85rem 0.9rem;
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .owner-nav-toggle {
+        display: inline-flex;
+      }
+
+      .nav-right {
+        display: none;
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        background: rgba(10, 10, 14, 0.98);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid var(--border-color);
+        padding: 12px 16px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        z-index: 999;
+      }
+
+      .nav-right.mobile-open {
+        display: flex;
+      }
+
+      .nav-right .nav-text-link {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    @media (max-width: 480px) {
+      #reg-pricing-preview>div:nth-child(2) {
+        grid-template-columns: 1fr !important;
+      }
+
+      .upload-pair {
+        flex-wrap: wrap;
+      }
+
+      .upload-pair input[type="text"] {
+        flex: 1 1 160px;
+      }
+
+      .sec-divider {
+        flex-wrap: wrap;
+      }
+
+      .builder-card {
+        padding: 1rem 0.85rem;
       }
     }
   </style>
@@ -662,11 +797,18 @@
 
   <header class="site-nav" id="site-nav">
     <div class="nav-wrap">
-      <a href="index.html" class="wordmark">ROWNAA<sup>®</sup></a>
-      <nav class="nav-right" aria-label="Partner Navigation">
+      <a href="index.html" class="wordmark" style="display:inline-flex;align-items:center;gap:10px;">
+        <img src="assets/rownaa-logo.png" alt="Rownaa" style="height:34px;width:auto;object-fit:contain;" />
+      </a>
+      <button type="button" class="owner-nav-toggle" id="owner-nav-toggle" aria-label="Toggle navigation menu"
+        aria-expanded="false" onclick="toggleOwnerMobileNav()">
+        <i class="ph ph-list"></i>
+      </button>
+      <nav class="nav-right" id="owner-nav-links" aria-label="Partner Navigation">
         <a href="index.html" class="nav-text-link"><i class="ph ph-house"></i> Home</a>
-        <a href="driver-register.html" class="nav-text-link"><i class="ph ph-steering-wheel"></i> For Drivers</a>
-        <a href="find-cars.html" class="nav-text-link"><i class="ph ph-car"></i> View Fleet</a>
+        <a href="services.html" class="nav-text-link"><i class="ph ph-briefcase"></i> Services</a>
+        <a href="find-cars.html" class="nav-text-link"><i class="ph ph-car"></i> Fleet</a>
+        <a href="driver-register.html" class="nav-text-link"><i class="ph ph-steering-wheel"></i> Apply as Driver</a>
         <a href="login-sliding.html" class="nav-text-link"><i class="ph ph-sign-in"></i> Sign In</a>
       </nav>
     </div>
@@ -675,9 +817,11 @@
   <main class="wizard-page">
     <div class="wizard-inner">
       <div class="wizard-header">
-        <div class="wizard-badge"><i class="ph-bold ph-shield-check"></i> Verified Partner Network · No OTP Required</div>
+        <div class="wizard-badge"><i class="ph-bold ph-shield-check"></i> Verified Partner Network · No OTP Required
+        </div>
         <h1>Partner with Rownaa</h1>
-        <p>Unified Car &amp; Ambulance registration across Case 1 (Owner-Driver), Case 2 (Owner &amp; Driver Separate), and Case 3 (Rental Organization). Only Admin-approved vehicles receive bookings.</p>
+        <p>Unified Car &amp; Ambulance registration across Case 1 (Owner-Driver), Case 2 (Owner &amp; Driver Separate),
+          and Case 3 (Rental Organization). Only Admin-approved vehicles receive bookings.</p>
       </div>
 
       <div class="w-progress" role="tablist" aria-label="Registration Steps">
@@ -700,21 +844,26 @@
       <!-- STEP 1: Domain, Case Selector & People -->
       <section class="w-card" id="w-step-1" aria-label="Step 1: Service Domain, Case and People Details">
         <h2>Step 1: Domain, Case &amp; Partner Details</h2>
-        <p class="w-hint">Select whether you are registering a Car or Ambulance, then choose your ownership &amp; driver structure.</p>
+        <p class="w-hint">Select whether you are registering a Car or Ambulance, then choose your ownership &amp; driver
+          structure.</p>
 
         <div class="w-form">
           <div>
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">1. Service Domain</div>
+            <div
+              style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">
+              1. Service Domain</div>
             <select id="reg-domain" class="sr-only-select" aria-label="Service Domain" onchange="onRegDomainChange()">
               <option value="car" selected>Car</option>
               <option value="ambulance">Ambulance</option>
             </select>
             <div class="selector-grid-2" role="radiogroup" aria-label="Service Domain Selector">
-              <button type="button" class="tile-btn active" id="tile-domain-car" role="radio" aria-checked="true" onclick="selectDomain('car')">
+              <button type="button" class="tile-btn active" id="tile-domain-car" role="radio" aria-checked="true"
+                onclick="selectDomain('car')">
                 <span class="tile-title"><i class="ph-bold ph-car"></i> Car Service</span>
                 <span class="tile-sub">Sedan, Noah, Chander Gari, HiAce, Luxury SUV / Prado</span>
               </button>
-              <button type="button" class="tile-btn" id="tile-domain-ambulance" role="radio" aria-checked="false" onclick="selectDomain('ambulance')">
+              <button type="button" class="tile-btn" id="tile-domain-ambulance" role="radio" aria-checked="false"
+                onclick="selectDomain('ambulance')">
                 <span class="tile-title"><i class="ph-bold ph-first-aid-kit"></i> Ambulance Service</span>
                 <span class="tile-sub">General, AC, ICU / Oxygen, or Freezer Van with Equipment</span>
               </button>
@@ -722,22 +871,27 @@
           </div>
 
           <div>
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">2. Ownership &amp; Driver Case</div>
+            <div
+              style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">
+              2. Ownership &amp; Driver Case</div>
             <select id="reg-case" class="sr-only-select" aria-label="Registration Case" onchange="onRegCaseChange()">
               <option value="case_1" selected>Case 1: Owner is Driver</option>
               <option value="case_2">Case 2: Owner &amp; Driver Separate</option>
               <option value="case_3">Case 3: Rental Organization</option>
             </select>
             <div class="selector-grid-3" role="radiogroup" aria-label="Registration Case Selector">
-              <button type="button" class="tile-btn active" id="tile-case-1" role="radio" aria-checked="true" onclick="selectCase('case_1')">
+              <button type="button" class="tile-btn active" id="tile-case-1" role="radio" aria-checked="true"
+                onclick="selectCase('case_1')">
                 <span class="tile-title"><i class="ph-bold ph-user-check"></i> Case 1: Owner is Driver</span>
                 <span class="tile-sub">মালিক নিজেই ড্রাইভার — Single person, sole locked driver</span>
               </button>
-              <button type="button" class="tile-btn" id="tile-case-2" role="radio" aria-checked="false" onclick="selectCase('case_2')">
+              <button type="button" class="tile-btn" id="tile-case-2" role="radio" aria-checked="false"
+                onclick="selectCase('case_2')">
                 <span class="tile-title"><i class="ph-bold ph-users"></i> Case 2: Separate</span>
                 <span class="tile-sub">মালিক একজন, ড্রাইভার আরেকজন — Separate owner &amp; sole driver</span>
               </button>
-              <button type="button" class="tile-btn" id="tile-case-3" role="radio" aria-checked="false" onclick="selectCase('case_3')">
+              <button type="button" class="tile-btn" id="tile-case-3" role="radio" aria-checked="false"
+                onclick="selectCase('case_3')">
                 <span class="tile-title"><i class="ph-bold ph-buildings"></i> Case 3: Organization</span>
                 <span class="tile-sub">রেন্টাল প্রতিষ্ঠান / প্রতিষ্ঠান মালিক — Multi-vehicle &amp; multi-driver</span>
               </button>
@@ -760,7 +914,9 @@
                 <label for="c1-photo">Profile Photo (URL or Upload)</label>
                 <div class="upload-pair">
                   <input type="text" id="c1-photo" placeholder="https://... or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 1 Profile Photo" onchange="handleRegFileUpload(this, 'c1-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 1 Profile Photo"
+                      onchange="handleRegFileUpload(this, 'c1-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -787,14 +943,18 @@
                 <label for="c1-nid-front">NID Front Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c1-nid-front" placeholder="URL or upload front" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 1 NID Front Photo" onchange="handleRegFileUpload(this, 'c1-nid-front')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 1 NID Front Photo"
+                      onchange="handleRegFileUpload(this, 'c1-nid-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c1-nid-back">NID Back Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c1-nid-back" placeholder="URL or upload back" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 1 NID Back Photo" onchange="handleRegFileUpload(this, 'c1-nid-back')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 1 NID Back Photo"
+                      onchange="handleRegFileUpload(this, 'c1-nid-back')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -809,7 +969,9 @@
                 <label for="c1-lic-photo">Driving License Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c1-lic-photo" placeholder="URL or upload license image" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 1 Driving License Photo" onchange="handleRegFileUpload(this, 'c1-lic-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 1 Driving License Photo"
+                      onchange="handleRegFileUpload(this, 'c1-lic-photo')" /></label>
                 </div>
               </div>
             </div>
@@ -831,7 +993,9 @@
                 <label for="c2o-photo">Owner Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c2o-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Owner Photo" onchange="handleRegFileUpload(this, 'c2o-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Owner Photo"
+                      onchange="handleRegFileUpload(this, 'c2o-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -850,14 +1014,18 @@
                 <label for="c2o-nid-front">Owner NID Front</label>
                 <div class="upload-pair">
                   <input type="text" id="c2o-nid-front" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Owner NID Front" onchange="handleRegFileUpload(this, 'c2o-nid-front')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Owner NID Front"
+                      onchange="handleRegFileUpload(this, 'c2o-nid-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c2o-nid-back">Owner NID Back</label>
                 <div class="upload-pair">
                   <input type="text" id="c2o-nid-back" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Owner NID Back" onchange="handleRegFileUpload(this, 'c2o-nid-back')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Owner NID Back"
+                      onchange="handleRegFileUpload(this, 'c2o-nid-back')" /></label>
                 </div>
               </div>
               <div class="wf-field wf-span-2">
@@ -880,7 +1048,9 @@
                 <label for="c2d-photo">Driver Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c2d-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Driver Photo" onchange="handleRegFileUpload(this, 'c2d-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Driver Photo"
+                      onchange="handleRegFileUpload(this, 'c2d-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -911,21 +1081,27 @@
                 <label for="c2d-lic-photo">Driving License Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c2d-lic-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Driver License Photo" onchange="handleRegFileUpload(this, 'c2d-lic-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Driver License Photo"
+                      onchange="handleRegFileUpload(this, 'c2d-lic-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c2d-nid-front">Driver NID Front</label>
                 <div class="upload-pair">
                   <input type="text" id="c2d-nid-front" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Driver NID Front" onchange="handleRegFileUpload(this, 'c2d-nid-front')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Driver NID Front"
+                      onchange="handleRegFileUpload(this, 'c2d-nid-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c2d-nid-back">Driver NID Back</label>
                 <div class="upload-pair">
                   <input type="text" id="c2d-nid-back" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Driver NID Back" onchange="handleRegFileUpload(this, 'c2d-nid-back')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Driver NID Back"
+                      onchange="handleRegFileUpload(this, 'c2d-nid-back')" /></label>
                 </div>
               </div>
             </div>
@@ -951,7 +1127,9 @@
                 <label for="c3-owner-photo">Owner Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c3-owner-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Organization Owner Photo" onchange="handleRegFileUpload(this, 'c3-owner-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Organization Owner Photo"
+                      onchange="handleRegFileUpload(this, 'c3-owner-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -982,7 +1160,9 @@
                 <label for="c3-trade-photo">Trade License Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c3-trade-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Trade License Photo" onchange="handleRegFileUpload(this, 'c3-trade-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Trade License Photo"
+                      onchange="handleRegFileUpload(this, 'c3-trade-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -993,14 +1173,18 @@
                 <label for="c3-owner-nid-front">Owner NID Front</label>
                 <div class="upload-pair">
                   <input type="text" id="c3-owner-nid-front" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Organization Owner NID Front" onchange="handleRegFileUpload(this, 'c3-owner-nid-front')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Organization Owner NID Front"
+                      onchange="handleRegFileUpload(this, 'c3-owner-nid-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c3-owner-nid-back">Owner NID Back</label>
                 <div class="upload-pair">
                   <input type="text" id="c3-owner-nid-back" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Organization Owner NID Back" onchange="handleRegFileUpload(this, 'c3-owner-nid-back')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Organization Owner NID Back"
+                      onchange="handleRegFileUpload(this, 'c3-owner-nid-back')" /></label>
                 </div>
               </div>
               <div class="wf-field wf-span-2">
@@ -1011,7 +1195,8 @@
 
             <div class="sec-divider">
               <span>Organization Drivers (অনেকজন যোগ করা যাবে)</span>
-              <button type="button" class="btn-sm-outline" onclick="addCase3Driver()"><i class="ph-bold ph-plus"></i> Add Another Driver</button>
+              <button type="button" class="btn-sm-outline" onclick="addCase3Driver()"><i class="ph-bold ph-plus"></i>
+                Add Another Driver</button>
             </div>
             <div id="c3-drivers-builder" style="display:flex; flex-direction:column; gap:14px; margin-top:12px;"></div>
           </div>
@@ -1023,9 +1208,11 @@
       </section>
 
       <!-- STEP 2: Vehicle / Multi-Vehicle Details & Live Tariff Preview -->
-      <section class="w-card" id="w-step-2" style="display:none" aria-label="Step 2: Vehicle Details, Photos and Documents">
+      <section class="w-card" id="w-step-2" style="display:none"
+        aria-label="Step 2: Vehicle Details, Photos and Documents">
         <h2>Step 2: Vehicle / Fleet Details</h2>
-        <p class="w-hint">Select category (Admin may adjust upon verification), upload 4-angle photos and 4 legal documents with expiry dates.</p>
+        <p class="w-hint">Select category (Admin may adjust upon verification), upload 4-angle photos and 4 legal
+          documents with expiry dates.</p>
 
         <div class="w-form">
           <!-- Single Vehicle Builder (Case 1 & Case 2) -->
@@ -1063,9 +1250,12 @@
             </div>
 
             <div id="sv-ambulance-equipment" class="equip-box" style="display:none; margin-top:16px;">
-              <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent);">Ambulance Equipment Checklist (সঙ্গে কী কী আছে)</div>
+              <div
+                style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent);">
+                Ambulance Equipment Checklist (সঙ্গে কী কী আছে)</div>
               <div class="equip-list">
-                <label class="equip-chk"><input type="checkbox" name="sv-eq" value="Oxygen Cylinder" /> Oxygen Cylinder</label>
+                <label class="equip-chk"><input type="checkbox" name="sv-eq" value="Oxygen Cylinder" /> Oxygen
+                  Cylinder</label>
                 <label class="equip-chk"><input type="checkbox" name="sv-eq" value="Stretcher" /> Stretcher</label>
                 <label class="equip-chk"><input type="checkbox" name="sv-eq" value="AC" /> AC</label>
                 <label class="equip-chk"><input type="checkbox" name="sv-eq" value="Freezer" /> Freezer</label>
@@ -1073,38 +1263,52 @@
               </div>
             </div>
 
-            <div class="sec-divider" style="margin-top:20px;"><span>4 Vehicle Photos (Front, Side, Inside, Back)</span></div>
+            <div class="sec-divider" style="margin-top:20px;"><span>4 Vehicle Photos (Front, Side, Inside, Back)</span>
+            </div>
             <div class="wf-grid" style="margin-top:14px;">
               <div class="wf-field">
                 <label for="sv-photo-front">Front Photo</label>
                 <div class="upload-pair">
-                  <input type="text" id="sv-photo-front" placeholder="URL or upload front" oninput="refreshSinglePhotoGrid()" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Vehicle Front Photo" onchange="handleRegFileUpload(this, 'sv-photo-front')" /></label>
+                  <input type="text" id="sv-photo-front" placeholder="URL or upload front"
+                    oninput="refreshSinglePhotoGrid()" />
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Vehicle Front Photo"
+                      onchange="handleRegFileUpload(this, 'sv-photo-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="sv-photo-side">Side Photo</label>
                 <div class="upload-pair">
-                  <input type="text" id="sv-photo-side" placeholder="URL or upload side" oninput="refreshSinglePhotoGrid()" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Vehicle Side Photo" onchange="handleRegFileUpload(this, 'sv-photo-side')" /></label>
+                  <input type="text" id="sv-photo-side" placeholder="URL or upload side"
+                    oninput="refreshSinglePhotoGrid()" />
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Vehicle Side Photo"
+                      onchange="handleRegFileUpload(this, 'sv-photo-side')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="sv-photo-inside">Inside Photo</label>
                 <div class="upload-pair">
-                  <input type="text" id="sv-photo-inside" placeholder="URL or upload inside" oninput="refreshSinglePhotoGrid()" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Vehicle Inside Photo" onchange="handleRegFileUpload(this, 'sv-photo-inside')" /></label>
+                  <input type="text" id="sv-photo-inside" placeholder="URL or upload inside"
+                    oninput="refreshSinglePhotoGrid()" />
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Vehicle Inside Photo"
+                      onchange="handleRegFileUpload(this, 'sv-photo-inside')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="sv-photo-back">Back Photo</label>
                 <div class="upload-pair">
-                  <input type="text" id="sv-photo-back" placeholder="URL or upload back" oninput="refreshSinglePhotoGrid()" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Vehicle Back Photo" onchange="handleRegFileUpload(this, 'sv-photo-back')" /></label>
+                  <input type="text" id="sv-photo-back" placeholder="URL or upload back"
+                    oninput="refreshSinglePhotoGrid()" />
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Vehicle Back Photo"
+                      onchange="handleRegFileUpload(this, 'sv-photo-back')" /></label>
                 </div>
               </div>
             </div>
-            <div id="sv-photo-preview-grid" style="display:none; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:12px;"></div>
+            <div id="sv-photo-preview-grid"
+              style="display:none; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:12px;"></div>
 
             <div class="sec-divider" style="margin-top:20px;"><span>4 Legal Documents &amp; Expiry Dates</span></div>
             <div class="wf-grid" style="margin-top:14px;">
@@ -1112,7 +1316,9 @@
                 <label for="sv-doc-bb-photo">Blue Book Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="sv-doc-bb-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Blue Book Photo" onchange="handleRegFileUpload(this, 'sv-doc-bb-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Blue Book Photo"
+                      onchange="handleRegFileUpload(this, 'sv-doc-bb-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -1123,7 +1329,9 @@
                 <label for="sv-doc-tt-photo">Tax Token Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="sv-doc-tt-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Tax Token Photo" onchange="handleRegFileUpload(this, 'sv-doc-tt-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Tax Token Photo"
+                      onchange="handleRegFileUpload(this, 'sv-doc-tt-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -1134,7 +1342,9 @@
                 <label for="sv-doc-fit-photo">Fitness Certificate Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="sv-doc-fit-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Fitness Photo" onchange="handleRegFileUpload(this, 'sv-doc-fit-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Fitness Photo"
+                      onchange="handleRegFileUpload(this, 'sv-doc-fit-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -1145,7 +1355,9 @@
                 <label for="sv-doc-ins-photo">Insurance Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="sv-doc-ins-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Insurance Photo" onchange="handleRegFileUpload(this, 'sv-doc-ins-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Insurance Photo"
+                      onchange="handleRegFileUpload(this, 'sv-doc-ins-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -1156,7 +1368,8 @@
 
             <div class="notice-pill" id="sv-driver-lock-note" style="margin-top:16px;">
               <i class="ph-fill ph-lock"></i>
-              <span>Single-owner vehicle policy: Only the registered owner-driver (Case 1) or designated driver (Case 2) can operate this vehicle.</span>
+              <span>Single-owner vehicle policy: Only the registered owner-driver (Case 1) or designated driver (Case 2)
+                can operate this vehicle.</span>
             </div>
           </div>
 
@@ -1164,7 +1377,8 @@
           <div id="case3-vehicles-section" style="display:none;">
             <div class="sec-divider">
               <span>Organization Fleet (অনেক গাড়ি / অ্যাম্বুলেন্স যোগ করা যাবে)</span>
-              <button type="button" class="btn-sm-outline" onclick="addCase3Vehicle()"><i class="ph-bold ph-plus"></i> Add Another Car / Ambulance</button>
+              <button type="button" class="btn-sm-outline" onclick="addCase3Vehicle()"><i class="ph-bold ph-plus"></i>
+                Add Another Car / Ambulance</button>
             </div>
             <div id="c3-vehicles-builder" style="display:flex; flex-direction:column; gap:16px; margin-top:14px;"></div>
           </div>
@@ -1172,25 +1386,32 @@
           <!-- Dynamic Live Tariff & 90% Net Payout Card -->
           <div id="reg-pricing-preview"
             style="background:rgba(212,255,0,0.06); border:1px solid rgba(212,255,0,0.28); border-radius:10px; padding:16px; margin-top:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
               <div style="font-weight:700; color:#fff; font-size:0.92rem; display:flex; align-items:center; gap:6px;">
                 <i class="ph-fill ph-currency-circle-dollar" style="color:var(--accent);"></i>
                 <span id="reg-tariff-title">Sedan (Standard)</span>
               </div>
-              <span style="font-size:0.75rem; background:var(--accent); color:#000; font-weight:800; padding:3px 9px; border-radius:4px;">90% Net Payout</span>
+              <span
+                style="font-size:0.75rem; background:var(--accent); color:#000; font-weight:800; padding:3px 9px; border-radius:4px;">90%
+                Net Payout</span>
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; font-size:0.86rem;">
               <div>
-                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Admin Recommended Base Tariff</span>
+                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Admin Recommended Base
+                  Tariff</span>
                 <strong style="color:#fff; font-size:1.08rem;" id="reg-admin-base">৳ 2,000</strong>
               </div>
               <div>
-                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Your Guaranteed Net Earnings</span>
+                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Your Guaranteed Net
+                  Earnings</span>
                 <strong style="color:var(--accent); font-size:1.08rem;" id="reg-partner-payout">৳ 1,800 / trip</strong>
               </div>
             </div>
-            <p id="reg-tariff-note" style="font-size:0.74rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
-              Synced live with Admin Master Tariff. Rownaa keeps only a 10% platform fee. Admin can confirm or adjust vehicle category on approval.
+            <p id="reg-tariff-note"
+              style="font-size:0.74rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
+              Synced live with Admin Master Tariff. Rownaa keeps only a 10% platform fee. Admin can confirm or adjust
+              vehicle category on approval.
             </p>
           </div>
 
@@ -1202,9 +1423,11 @@
       </section>
 
       <!-- STEP 3: Payout, Portal Password & Submit -->
-      <section class="w-card" id="w-step-3" style="display:none" aria-label="Step 3: Payouts, Partner Portal Password and Submission">
+      <section class="w-card" id="w-step-3" style="display:none"
+        aria-label="Step 3: Payouts, Partner Portal Password and Submission">
         <h2>Step 3: Payouts &amp; Partner Portal Access</h2>
-        <p class="w-hint">Configure your bKash, Nagad, or Bank payout details and set a password to sign in to your Partner Portal immediately (no OTP needed).</p>
+        <p class="w-hint">Configure your bKash, Nagad, or Bank payout details and set a password to sign in to your
+          Partner Portal immediately (no OTP needed).</p>
 
         <div class="w-form" id="step3-form-body">
           <div class="wf-grid">
@@ -1222,23 +1445,29 @@
             </div>
             <div class="wf-field wf-span-2" id="reg-bank-extra-wrap" style="display:none;">
               <label for="reg-bank-details">Bank Name, Branch &amp; Account Holder Name *</label>
-              <input type="text" id="reg-bank-details" placeholder="e.g. City Bank, Gulshan Branch, A/C Holder: Rahim Uddin" />
+              <input type="text" id="reg-bank-details"
+                placeholder="e.g. City Bank, Gulshan Branch, A/C Holder: Rahim Uddin" />
             </div>
             <div class="wf-field">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <label for="reg-zone">Primary Operating Zone / Hub *</label>
                 <button type="button" onclick="detectOwnerGPSLocation()"
-                  style="background:rgba(212,255,0,0.1); border:1px solid rgba(212,255,0,0.3); color:var(--accent); font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:4px; cursor:pointer;">
+                  style="background:rgba(212,255,0,0.1); border:1px solid rgba(212,255,0,0.3); color:var(--accent); font-size:0.75rem; font-weight:700; padding:6px 12px; min-height:44px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
                   <i class="ph-bold ph-crosshair"></i> Current Location
                 </button>
               </div>
               <input type="text" id="reg-zone" placeholder="e.g. Dhaka (Gulshan / Banani / Uttara)" value="Dhaka" />
             </div>
             <div class="wf-field">
+              <label for="own-email">Recovery &amp; Portal Email *</label>
+              <input type="email" id="own-email" placeholder="owner@company.com (for password reset &amp; alerts)"
+                required />
+            </div>
+            <div class="wf-field">
               <label for="reg-password">Partner Portal Password (min 6 chars) *</label>
               <input type="password" id="reg-password" minlength="6" placeholder="At least 6 characters" />
             </div>
-            <div class="wf-field wf-span-2">
+            <div class="wf-field">
               <label for="reg-password-confirm">Confirm Portal Password *</label>
               <input type="password" id="reg-password-confirm" minlength="6" placeholder="Re-enter your password" />
             </div>
@@ -1251,7 +1480,8 @@
 
           <div class="notice-pill">
             <i class="ph-fill ph-info"></i>
-            <span>All vehicles &amp; drivers are registered as <strong>Pending Admin Approval</strong>. Only Admin-approved vehicles receive bookings.</span>
+            <span>All vehicles &amp; drivers are registered as <strong>Pending Admin Approval</strong>. Only
+              Admin-approved vehicles receive bookings.</span>
           </div>
 
           <div class="w-actions">
@@ -1263,18 +1493,25 @@
         </div>
 
         <div id="reg-success-card" style="display:none; text-align:center; padding:1rem 0;">
-          <div style="width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.45); display:flex; align-items:center; justify-content:center; color:#34d399; font-size:2rem;">
+          <div
+            style="width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.45); display:flex; align-items:center; justify-content:center; color:#34d399; font-size:2rem;">
             <i class="ph-bold ph-check-circle"></i>
           </div>
-          <h3 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.5rem; margin-bottom:8px;">Application Submitted for Admin Approval</h3>
+          <h3 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.5rem; margin-bottom:8px;">Application
+            Submitted for Admin Approval</h3>
           <p style="color:var(--text-muted); max-width:540px; margin:0 auto 18px; line-height:1.6;">
             Your fleet registration has been logged as <strong style="color:#fbbf24;">Pending Admin Approval</strong>.
             <strong>Only Admin-approved vehicles receive bookings.</strong>
           </p>
-          <div id="reg-success-details" style="background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:10px; padding:16px; max-width:540px; margin:0 auto 24px; text-align:left; font-size:0.86rem; color:var(--text-muted);"></div>
+          <div id="reg-success-details"
+            style="background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:10px; padding:16px; max-width:540px; margin:0 auto 24px; text-align:left; font-size:0.86rem; color:var(--text-muted);">
+          </div>
           <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-            <a href="owner-panel.html" class="btn-next" style="flex:0 1 auto; padding:1rem 2rem;">Go to Partner Portal &rarr;</a>
-            <a href="index.html" class="btn-prev" style="flex:0 1 auto; padding:1rem 1.5rem; text-decoration:none; display:inline-flex; align-items:center;">Back to Home</a>
+            <a href="owner-panel.html" class="btn-next" style="flex:0 1 auto; padding:1rem 2rem;">Go to Partner Portal
+              &rarr;</a>
+            <a href="index.html" class="btn-prev"
+              style="flex:0 1 auto; padding:1rem 1.5rem; text-decoration:none; display:inline-flex; align-items:center;">Back
+              to Home</a>
           </div>
         </div>
       </section>
@@ -1284,6 +1521,9 @@
   <footer class="site-footer">
     <div class="footer-wrap">
       <div>&copy; Rownaa Mobility Network. Verified Fleet Onboarding.</div>
+      <div>Developed by <a href="https://www.facebook.com/EvoRiseSolutions/" target="_blank" rel="noopener noreferrer"
+          style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;">EvoRise
+          Solutions</a></div>
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="find-cars.html">Browse Fleet</a>
@@ -1293,6 +1533,22 @@
     </div>
   </footer>
 
+  <script>
+    window.toggleOwnerMobileNav = function (force) {
+      const nav = document.getElementById('owner-nav-links');
+      const btn = document.getElementById('owner-nav-toggle');
+      if (!nav || !btn) return;
+      const open = typeof force === 'boolean' ? force : !nav.classList.contains('mobile-open');
+      nav.classList.toggle('mobile-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    document.addEventListener('click', (e) => {
+      const siteNav = document.getElementById('site-nav');
+      if (siteNav && !siteNav.contains(e.target)) {
+        window.toggleOwnerMobileNav(false);
+      }
+    });
+  </script>
   <script src="js/auth.js"></script>
   <script src="js/business.js"></script>
   <script src="js/pricing-data.js"></script>
@@ -2081,9 +2337,15 @@
       const accountNumber = document.getElementById('reg-account-number')?.value.trim() || '';
       const bankExtra = document.getElementById('reg-bank-details')?.value.trim() || '';
       const zone = document.getElementById('reg-zone')?.value.trim() || 'Dhaka';
+      const email = document.getElementById('own-email')?.value.trim() || '';
       const password = document.getElementById('reg-password')?.value || '';
       const passwordConfirm = document.getElementById('reg-password-confirm')?.value || '';
 
+      if (!email || !email.includes('@')) {
+        alert('Please enter a valid recovery & notification email address.');
+        document.getElementById('own-email')?.focus();
+        return;
+      }
       if (!accountNumber) {
         alert('Please enter your payout wallet or bank account number.');
         return;
@@ -2108,6 +2370,7 @@
       const payload = {
         registrationCase: regCase,
         serviceDomain,
+        email,
         password,
         zone
       };
@@ -2245,7 +2508,7 @@
         try {
           localStorage.setItem('rownaa_user', JSON.stringify(mockOwner));
           localStorage.setItem('rownaa_session_token', 'demo-token-owner');
-        } catch (e) {}
+        } catch (e) { }
         window.rownaaSession = mockOwner;
         if (window.AppState) window.AppState.user = mockOwner;
         if (btn) {
@@ -2265,11 +2528,12 @@
         });
         const data = await res.json();
         if (res.ok && (data.success || data.token || data.user)) {
-          if (data.token) {
-            try { localStorage.setItem('rownaa_session_token', data.token); } catch (e) {}
-          }
+          try {
+            localStorage.removeItem('rownaa_token');
+            localStorage.removeItem('rownaa_session_token');
+          } catch (e) { }
           if (data.user) {
-            try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) {}
+            try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) { }
             window.rownaaSession = data.user;
             if (window.AppState) window.AppState.user = data.user;
           }
@@ -2309,6 +2573,7 @@
       updateOwnerRegistrationPricingPreview();
     });
   </script>
+  <script src="js/site-media.js" defer></script>
 </body>
 
 </html>

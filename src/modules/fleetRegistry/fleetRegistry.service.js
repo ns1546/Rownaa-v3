@@ -4,9 +4,11 @@ const jwt = require('jsonwebtoken');
 const db = require('../../config/db');
 const { JWT_SECRET, JWT_EXPIRES_IN } = require('../../config/env');
 const cache = require('../../infrastructure/cache');
+const auditLogger = require('../../infrastructure/auditLogger');
 const { AppError } = require('../../middlewares/errorHandler');
 const fleetRegistryRepo = require('./fleetRegistry.repository');
 const pricingService = require('../pricing/pricing.service');
+const eventBus = require('../../infrastructure/eventBus');
 
 const AMBULANCE_CATEGORY_IDS = new Set([
     'general_ambulance',
@@ -51,6 +53,7 @@ class FleetRegistryService {
                 payoutMethod: person.payoutMethod || null,
                 payoutDetails: person.payoutDetails || null,
                 ownerId,
+                userId: ownerId,
                 vehicleId,
                 vehicleAssigned: vehInput.name,
                 registrationCase: 'case_1',
@@ -177,7 +180,9 @@ class FleetRegistryService {
                 await this._validateCategoryDomain(vehicleType, vIn.category);
 
                 let resolvedPrimaryDriverId = null;
-                if (vIn.primaryDriverIndex !== undefined && driversByIndex[vIn.primaryDriverIndex]) {
+                if (vIn.primaryDriverIndex === -1 || vIn.primaryDriverIndex === null) {
+                    resolvedPrimaryDriverId = null;
+                } else if (vIn.primaryDriverIndex !== undefined && driversByIndex[vIn.primaryDriverIndex]) {
                     resolvedPrimaryDriverId = driversByIndex[vIn.primaryDriverIndex].id;
                 } else if (vIn.primaryDriverId && driverTempMap.has(vIn.primaryDriverId)) {
                     resolvedPrimaryDriverId = driverTempMap.get(vIn.primaryDriverId);
@@ -299,6 +304,11 @@ class FleetRegistryService {
             }
         } else if (requestUser && requestUser.role === 'owner') {
             resolvedOwnerId = requestUser.userId;
+            forceOwnerId = true;
+        } else if (requestUser?.role !== 'admin') {
+            // Unauthenticated / non-admin public submissions cannot spoof another ownerId
+            resolvedOwnerId = null;
+            forceOwnerId = true;
         }
 
         const adminId = requestUser?.role === 'admin' ? requestUser.userId : null;
@@ -313,15 +323,34 @@ class FleetRegistryService {
 
             let createdUser = null;
             if (shouldCreateUser) {
+                const normalizedEmail = payload.email && String(payload.email).includes('@')
+                    ? String(payload.email).trim().toLowerCase()
+                    : null;
+                const regOwnerSrc = payload.person || payload.owner || {};
+                const regPayoutMethod = regOwnerSrc.payoutMethod ? String(regOwnerSrc.payoutMethod).trim() : '';
+                const regPayoutDetails = regOwnerSrc.payoutDetails || {};
+                const initialPayouts = (regPayoutMethod && regPayoutDetails.accountNumber)
+                    ? JSON.stringify([{
+                        id: `pm-${randomUUID().slice(0, 8)}`,
+                        type: regPayoutMethod,
+                        label: regPayoutMethod,
+                        accountNumber: String(regPayoutDetails.accountNumber).trim(),
+                        details: regPayoutDetails.bankDetails ? String(regPayoutDetails.bankDetails).trim() : '',
+                        isDefault: true
+                    }])
+                    : null;
                 createdUser = await fleetRegistryRepo.createOwnerUser(tx, {
                     id: newUserId,
                     name: ownerDisplayName || ownerPhone,
                     username: ownerPhone,
+                    email: normalizedEmail,
+                    emailVerified: 1,
                     password: hashedPassword,
                     role: 'owner',
                     status: 'pending',
                     phone: ownerPhone,
                     organizationId: regResult.organization ? regResult.organization.id : null,
+                    payoutMethodsJson: initialPayouts,
                     createdAt: now
                 });
             } else if (existingLinkedUser && regResult.organization) {
@@ -340,6 +369,19 @@ class FleetRegistryService {
 
         await cache.delPattern('inventory:*');
 
+        await db.execute(
+            `INSERT INTO notifications (id, userId, title, message, type, isRead, createdAt)
+             VALUES (?, ?, ?, ?, ?, 0, ?)`,
+            [
+                `notif-${randomUUID().slice(0, 8)}`,
+                'admin',
+                'New Fleet / Partner Registration',
+                `${ownerDisplayName || 'New Partner'} (${ownerPhone || 'No phone'}) registered (${payload.registrationCase}) — pending approval.`,
+                'warning',
+                new Date().toISOString()
+            ]
+        ).catch(() => {});
+
         const { createdUser, ...cleanResult } = result;
         if (createdUser) {
             const token = jwt.sign(
@@ -347,7 +389,8 @@ class FleetRegistryService {
                     userId: createdUser.id,
                     username: createdUser.username,
                     role: createdUser.role,
-                    name: createdUser.name
+                    name: createdUser.name,
+                    tv: Number(createdUser.tokenVersion || 1)
                 },
                 JWT_SECRET,
                 { expiresIn: JWT_EXPIRES_IN }
@@ -456,10 +499,40 @@ class FleetRegistryService {
         return sanitized;
     }
 
+    _sanitizeVehicleForNonAdmin(vehicle) {
+        if (!vehicle) return null;
+        const sanitized = { ...vehicle };
+        delete sanitized.ownerNidNumber;
+        delete sanitized.ownerNidFront;
+        delete sanitized.ownerNidBack;
+        delete sanitized.ownerTin;
+        delete sanitized.ownerPermanentAddress;
+        delete sanitized.ownerPresentAddress;
+        delete sanitized.payoutMethod;
+        delete sanitized.payoutDetailsJson;
+        delete sanitized.payoutDetails;
+        return sanitized;
+    }
+
+    _sanitizeOrganizationForNonAdmin(org) {
+        if (!org) return null;
+        const sanitized = { ...org };
+        delete sanitized.ownerNidNumber;
+        delete sanitized.ownerNidFront;
+        delete sanitized.ownerNidBack;
+        delete sanitized.ownerTin;
+        delete sanitized.ownerPermanentAddress;
+        delete sanitized.ownerPresentAddress;
+        delete sanitized.payoutMethod;
+        delete sanitized.payoutDetailsJson;
+        return sanitized;
+    }
+
     async getVehicleDetail(id, user) {
-        const vehicle = await fleetRegistryRepo.findVehicleById(id);
+        let vehicle = await fleetRegistryRepo.findVehicleById(id);
         if (!vehicle) throw new AppError('Vehicle not found', 404);
 
+        const isAdmin = Boolean(user && user.role === 'admin');
         if (user && user.role === 'owner') {
             const userOrgId = await fleetRegistryRepo.findUserOrgId(user.userId);
             const ownsDirectly = Boolean(vehicle.ownerId && vehicle.ownerId === user.userId);
@@ -472,13 +545,15 @@ class FleetRegistryService {
         let primaryDriver = vehicle.primaryDriverId
             ? await fleetRegistryRepo.findDriverById(vehicle.primaryDriverId)
             : null;
-        if (primaryDriver && (!user || user.role !== 'admin')) {
-            primaryDriver = this._sanitizeDriverForNonAdmin(primaryDriver);
-        }
-
-        const organization = vehicle.organizationId
+        let organization = vehicle.organizationId
             ? await fleetRegistryRepo.findOrganizationById(vehicle.organizationId)
             : null;
+
+        if (!isAdmin) {
+            vehicle = this._sanitizeVehicleForNonAdmin(vehicle);
+            if (primaryDriver) primaryDriver = this._sanitizeDriverForNonAdmin(primaryDriver);
+            if (organization) organization = this._sanitizeOrganizationForNonAdmin(organization);
+        }
 
         return {
             vehicle,
@@ -498,7 +573,9 @@ class FleetRegistryService {
             filters.ownerId = user.userId;
             filters.userOrgId = await fleetRegistryRepo.findUserOrgId(user.userId);
         }
-        return await fleetRegistryRepo.findVehicles(filters);
+        const rows = await fleetRegistryRepo.findVehicles(filters);
+        if (user?.role === 'admin') return rows;
+        return rows.map(v => this._sanitizeVehicleForNonAdmin(v));
     }
 
     async listDrivers(query, user) {
@@ -568,25 +645,53 @@ class FleetRegistryService {
         const nextOverride = category && category !== vehicle.category ? category : vehicle.adminCategoryOverride;
         const nextBaseRate = baseRate !== undefined ? Number(baseRate) : vehicle.baseRate;
 
-        await db.execute(
-            `UPDATE inventory SET
-                approvalStatus = ?,
-                category = ?,
-                adminCategoryOverride = ?,
-                baseRate = ?
-             WHERE id = ?`,
-            [approvalStatus, nextCategory, nextOverride || null, nextBaseRate, id]
-        );
-
-        if (approvalStatus === 'approved' && vehicle.primaryDriverId && approvePrimaryDriver !== false) {
-            await db.execute(
-                "UPDATE drivers SET approvalStatus = 'approved' WHERE id = ? AND (approvalStatus = 'pending' OR approvalStatus IS NULL)",
-                [vehicle.primaryDriverId]
+        await db.transaction(async (tx) => {
+            await tx.execute(
+                `UPDATE inventory SET
+                    approvalStatus = ?,
+                    category = ?,
+                    adminCategoryOverride = ?,
+                    baseRate = ?
+                 WHERE id = ?`,
+                [approvalStatus, nextCategory, nextOverride || null, nextBaseRate, id]
             );
-        }
+
+            if (approvalStatus === 'approved' && vehicle.primaryDriverId && approvePrimaryDriver !== false) {
+                await tx.execute(
+                    "UPDATE drivers SET approvalStatus = 'approved' WHERE id = ? AND (approvalStatus = 'pending' OR approvalStatus IS NULL)",
+                    [vehicle.primaryDriverId]
+                );
+            }
+
+            await auditLogger.log({
+                actorId: 'admin',
+                actorRole: 'admin',
+                action: `VEHICLE_${approvalStatus.toUpperCase()}`,
+                entityType: 'inventory',
+                entityId: id,
+                summary: `Vehicle ${vehicle.name} set to ${approvalStatus} (category: ${nextCategory})`
+            }, tx);
+        });
 
         await cache.del(`car:${id}`);
         await cache.delPattern('inventory:*');
+
+        if (vehicle.ownerId) {
+            await db.execute(
+                `INSERT INTO notifications (id, userId, title, message, type, isRead, createdAt)
+                 VALUES (?, ?, ?, ?, ?, 0, ?)`,
+                [
+                    `notif-${randomUUID().slice(0, 8)}`,
+                    vehicle.ownerId,
+                    `Vehicle ${approvalStatus === 'approved' ? 'Approved' : 'Status Updated'}`,
+                    `${vehicle.name} (${vehicle.registration || 'Fleet'}) was marked as ${approvalStatus} (${nextCategory}).`,
+                    approvalStatus === 'approved' ? 'success' : 'warning',
+                    new Date().toISOString()
+                ]
+            ).catch(() => {});
+            eventBus.publish('inventory:updated', { vehicleId: id, approvalStatus }, { room: `owner_${vehicle.ownerId}`, broadcastWs: true });
+        }
+        eventBus.publish('inventory:updated', { vehicleId: id, approvalStatus }, { room: 'admin', broadcastWs: true });
 
         return await fleetRegistryRepo.findVehicleById(id);
     }
@@ -624,7 +729,7 @@ class FleetRegistryService {
             expiry: String(expiry).trim(),
             photo: photo ? String(photo).trim() : (docs[docKey]?.photo || ''),
             renewedAt: new Date().toISOString(),
-            status: 'verified'
+            status: user?.role === 'admin' ? 'verified' : 'pending_review'
         };
 
         await db.execute(
@@ -647,6 +752,11 @@ class FleetRegistryService {
         await cache.del(`car:${id}`);
         await cache.delPattern('inventory:*');
 
+        if (vehicle.ownerId) {
+            eventBus.publish('inventory:updated', { vehicleId: id, docType }, { room: `owner_${vehicle.ownerId}`, broadcastWs: true });
+        }
+        eventBus.publish('inventory:updated', { vehicleId: id, docType }, { room: 'admin', broadcastWs: true });
+
         return await fleetRegistryRepo.findVehicleById(id);
     }
 
@@ -657,7 +767,58 @@ class FleetRegistryService {
         const driver = await fleetRegistryRepo.findDriverById(id);
         if (!driver) throw new AppError('Driver not found', 404);
 
-        await db.execute('UPDATE drivers SET approvalStatus = ? WHERE id = ?', [approvalStatus, id]);
+        let linkedUserId = driver.userId || null;
+        if (!linkedUserId && driver.phone) {
+            const matchedUser = await db.queryOne(
+                'SELECT id FROM users WHERE id = ? OR phone = ? OR LOWER(username) = LOWER(?)',
+                [id, driver.phone, `driver_${String(driver.phone).replace(/\D/g, '').slice(-8)}`]
+            );
+            if (matchedUser) {
+                linkedUserId = matchedUser.id;
+            }
+        }
+
+        await db.transaction(async (tx) => {
+            await tx.execute(
+                'UPDATE drivers SET approvalStatus = ?, userId = COALESCE(userId, ?) WHERE id = ?',
+                [approvalStatus, linkedUserId, id]
+            );
+            if (linkedUserId) {
+                if (approvalStatus === 'rejected') {
+                    await tx.execute(
+                        "UPDATE users SET status = ?, tokenVersion = COALESCE(tokenVersion, 1) + 1 WHERE id = ? AND role = 'driver'",
+                        [approvalStatus, linkedUserId]
+                    );
+                } else {
+                    await tx.execute(
+                        "UPDATE users SET status = ? WHERE id = ? AND role = 'driver'",
+                        [approvalStatus, linkedUserId]
+                    );
+                }
+            }
+        });
+
+        if (linkedUserId) {
+            await cache.del(`auth:user:${linkedUserId}`);
+            await db.execute(
+                `INSERT INTO notifications (id, userId, title, message, type, isRead, createdAt)
+                 VALUES (?, ?, ?, ?, ?, 0, ?)`,
+                [
+                    `notif-${randomUUID().slice(0, 8)}`,
+                    linkedUserId,
+                    `Driver Profile ${approvalStatus === 'approved' ? 'Approved' : 'Updated'}`,
+                    `Your chauffeur registration has been marked ${approvalStatus}.`,
+                    approvalStatus === 'approved' ? 'success' : 'warning',
+                    new Date().toISOString()
+                ]
+            ).catch(() => {});
+            eventBus.publish('driver:updated', { driverId: id, approvalStatus }, { room: `user_${linkedUserId}`, broadcastWs: true });
+        }
+        if (driver.ownerId) {
+            eventBus.publish('driver:updated', { driverId: id, approvalStatus }, { room: `owner_${driver.ownerId}`, broadcastWs: true });
+        }
+        eventBus.publish('driver:updated', { driverId: id, approvalStatus }, { room: 'admin', broadcastWs: true });
+
         return await fleetRegistryRepo.findDriverById(id);
     }
 
@@ -669,16 +830,59 @@ class FleetRegistryService {
         if (!org) throw new AppError('Organization not found', 404);
 
         const now = new Date().toISOString();
-        await db.execute(
-            'UPDATE organizations SET approvalStatus = ?, updatedAt = ? WHERE id = ?',
-            [approvalStatus, now, id]
-        );
+        await db.transaction(async (tx) => {
+            await tx.execute(
+                'UPDATE organizations SET approvalStatus = ?, updatedAt = ? WHERE id = ?',
+                [approvalStatus, now, id]
+            );
+            if (approvalStatus === 'rejected') {
+                await tx.execute(
+                    "UPDATE users SET status = ?, tokenVersion = COALESCE(tokenVersion, 1) + 1 WHERE organizationId = ? AND role = 'owner'",
+                    [approvalStatus, id]
+                );
+            } else {
+                await tx.execute(
+                    "UPDATE users SET status = ? WHERE organizationId = ? AND role = 'owner'",
+                    [approvalStatus, id]
+                );
+            }
 
+            if (cascade) {
+                await tx.execute('UPDATE inventory SET approvalStatus = ? WHERE organizationId = ?', [approvalStatus, id]);
+                await tx.execute('UPDATE drivers SET approvalStatus = ? WHERE organizationId = ?', [approvalStatus, id]);
+            }
+
+            await auditLogger.log({
+                actorId: 'admin',
+                actorRole: 'admin',
+                action: `ORGANIZATION_${approvalStatus.toUpperCase()}`,
+                entityType: 'organization',
+                entityId: id,
+                summary: `Organization ${org.name} set to ${approvalStatus}${cascade ? ' (cascaded to fleet)' : ''}`
+            }, tx);
+        });
         if (cascade) {
-            await db.execute('UPDATE inventory SET approvalStatus = ? WHERE organizationId = ?', [approvalStatus, id]);
-            await db.execute('UPDATE drivers SET approvalStatus = ? WHERE organizationId = ?', [approvalStatus, id]);
+            await cache.delPattern('car:*');
             await cache.delPattern('inventory:*');
         }
+        const linkedOwners = await db.queryAll("SELECT id FROM users WHERE organizationId = ? AND role = 'owner'", [id]).catch(() => []);
+        for (const own of linkedOwners) {
+            await cache.del(`auth:user:${own.id}`);
+            await db.execute(
+                `INSERT INTO notifications (id, userId, title, message, type, isRead, createdAt)
+                 VALUES (?, ?, ?, ?, ?, 0, ?)`,
+                [
+                    `notif-${randomUUID().slice(0, 8)}`,
+                    own.id,
+                    `Fleet Organization ${approvalStatus === 'approved' ? 'Approved' : 'Updated'}`,
+                    `${org.name} status was updated to ${approvalStatus}${cascade ? ' along with your vehicles & drivers' : ''}.`,
+                    approvalStatus === 'approved' ? 'success' : 'warning',
+                    now
+                ]
+            ).catch(() => {});
+            eventBus.publish('owner:updated', { organizationId: id, approvalStatus }, { room: `owner_${own.id}`, broadcastWs: true });
+        }
+        eventBus.publish('owner:updated', { organizationId: id, approvalStatus }, { room: 'admin', broadcastWs: true });
 
         return await fleetRegistryRepo.findOrganizationById(id);
     }
@@ -692,22 +896,23 @@ class FleetRegistryService {
             ? await fleetRegistryRepo.findDriverById(vehicle.primaryDriverId)
             : null;
 
+        const safePrimary = primaryDriver ? this._sanitizeDriverForNonAdmin(primaryDriver) : null;
         if (regCase !== 'case_3') {
             return {
                 vehicleId: vehicle.id,
                 registrationCase: regCase,
                 canSwap: false,
                 regularDriverId: vehicle.primaryDriverId || null,
-                drivers: primaryDriver ? [primaryDriver] : []
+                drivers: safePrimary ? [safePrimary] : []
             };
         }
 
         const orgDrivers = vehicle.organizationId
-            ? await db.queryAll(
+            ? (await db.queryAll(
                 "SELECT * FROM drivers WHERE organizationId = ? AND approvalStatus = 'approved' ORDER BY name ASC",
                 [vehicle.organizationId]
-            )
-            : (primaryDriver ? [primaryDriver] : []);
+            )).map(d => this._sanitizeDriverForNonAdmin(d))
+            : (safePrimary ? [safePrimary] : []);
 
         return {
             vehicleId: vehicle.id,

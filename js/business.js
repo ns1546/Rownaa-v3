@@ -12,7 +12,7 @@ const DEMO_BUSINESSES = [
 function getBizAuthHeaders(isJson = false) {
   const h = isJson ? { 'Content-Type': 'application/json' } : {};
   try {
-    const tok = localStorage.getItem('rownaa_session_token');
+    const tok = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
     if (tok && !tok.startsWith('demo-token-')) h['Authorization'] = `Bearer ${tok}`;
   } catch (_) {}
   return h;

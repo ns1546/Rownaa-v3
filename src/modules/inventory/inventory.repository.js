@@ -145,6 +145,9 @@ class InventoryRepository {
 
         const merged = { ...existing, ...updates };
         const serviceTagsStr = Array.isArray(merged.serviceTags) ? JSON.stringify(merged.serviceTags) : (merged.serviceTags || '');
+        const equipmentStr = Array.isArray(merged.equipmentChecklist) ? JSON.stringify(merged.equipmentChecklist) : (merged.equipmentChecklist || null);
+        const photosStr = merged.photosJson || (merged.photos ? JSON.stringify(merged.photos) : null);
+        const docsStr = merged.documentsJson || (merged.documents ? JSON.stringify(merged.documents) : null);
 
         await db.execute(
             `UPDATE inventory SET
@@ -152,7 +155,9 @@ class InventoryRepository {
                 hasAc = ?, serviceTags = ?, baseRate = ?, isActive = ?,
                 ownerId = ?, registration = ?, deletedAt = ?,
                 lat = ?, lng = ?, currentZone = ?,
-                approvalStatus = ?, adminCategoryOverride = ?
+                approvalStatus = ?, adminCategoryOverride = ?,
+                organizationId = ?, vehicleType = ?, registrationCase = ?, primaryDriverId = ?,
+                model = ?, year = ?, color = ?, equipmentChecklist = ?, photosJson = ?, documentsJson = ?
              WHERE id = ?`,
             [
                 merged.name,
@@ -172,6 +177,16 @@ class InventoryRepository {
                 merged.currentZone || null,
                 merged.approvalStatus || 'approved',
                 merged.adminCategoryOverride || null,
+                merged.organizationId || null,
+                merged.vehicleType || 'car',
+                merged.registrationCase || 'case_3',
+                merged.primaryDriverId || null,
+                merged.model || null,
+                merged.year || null,
+                merged.color || null,
+                equipmentStr,
+                photosStr,
+                docsStr,
                 id
             ]
         );

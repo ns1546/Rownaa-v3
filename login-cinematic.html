@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Rownaa® — Interactive Portal</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <script type="module" src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="css/mobile-app.css?v=2">
+  <script src="js/mobile-ux.js?v=2" defer></script>
 
   <style>
     /* =========================================================
@@ -34,10 +36,13 @@
       background-color: var(--bg-base);
       color: var(--text-main);
       font-family: var(--font-ui);
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100dvh;
+      overflow-y: auto;
+      overflow-x: clip;
       perspective: 1000px; /* For 3D effects */
       display: flex;
+      flex-direction: column;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
     }
 
     /* ----------------------------------------------------
@@ -93,6 +98,7 @@
     .card-3d {
       width: 100%;
       position: relative;
+      display: grid;
       transform-style: preserve-3d;
       transition: transform 1.2s cubic-bezier(0.23, 1, 0.32, 1);
       /* Tilt properties set via JS */
@@ -103,8 +109,10 @@
     }
 
     .card-face {
+      grid-area: 1 / 1;
       width: 100%;
       backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       padding: 50px;
       background: rgba(10, 10, 10, 0.8);
       border: 1px solid var(--border-subtle);
@@ -114,8 +122,7 @@
     }
 
     .card-back {
-      position: absolute;
-      top: 0; left: 0;
+      position: relative;
       transform: rotateY(180deg);
     }
 
@@ -211,6 +218,54 @@
     .shake-error { animation: glitch 0.3s cubic-bezier(.36,.07,.19,.97) both; border-color: rgba(255,51,51,0.5) !important; }
     .text-glitch { animation: rgbSplit 0.3s steps(2) infinite; color: var(--error); }
 
+    /* Top Back Header Link & Mobile/Tablet Responsive Tuning */
+    .cinematic-topbar {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+    }
+    .btn-back-rownaa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-back-rownaa:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .reg-split-row {
+      display: flex;
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .scene { padding: 8px 0; }
+      .card-face { padding: 34px 24px; }
+      .brand { margin-bottom: 24px; }
+      .header-text h1 { font-size: 1.85rem; }
+      .header-text p { margin-bottom: 26px; }
+      .input-field { font-size: 16px !important; }
+      .btn-action, .switch-link { min-height: 44px; }
+      .switch-link { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+    }
+    @media (max-width: 480px) {
+      .card-face { padding: 28px 20px; }
+      .reg-split-row { flex-direction: column; gap: 0; }
+    }
+
     /* Success Portal Animation */
     .portal-open {
       animation: zoomIntoPortal 1.5s cubic-bezier(0.75, 0, 0.25, 1) forwards;
@@ -230,6 +285,10 @@
   <div id="cursor-light"></div>
   <div class="ambient-bg" id="bgLayer"></div>
   <div class="glitch-overlay" id="glitchLayer"></div>
+
+  <div class="cinematic-topbar">
+    <a href="index.html" class="btn-back-rownaa">← Back to Rownaa</a>
+  </div>
 
   <div class="scene">
     <div class="card-3d" id="cardContainer">
@@ -286,7 +345,7 @@
           <label for="regName" class="input-label">Business / Full Name</label>
         </div>
         
-        <div style="display:flex; gap:16px;">
+        <div class="reg-split-row">
           <div class="form-group" style="flex:1">
             <input type="text" id="regPhone" class="input-field" placeholder=" ">
             <label class="input-label">Username / Phone</label>
@@ -314,9 +373,19 @@
     const cursorLight = document.getElementById('cursor-light');
     const cardContainer = document.getElementById('cardContainer');
     const bgLayer = document.getElementById('bgLayer');
+    const isTouchOrNarrow = () =>
+      window.matchMedia('(hover: none)').matches ||
+      window.matchMedia('(pointer: coarse)').matches ||
+      window.innerWidth <= 900;
     
-    // 1. Mouse Tracking & 3D Tilt Parallax
+    // 1. Mouse Tracking & 3D Tilt Parallax (Desktop pointer only)
     document.addEventListener('mousemove', (e) => {
+      if (isTouchOrNarrow()) {
+        if (cursorLight) cursorLight.style.display = 'none';
+        cardContainer.style.transform = `rotateY(${cardContainer.classList.contains('is-flipped') ? 180 : 0}deg) rotateX(0deg)`;
+        return;
+      }
+      if (cursorLight) cursorLight.style.display = '';
       // Light cursor follows mouse
       cursorLight.style.left = e.clientX + 'px';
       cursorLight.style.top = e.clientY + 'px';
@@ -431,9 +500,7 @@
             document.getElementById('brandDot').style.color = 'var(--success)';
             
             cursorLight.style.background = 'radial-gradient(circle, rgba(0,255,136,0.3) 0%, rgba(0,0,0,0) 70%)';
-            if (data.token) {
-              try { localStorage.setItem('rownaa_session_token', data.token); } catch (e) {}
-            }
+            try { localStorage.removeItem('rownaa_token'); localStorage.removeItem('rownaa_session_token'); } catch (e) {}
             if (data.user) {
               try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) {}
               window.rownaaSession = data.user;
@@ -443,9 +510,13 @@
             setTimeout(() => {
               document.body.classList.add('portal-open');
               setTimeout(() => {
-                if (role === 'admin') window.location.href = 'admin-panel.html';
+                const redir = new URLSearchParams(window.location.search).get('redirect');
+                if (redir && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(redir)) {
+                  window.location.href = redir;
+                } else if (role === 'admin') window.location.href = 'admin-panel.html';
                 else if (role === 'customer') window.location.href = 'customer-panel.html';
                 else if (role === 'owner') window.location.href = 'owner-panel.html';
+                else if (role === 'driver') window.location.href = 'driver-panel.html';
                 else window.location.href = 'index.html';
               }, 1500);
             }, 500);
@@ -485,7 +556,13 @@
       .then(res => res.json())
       .then(data => {
         btnText.innerHTML = 'TRANSMIT DATA';
-        if (data.success || data.token) {
+        if (data.requiresEmailVerification) {
+          termOut.style.display = 'block';
+          termOut.classList.add('visible');
+          termOut.style.color = 'var(--accent)';
+          termOut.innerHTML = '> VERIFICATION CODE SENT. USE STANDARD PORTAL TO ENTER 6-DIGIT OTP.';
+          setTimeout(() => { window.location.href = 'login-sliding.html'; }, 1800);
+        } else if (data.token || (data.success && data.user)) {
           termOut.style.display = 'block';
           termOut.classList.add('visible');
           termOut.style.color = 'var(--success)';
@@ -498,7 +575,7 @@
         } else {
           termOut.style.display = 'block';
           termOut.classList.add('visible');
-          termOut.style.color = 'var(--danger)';
+          termOut.style.color = 'var(--error, #ef4444)';
           termOut.innerHTML = '> REGISTRATION_ERROR: ' + (data.error || 'COULD NOT COMPLETE ENROLLMENT.');
         }
       })

@@ -2,7 +2,11 @@ const { randomUUID } = require('crypto');
 const bcrypt = require('bcryptjs');
 const usersRepo = require('./users.repository');
 const db = require('../../config/db');
+const auditLogger = require('../../infrastructure/auditLogger');
+const cache = require('../../infrastructure/cache');
+const eventBus = require('../../infrastructure/eventBus');
 const { AppError } = require('../../middlewares/errorHandler');
+const { sanitizePlainText } = require('../../utils/sanitize');
 
 const ROLE_PERMISSIONS_MAP = {
     'Dispatch Manager': 'Trip Scheduling & Chauffeur Allocation',
@@ -12,6 +16,10 @@ const ROLE_PERMISSIONS_MAP = {
 };
 
 class UsersService {
+    async getAllUsers() {
+        return await usersRepo.findAll();
+    }
+
     async getCustomers() {
         return await usersRepo.findCustomers();
     }
@@ -27,13 +35,63 @@ class UsersService {
     async getProfile(userId) {
         const existing = await usersRepo.findById(userId);
         if (!existing) throw new AppError('User not found', 404);
-        return existing;
+        let isDefaultPassword = false;
+        if (existing.role === 'admin') {
+            const authRow = await db.queryOne('SELECT password FROM users WHERE id = ?', [userId]);
+            if (authRow?.password) {
+                isDefaultPassword = await bcrypt.compare('admin123', authRow.password).catch(() => false);
+            }
+        }
+        return {
+            ...existing,
+            isDefaultPassword,
+            requiresSecuritySetup: Boolean(existing.role === 'admin' && (isDefaultPassword || !existing.email))
+        };
     }
 
-    async updateProfile(userId, { name, phone, zones, payoutMethods }) {
+    async updateProfile(userId, { name, email, username, phone, zones, avatar, payoutMethods }) {
         const existing = await usersRepo.findById(userId);
         if (!existing) throw new AppError('User not found', 404);
-        return await usersRepo.updateProfile(userId, { name, phone, zones, payoutMethods });
+        const safeName = name !== undefined ? sanitizePlainText(name, existing.name || 'Customer') : undefined;
+
+        let cleanEmail;
+        let nextEmailVerified;
+        if (email !== undefined) {
+            const trimmed = String(email || '').trim().toLowerCase();
+            if (trimmed) {
+                const emailOwner = await db.queryOne('SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ?', [trimmed, userId]);
+                if (emailOwner) {
+                    throw new AppError('Another account is already using this email address.', 409);
+                }
+                cleanEmail = trimmed;
+                if (existing.role === 'admin' || existing.role === 'owner') {
+                    nextEmailVerified = 1;
+                }
+            }
+        }
+
+        let cleanUsername;
+        if (username !== undefined) {
+            const trimmedUser = String(username || '').trim();
+            if (trimmedUser) {
+                const userOwner = await db.queryOne('SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ?', [trimmedUser, userId]);
+                if (userOwner) {
+                    throw new AppError('Another account is already using this username.', 409);
+                }
+                cleanUsername = trimmedUser;
+            }
+        }
+
+        return await usersRepo.updateProfile(userId, {
+            name: safeName,
+            email: cleanEmail,
+            username: cleanUsername,
+            emailVerified: nextEmailVerified,
+            phone,
+            zones,
+            avatar,
+            payoutMethods
+        });
     }
 
     async savePayoutMethod(userId, { type, account, label }) {
@@ -59,14 +117,107 @@ class UsersService {
         return await usersRepo.updateProfile(userId, { payoutMethods: current });
     }
 
-    async updateStatus(id, status) {
-        const allowed = ['pending', 'approved', 'rejected', 'active', 'suspended', 'Pending', 'Approved', 'Rejected'];
+    async _assertSuperAdminPrivilege(actorUser, targetUser = null) {
+        const actorId = actorUser?.userId;
+        const actorStaff = actorId
+            ? await db.queryOne('SELECT role FROM staff_members WHERE userId = ?', [actorId]).catch(() => null)
+            : null;
+        const isActorSubStaff = Boolean(actorStaff && actorStaff.role && actorStaff.role !== 'Super Admin');
+        if (isActorSubStaff) {
+            if (!targetUser || targetUser.id === 'usr-admin-1' || targetUser.role === 'admin') {
+                throw new AppError('Forbidden: Super Admin privilege required for this security action', 403);
+            }
+            const targetStaff = await db.queryOne('SELECT role FROM staff_members WHERE userId = ?', [targetUser.id]).catch(() => null);
+            if (targetStaff?.role === 'Super Admin') {
+                throw new AppError('Forbidden: Super Admin account cannot be modified by staff members', 403);
+            }
+        }
+    }
+
+    async updateStatus(id, status, actorUser = null) {
+        const allowed = ['pending', 'approved', 'rejected', 'active', 'suspended', 'deactivated', 'Pending', 'Approved', 'Rejected'];
         if (!status || !allowed.includes(status)) {
-            throw new AppError('Invalid partner status', 400);
+            throw new AppError('Invalid user status', 400);
         }
         const existing = await usersRepo.findById(id);
-        if (!existing) throw new AppError('Partner record not found', 404);
-        return await usersRepo.updateStatus(id, String(status).toLowerCase());
+        if (!existing) throw new AppError('User record not found', 404);
+        await this._assertSuperAdminPrivilege(actorUser, existing);
+        if (existing.id === 'usr-admin-1' && ['deactivated', 'suspended', 'rejected'].includes(String(status).toLowerCase())) {
+            throw new AppError('Primary Super Admin account cannot be deactivated', 403);
+        }
+
+        const normalized = String(status).toLowerCase();
+        const isNegativeStatus = ['deactivated', 'suspended', 'rejected'].includes(normalized);
+        const updated = await usersRepo.updateStatus(id, normalized);
+        if (isNegativeStatus) {
+            await db.execute('UPDATE users SET tokenVersion = COALESCE(tokenVersion, 1) + 1 WHERE id = ?', [id]).catch(() => {});
+        }
+        await cache.del(`auth:user:${id}`);
+
+        // Sync staff_members & linked organization approvalStatus atomically
+        const staffStatus = (normalized === 'deactivated' || normalized === 'suspended' || normalized === 'rejected') ? 'Suspended' : 'Active';
+        await db.execute('UPDATE staff_members SET status = ? WHERE userId = ?', [staffStatus, id]).catch(() => {});
+        if (existing.organizationId && ['approved', 'rejected', 'pending'].includes(normalized)) {
+            await db.execute(
+                'UPDATE organizations SET approvalStatus = ?, updatedAt = ? WHERE id = ?',
+                [normalized, new Date().toISOString(), existing.organizationId]
+            ).catch(() => {});
+        }
+        if (['deactivated', 'suspended', 'rejected'].includes(normalized)) {
+            eventBus.publish('session:revoked', { userId: id, reason: 'account_suspended' }, { room: `user_${id}`, broadcastWs: true });
+        } else if (existing.role === 'owner') {
+            eventBus.publish('owner:updated', { userId: id, status: normalized }, { room: `owner_${id}`, broadcastWs: true });
+        }
+        return updated;
+    }
+
+    async updateUserRole(id, role, actorUser = null) {
+        const allowedRoles = ['customer', 'owner', 'driver', 'admin'];
+        const cleanRole = String(role || '').trim().toLowerCase();
+        if (!allowedRoles.includes(cleanRole)) {
+            throw new AppError(`Invalid role. Allowed: ${allowedRoles.join(', ')}`, 400);
+        }
+        const existing = await usersRepo.findById(id);
+        if (!existing) throw new AppError('User record not found', 404);
+        await this._assertSuperAdminPrivilege(actorUser, { ...existing, role: existing.role === 'admin' || cleanRole === 'admin' ? 'admin' : existing.role });
+        if (existing.id === 'usr-admin-1' && cleanRole !== 'admin') {
+            throw new AppError('Primary Super Admin role cannot be downgraded', 403);
+        }
+        const updated = await usersRepo.updateRole(id, cleanRole);
+        await db.execute('UPDATE users SET tokenVersion = COALESCE(tokenVersion, 1) + 1 WHERE id = ?', [id]).catch(() => {});
+        await cache.del(`auth:user:${id}`);
+        eventBus.publish('session:revoked', { userId: id, reason: 'role_changed' }, { room: `user_${id}`, broadcastWs: true });
+        return updated;
+    }
+
+    async assignUserPassword(id, newPassword, adminUser) {
+        if (adminUser?.role !== 'admin') {
+            throw new AppError('Forbidden: Admin access required', 403);
+        }
+        const raw = String(newPassword || '').trim();
+        if (raw.length < 6) {
+            throw new AppError('New password must be at least 6 characters', 400);
+        }
+        const existing = await usersRepo.findById(id);
+        if (!existing) throw new AppError('User record not found', 404);
+        await this._assertSuperAdminPrivilege(adminUser, existing);
+
+        const hashed = await bcrypt.hash(raw, 10);
+        await db.execute(
+            'UPDATE users SET password = ?, tokenVersion = COALESCE(tokenVersion, 1) + 1 WHERE id = ?',
+            [hashed, id]
+        );
+        await cache.del(`auth:user:${id}`);
+        eventBus.publish('session:revoked', { userId: id, reason: 'admin_password_reset' }, { room: `user_${id}`, broadcastWs: true });
+        await auditLogger.log({
+            actorId: adminUser.userId,
+            actorRole: adminUser.role,
+            action: 'ADMIN_ASSIGNED_PASSWORD',
+            entityType: 'user',
+            entityId: id,
+            summary: `Admin assigned a new login password for ${existing.username || existing.id} (${existing.role})`
+        });
+        return { success: true, userId: id, username: existing.username };
     }
 
     // --- Staff Access Control ---
@@ -97,27 +248,28 @@ class UsersService {
         // Sync to users table with hashed password so staff can authenticate securely
         const rawPass = password && String(password).length >= 6 ? String(password) : randomUUID();
         const hashed = await bcrypt.hash(rawPass, 10);
-        const existingUser = await db.queryOne('SELECT id FROM users WHERE LOWER(username) = LOWER(?)', [cleanEmail]);
+        const existingUser = await db.queryOne('SELECT id, role FROM users WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)', [cleanEmail, cleanEmail]);
         let linkedUserId = existingUser ? existingUser.id : userId;
-        if (!existingUser) {
-            await db.execute(
-                `INSERT INTO users (id, name, username, password, role, status, createdAt)
-                 VALUES (?, ?, ?, ?, 'admin', 'approved', ?)`,
-                [userId, cleanName, cleanEmail, hashed, now]
-            );
-        }
 
-        return await usersRepo.createStaff({
-            id: staffId,
-            userId: linkedUserId,
-            name: cleanName,
-            email: cleanEmail,
-            role: cleanRole,
-            permissions,
-            hub: cleanHub,
-            status: 'Active',
-            createdAt: now
+        const resStaff = await db.transaction(async (tx) => {
+            if (!existingUser) {
+                await tx.execute(
+                    `INSERT INTO users (id, name, username, email, password, role, status, emailVerified, createdAt)
+                     VALUES (?, ?, ?, ?, ?, 'admin', 'approved', 1, ?)`,
+                    [userId, cleanName, cleanEmail, cleanEmail, hashed, now]
+                );
+            } else if (existingUser.role !== 'admin') {
+                await tx.execute("UPDATE users SET role = 'admin', status = 'approved' WHERE id = ?", [existingUser.id]);
+            }
+            await tx.execute(
+                `INSERT INTO staff_members (id, userId, name, email, role, permissions, hub, status, createdAt)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 'Active', ?)`,
+                [staffId, linkedUserId, cleanName, cleanEmail, cleanRole, permissions, cleanHub, now]
+            );
+            return await tx.queryOne('SELECT * FROM staff_members WHERE id = ?', [staffId]);
         });
+        await cache.del(`auth:user:${linkedUserId}`);
+        return resStaff;
     }
 
     async toggleStaffStatus(id, desiredStatus) {
@@ -127,7 +279,21 @@ class UsersService {
             throw new AppError('Super Admin status cannot be modified', 403);
         }
         const nextStatus = desiredStatus || (existing.status === 'Active' ? 'Suspended' : 'Active');
-        return await usersRepo.updateStaffStatus(id, nextStatus);
+        const updated = await db.transaction(async (tx) => {
+            if (existing.userId) {
+                const userStatus = nextStatus === 'Active' ? 'approved' : 'suspended';
+                await tx.execute("UPDATE users SET status = ?, tokenVersion = COALESCE(tokenVersion, 1) + 1 WHERE id = ?", [userStatus, existing.userId]);
+            }
+            await tx.execute('UPDATE staff_members SET status = ? WHERE id = ?', [nextStatus, id]);
+            return await tx.queryOne('SELECT * FROM staff_members WHERE id = ?', [id]);
+        });
+        if (existing.userId) {
+            await cache.del(`auth:user:${existing.userId}`);
+            if (nextStatus !== 'Active') {
+                eventBus.publish('session:revoked', { userId: existing.userId, reason: 'staff_suspended' }, { room: `user_${existing.userId}`, broadcastWs: true });
+            }
+        }
+        return updated;
     }
 
     async deleteStaff(id) {
@@ -136,11 +302,42 @@ class UsersService {
         if (existing.role === 'Super Admin') {
             throw new AppError('Super Admin access cannot be revoked', 403);
         }
-        await usersRepo.deleteStaff(id);
+        await db.transaction(async (tx) => {
+            await tx.execute('DELETE FROM staff_members WHERE id = ?', [id]);
+            if (existing.userId) {
+                await tx.execute("UPDATE users SET status = 'suspended', tokenVersion = COALESCE(tokenVersion, 1) + 1 WHERE id = ? AND role = 'admin'", [existing.userId]);
+            }
+        });
         if (existing.userId) {
-            await db.execute("UPDATE users SET status = 'suspended' WHERE id = ? AND role = 'admin'", [existing.userId]);
+            await cache.del(`auth:user:${existing.userId}`);
+            eventBus.publish('session:revoked', { userId: existing.userId, reason: 'staff_revoked' }, { room: `user_${existing.userId}`, broadcastWs: true });
         }
         return { success: true };
+    }
+
+    async deleteUser(id, actor) {
+        const target = await usersRepo.findById(id);
+        if (!target) throw new AppError('User account not found', 404);
+        if (actor && actor.userId === id) {
+            throw new AppError('You cannot delete your own active admin account.', 400);
+        }
+        if (String(target.role || '').toLowerCase() === 'admin') {
+            const admins = await db.queryAll("SELECT id FROM users WHERE role = 'admin'");
+            if (admins.length <= 1) {
+                throw new AppError('Cannot delete the last remaining admin account.', 400);
+            }
+        }
+
+        await db.transaction(async (tx) => {
+            await tx.execute('DELETE FROM staff_members WHERE userId = ?', [id]).catch(() => {});
+            await tx.execute('DELETE FROM notifications WHERE userId = ?', [id]).catch(() => {});
+            await tx.execute('DELETE FROM drivers WHERE userId = ?', [id]).catch(() => {});
+            await tx.execute('DELETE FROM users WHERE id = ?', [id]);
+        });
+
+        await cache.del(`auth:user:${id}`);
+        eventBus.publish('session:revoked', { userId: id, reason: 'account_deleted' }, { room: `user_${id}`, broadcastWs: true });
+        return { deletedUserId: id };
     }
 }
 
