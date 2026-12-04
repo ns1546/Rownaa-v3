@@ -13,6 +13,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const ScrollTrigger = hasGsap ? window.ScrollTrigger : null;
   if (hasGsap) {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({
+      ignoreMobileResize: true,
+      autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load'
+    });
   }
 
   // Edge definitions for each workflow chapter (chapterIndex -> edges)
@@ -95,11 +99,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const sceneHeight = viewport.clientHeight || height;
 
     if (layout === 'phone') {
-      const copyBottom = Math.max(...[...root.querySelectorAll('.intro, .flow-copy')].map((el) => el.offsetTop + el.offsetHeight));
-      const top = copyBottom + 24;
-      const bottom = sceneHeight - 138;
-      panelFit = Math.max(0.24, Math.min((width * 0.88) / 800, (bottom - top) / 470, 0.72));
-      stageY = Math.min(bottom - 235 * panelFit, Math.max(top + 235 * panelFit, sceneHeight * 0.60)) / sceneHeight;
+      const copyEls = [...root.querySelectorAll('.intro, .flow-copy')];
+      const copyBottom = copyEls.length
+        ? Math.max(...copyEls.map((el) => el.offsetTop + el.offsetHeight))
+        : sceneHeight * 0.34;
+      const top = Math.min(sceneHeight * 0.48, copyBottom + 18);
+      const bottom = sceneHeight - 88;
+      const availH = Math.max(180, bottom - top);
+      panelFit = Math.max(0.28, Math.min((width * 0.9) / 800, availH / 470, 0.72));
+      stageY = Math.min(bottom - 235 * panelFit, Math.max(top + 235 * panelFit, sceneHeight * 0.62)) / sceneHeight;
     } else if (layout === 'short') {
       panelFit = Math.min((width * 0.48) / 800, (sceneHeight - 100) / 470);
       stageY = 0.43;
@@ -179,10 +187,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const mm = hasGsap ? gsap.matchMedia(root) : null;
   if (mm) {
-    mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
-      root.classList.remove('simple');
-      fitScene();
-      updateWires();
+    mm.add(
+      {
+        isDesktop: '(min-width: 901px) and (prefers-reduced-motion: no-preference)',
+        isPhone: '(max-width: 900px) and (prefers-reduced-motion: no-preference)'
+      },
+      (context) => {
+        const { isPhone } = context.conditions;
+        root.classList.remove('simple');
+        fitScene();
+        updateWires();
+        const lockedSceneH = Math.max(540, Math.min(viewport.clientHeight || window.innerHeight, 920));
 
     const mid = (count - 1) / 2;
     const midIndex = Math.round(mid);
@@ -248,15 +263,18 @@ document.addEventListener('DOMContentLoaded', () => {
       scrollTrigger: {
         trigger: root.querySelector('.experience-section'),
         start: 'top top',
-        end: () => `+=${Math.min(viewport.clientHeight * 1.35, 1350) * count}`,
+        end: () => `+=${Math.round((isPhone ? Math.min(lockedSceneH * 0.85, 680) : Math.min(viewport.clientHeight * 1.35, 1350)) * count)}`,
         pin: viewport,
-        scrub: 0.65,
-        invalidateOnRefresh: true
+        pinSpacing: true,
+        anticipatePin: 1,
+        fastScrollEnd: true,
+        scrub: isPhone ? 0.25 : 0.65,
+        invalidateOnRefresh: !isPhone
       }
     });
     timeline = tl;
 
-    tl.to('.intro', { autoAlpha: 0, y: -40, duration: 0.65 }, 0).to(
+    tl.to('.intro', { autoAlpha: 0, y: -32, duration: 0.55 }, 0).to(
       stages,
       { ...stageAt(layout === 'phone' ? 0.5 : layout === 'short' ? 0.75 : 0.67, stageY), duration: 1 },
       0
@@ -285,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
       });
 
-      tl.to(copies[i], { autoAlpha: 1, y: 0, duration: 0.55 }, t);
+      tl.to(copies[i], { autoAlpha: 1, y: 0, duration: 0.5 }, i === 0 ? 0.55 : t);
       const items = copies[i].querySelectorAll('li');
 
       if (chapter.getAttribute('data-kind') === 'build') {
@@ -382,7 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lastViewportWidth = nextWidth;
       fitScene();
       updateWires();
-      if (ScrollTrigger && !isMobileView) {
+      if (ScrollTrigger && (!isMobileView || isOrientation)) {
         ScrollTrigger.refresh();
       }
     }, 120);

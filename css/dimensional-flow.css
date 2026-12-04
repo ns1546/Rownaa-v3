@@ -1049,30 +1049,52 @@
   }
 }
 
-/* Phone layout when animated */
+/* Phone layout when animated (3D GSAP ScrollTrigger deck) */
+.af-experience[data-layout="phone"]:not(.simple) .viewport {
+  height: 100svh;
+  min-height: 540px;
+  max-height: 100svh;
+  overflow: hidden;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .scene {
+  transform: translateZ(0);
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .flow-panel {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
 .af-experience[data-layout="phone"]:not(.simple) .intro,
 .af-experience[data-layout="phone"]:not(.simple) .flow-copy {
   left: 6%;
-  top: 24px;
+  top: 20px;
   width: 88%;
   max-width: none;
 }
 
 .af-experience[data-layout="phone"]:not(.simple) h2.af-intro-title,
 .af-experience[data-layout="phone"]:not(.simple) .flow-copy h2 {
-  font-size: clamp(30px, 8vw, 38px);
-  margin-bottom: 12px;
+  font-size: clamp(28px, 7.6vw, 38px);
+  margin-bottom: 10px;
 }
 
 .af-experience[data-layout="phone"]:not(.simple) .flow-copy ol {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .af-experience[data-layout="phone"]:not(.simple) .flow-copy li {
   display: block;
   padding: 6px 0;
+}
+
+.af-experience[data-layout="phone"]:not(.simple) .flow-copy li h3 {
+  font-size: 12px;
+  line-height: 1.25;
 }
 
 .af-experience[data-layout="phone"]:not(.simple) .flow-copy li > span,
@@ -1086,11 +1108,11 @@
 
 .af-experience[data-layout="phone"]:not(.simple) .stage {
   left: 50%;
-  top: var(--stage-y, 60%);
+  top: var(--stage-y, 62%);
 }
 
 .af-experience[data-layout="phone"]:not(.simple) .chapter-nav {
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(20px + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
