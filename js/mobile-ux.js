@@ -145,6 +145,181 @@
   let activeSheetCtx = null;
   let sheetEls = null;
 
+  let isHandlingPopstate = false;
+  let lastPortalExitBackAt = 0;
+  let portalGuardArmed = false;
+
+  function pushNavState(layerTag, extra) {
+    if (isHandlingPopstate) return;
+    if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+    try {
+      const cur = window.history.state;
+      if (layerTag === 'overlay' && cur && cur.__rownaaLayer === 'overlay') return;
+      window.history.pushState(Object.assign({ __rownaaLayer: layerTag, ts: Date.now() }, extra || {}), '');
+    } catch (_) {}
+  }
+
+  function armPortalBackGuard(portalCtx) {
+    if (!portalCtx && !document.getElementById('drv-trips-container')) return;
+    if (portalGuardArmed) return;
+    portalGuardArmed = true;
+    const armOnce = () => {
+      if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+      try {
+        if (!window.history.state || window.history.state.__rownaaLayer === 'base') {
+          window.history.pushState({ __rownaaLayer: 'portal-guard', ts: Date.now() }, '');
+        }
+      } catch (_) {}
+    };
+    window.addEventListener('pointerdown', armOnce, { once: true, passive: true });
+    window.addEventListener('touchstart', armOnce, { once: true, passive: true });
+    window.addEventListener('keydown', armOnce, { once: true, passive: true });
+  }
+
+  function closeTopmostOverlayLayer() {
+    // 1. Mobile App Bottom Sheet
+    if (sheetEls && sheetEls.sheet && sheetEls.sheet.classList.contains('open')) {
+      closeAppSheet();
+      return true;
+    }
+
+    // 2. Customer Live Trip Tracker Modal
+    const tracker = document.getElementById('custTripTrackerModal');
+    if (tracker && getComputedStyle(tracker).display !== 'none') {
+      if (typeof window.closeCustomerTripTracker === 'function') window.closeCustomerTripTracker();
+      else tracker.style.display = 'none';
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      return true;
+    }
+
+    // 3. Customer Map Modal
+    const custMapModal = document.getElementById('custMapModal');
+    if (custMapModal && (custMapModal.classList.contains('active') || getComputedStyle(custMapModal).display !== 'none')) {
+      if (typeof window.closeCustMapModal === 'function') {
+        window.closeCustMapModal();
+      } else {
+        custMapModal.classList.remove('active');
+        custMapModal.style.display = 'none';
+      }
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      return true;
+    }
+
+    // 4. Customer Payment / Cross-sell / Review / Schedule Popover
+    const schedPop = document.getElementById('uber-schedule-popover');
+    if (schedPop && getComputedStyle(schedPop).display !== 'none') {
+      if (typeof window.toggleUberSchedulePopover === 'function') window.toggleUberSchedulePopover(false);
+      else schedPop.style.display = 'none';
+      return true;
+    }
+
+    const revPanel = document.getElementById('review-modal-panel');
+    if (revPanel && (revPanel.classList.contains('active') || getComputedStyle(revPanel).display !== 'none')) {
+      const cBtn = revPanel.querySelector('[onclick*="close"], .close-btn');
+      if (cBtn) cBtn.click();
+      else {
+        revPanel.classList.remove('active');
+        revPanel.style.display = 'none';
+      }
+      return true;
+    }
+
+    // 5. Slide Panels (Admin / Owner / Customer)
+    const activeSlides = Array.from(document.querySelectorAll('.slide-panel.active'));
+    if (activeSlides.length > 0) {
+      const topSlide = activeSlides[activeSlides.length - 1];
+      const closeBtn = topSlide.querySelector('[onclick*="close"], [onclick*="Close"], .close-btn, .slide-close');
+      if (closeBtn) closeBtn.click();
+      else topSlide.classList.remove('active');
+      document.body.style.overflow = '';
+      return true;
+    }
+
+    // 6. Standard Overlays & Modals across Portals and Landing Page
+    const overlayIds = [
+      'cust-pay-modal',
+      'ew-cross-sell-modal',
+      'addVehicleModal',
+      'editBusinessModal',
+      'addPaymentModal',
+      'docRenewModal',
+      'addStaffModal',
+      'assignUserPwdModal',
+      'wipeDataWizardModal',
+      'planModal',
+      'voucherModal',
+      'vehicleProfileModal',
+      'legalModal',
+      'forgot-password-modal',
+      'verify-email-modal'
+    ];
+    for (let i = overlayIds.length - 1; i >= 0; i--) {
+      const el = document.getElementById(overlayIds[i]);
+      if (!el) continue;
+      const isShown = el.classList.contains('active') || getComputedStyle(el).display !== 'none';
+      if (isShown) {
+        const closeBtn = el.querySelector('[aria-label*="Close"], [onclick*="close"], [onclick*="Close"], .close-btn, .modal-close');
+        if (closeBtn) closeBtn.click();
+        else {
+          el.classList.remove('active');
+          el.style.display = 'none';
+        }
+        document.body.style.overflow = '';
+        return true;
+      }
+    }
+
+    const genericOverlay = Array.from(document.querySelectorAll('.modal-overlay.active, .owner-modal-overlay.active, .map-modal-overlay.active')).pop();
+    if (genericOverlay) {
+      const closeBtn = genericOverlay.querySelector('[aria-label*="Close"], [onclick*="close"], [onclick*="Close"], .close-btn');
+      if (closeBtn) closeBtn.click();
+      else {
+        genericOverlay.classList.remove('active');
+        genericOverlay.style.display = 'none';
+      }
+      document.body.style.overflow = '';
+      return true;
+    }
+
+    // 7. Mobile Navigation Drawers & Hero Menus
+    const sidebar = document.querySelector('aside.sidebar.mobile-drawer-open, .app-sidebar.mobile-drawer-open');
+    if (sidebar) {
+      if (typeof window.rownaaCloseMobileDrawer === 'function') window.rownaaCloseMobileDrawer();
+      else sidebar.classList.remove('mobile-drawer-open');
+      return true;
+    }
+
+    const navCenter = document.getElementById('nav-center');
+    if (navCenter && navCenter.classList.contains('active')) {
+      navCenter.classList.remove('active');
+      const burger = document.getElementById('nav-burger');
+      if (burger) burger.classList.remove('active');
+      return true;
+    }
+
+    const pwhSheet = document.querySelector('.pwh-sheet[data-open="true"]');
+    if (pwhSheet) {
+      const closePwh = pwhSheet.querySelector('[id*="close"], button');
+      if (closePwh) closePwh.click();
+      else pwhSheet.setAttribute('data-open', 'false');
+      return true;
+    }
+
+    return false;
+  }
+
+  function hasAnyOverlayOpenNow() {
+    if (sheetEls && sheetEls.sheet && sheetEls.sheet.classList.contains('open')) return true;
+    if (document.querySelector('.slide-panel.active, aside.sidebar.mobile-drawer-open, #nav-center.active, .pwh-sheet[data-open="true"], .modal-overlay.active, .owner-modal-overlay.active, .map-modal-overlay.active')) return true;
+    const modalIds = ['custTripTrackerModal', 'custMapModal', 'cust-pay-modal', 'ew-cross-sell-modal', 'legalModal', 'addStaffModal', 'assignUserPwdModal', 'wipeDataWizardModal', 'planModal', 'voucherModal', 'vehicleProfileModal'];
+    return modalIds.some((id) => {
+      const el = document.getElementById(id);
+      return el && getComputedStyle(el).display !== 'none';
+    });
+  }
+
   function ensureAppSheet() {
     if (sheetEls) return sheetEls;
     const backdrop = document.createElement('div');
@@ -311,6 +486,7 @@
       els.backdrop.classList.add('open');
       els.sheet.classList.add('open');
     });
+    pushNavState('overlay');
   }
 
   window.RownaaAppSheet = {
@@ -677,10 +853,9 @@
 
   function initAppTopBarAndFAB() {
     const ctx = detectPortalContext();
-    if (!ctx) return;
-
+    const tabHistory = ctx ? [ctx.rootTab] : [];
     const header = document.querySelector('header.top-header');
-    if (header) {
+    if (ctx && header) {
       const roleDrop = document.getElementById('role-switcher-dropdown');
       const roleTrigger = roleDrop?.previousElementSibling;
       if (roleTrigger && roleTrigger.tagName === 'BUTTON') {
@@ -698,11 +873,21 @@
         backBtnEl.addEventListener('click', () => {
           closeAppSheet();
           const activeTab = getActiveTabId(ctx);
-          if (ctx.portal === 'customer' && activeTab === 'book' && typeof window.__custWizardPrev === 'function') {
-            if (window.__custWizardPrev()) return;
+          if (ctx.portal === 'customer' && activeTab === 'book') {
+            if (typeof window.__custWizardPrev === 'function' && window.__custWizardPrev()) return;
+            const pnlBook = document.getElementById('pnl-book');
+            if (pnlBook && pnlBook.getAttribute('data-uber-stage') === 'rides' && typeof window.setUberBookStage === 'function') {
+              window.setUberBookStage('plan');
+              return;
+            }
           }
           if (typeof window.switchTab === 'function') {
-            window.switchTab(ctx.rootTab);
+            if (tabHistory.length > 1) {
+              tabHistory.pop();
+              window.switchTab(tabHistory[tabHistory.length - 1] || ctx.rootTab);
+            } else {
+              window.switchTab(ctx.rootTab);
+            }
           }
         });
         header.insertBefore(backBtnEl, headTitle);
@@ -711,25 +896,32 @@
       }
     }
 
-    if (!document.getElementById('m-app-fab')) {
+    if (ctx && !document.getElementById('m-app-fab')) {
       fabEl = document.createElement('button');
       fabEl.type = 'button';
       fabEl.id = 'm-app-fab';
       fabEl.className = 'm-app-fab';
       fabEl.hidden = true;
       document.body.appendChild(fabEl);
-    } else {
+    } else if (ctx) {
       fabEl = document.getElementById('m-app-fab');
     }
 
-    // Wrap switchTab so any navigation closes sheet, scrolls cleanly on mobile, and updates shell chrome
-    if (typeof window.switchTab === 'function' && !window.switchTab._mShellWrapped) {
+    // Wrap switchTab so any navigation closes sheet, pushes History state for mobile Back button, and syncs shell chrome
+    if (ctx && typeof window.switchTab === 'function' && !window.switchTab._mShellWrapped) {
       const origSwitchTab = window.switchTab;
       const wrapped = function (id) {
+        const prevTab = getActiveTabId(ctx);
         closeAppSheet();
         document.body.style.overflow = '';
         document.documentElement.style.overflow = '';
         const res = origSwitchTab.apply(this, arguments);
+        const nextTab = getActiveTabId(ctx) || id;
+        if (!isHandlingPopstate && nextTab && nextTab !== prevTab) {
+          if (tabHistory[tabHistory.length - 1] !== nextTab) tabHistory.push(nextTab);
+          if (tabHistory.length > 25) tabHistory.shift();
+          pushNavState('tab', { tab: nextTab });
+        }
         syncAppShell();
         if (window.innerWidth <= 768) {
           try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) { window.scrollTo(0, 0); }
@@ -740,14 +932,138 @@
       window.switchTab = wrapped;
     }
 
-    // Also observe panel active attribute changes directly
-    const panels = document.querySelectorAll('.panel[id^="pnl-"], .tab-panel[id^="pnl-"]');
-    if (panels.length && typeof MutationObserver !== 'undefined') {
-      const pObs = new MutationObserver(() => syncAppShell());
-      panels.forEach((p) => pObs.observe(p, { attributes: true, attributeFilter: ['class'] }));
+    // Wrap customer booking sub-stages so phone Back button steps back naturally inside Get a Ride
+    if (ctx && ctx.portal === 'customer') {
+      if (typeof window.setUberBookStage === 'function' && !window.setUberBookStage._mBackWrapped) {
+        const origStage = window.setUberBookStage;
+        const wrappedStage = function (stage) {
+          const prevStage = document.getElementById('pnl-book')?.getAttribute('data-uber-stage') || 'plan';
+          const out = origStage.apply(this, arguments);
+          if (!isHandlingPopstate && stage === 'rides' && prevStage !== 'rides') {
+            pushNavState('uber-stage', { stage: 'rides' });
+          }
+          return out;
+        };
+        wrappedStage._mBackWrapped = true;
+        window.setUberBookStage = wrappedStage;
+      }
+
+      if (typeof window.setCustBookWizardStep === 'function' && !window.setCustBookWizardStep._mBackWrapped) {
+        const origStep = window.setCustBookWizardStep;
+        const wrappedStep = function (step) {
+          const prevStep = Number(window.__custWizardStep || 1);
+          const out = origStep.apply(this, arguments);
+          const nextStep = Number(window.__custWizardStep || 1);
+          if (!isHandlingPopstate && nextStep > prevStep) {
+            pushNavState('wizard-step', { step: nextStep });
+          }
+          return out;
+        };
+        wrappedStep._mBackWrapped = true;
+        window.setCustBookWizardStep = wrappedStep;
+      }
     }
 
-    syncAppShell();
+    // Initialize History Base State + Overlay Mutation Watcher + Hardware Back (popstate) Handler
+    if (!window._rownaaBackHandlerBound) {
+      window._rownaaBackHandlerBound = true;
+      try {
+        if (!window.history.state || !window.history.state.__rownaaLayer) {
+          window.history.replaceState({ __rownaaLayer: 'base', ts: Date.now() }, '');
+        }
+      } catch (_) {}
+
+      armPortalBackGuard(ctx);
+
+      if (typeof MutationObserver !== 'undefined') {
+        let overlayOpenPrev = hasAnyOverlayOpenNow();
+        const ovObs = new MutationObserver(() => {
+          const nowOpen = hasAnyOverlayOpenNow();
+          if (nowOpen && !overlayOpenPrev && !isHandlingPopstate) {
+            pushNavState('overlay');
+          }
+          overlayOpenPrev = nowOpen;
+        });
+        const overlayWatchSelectors = [
+          '#custTripTrackerModal', '#custMapModal', '#cust-pay-modal', '#ew-cross-sell-modal',
+          '#review-modal-panel', '#uber-schedule-popover', '#legalModal', '#addStaffModal',
+          '#assignUserPwdModal', '#wipeDataWizardModal', '#planModal', '#voucherModal',
+          '#vehicleProfileModal', '#forgot-password-modal', '#verify-email-modal',
+          '#nav-center', '.pwh-sheet', 'aside.sidebar', '.app-sidebar',
+          '.slide-panel', '.modal-overlay', '.owner-modal-overlay', '.map-modal-overlay'
+        ];
+        document.querySelectorAll(overlayWatchSelectors.join(', ')).forEach((el) => {
+          ovObs.observe(el, {
+            subtree: false,
+            attributes: true,
+            attributeFilter: ['class', 'style', 'data-open']
+          });
+        });
+      }
+
+      window.addEventListener('popstate', () => {
+        isHandlingPopstate = true;
+        try {
+          if (closeTopmostOverlayLayer()) {
+            return;
+          }
+
+          if (ctx) {
+            const activeTab = getActiveTabId(ctx);
+            if (ctx.portal === 'customer' && activeTab === 'book') {
+              if (typeof window.__custWizardPrev === 'function' && window.__custWizardPrev()) {
+                return;
+              }
+              const pnlBook = document.getElementById('pnl-book');
+              if (pnlBook && pnlBook.getAttribute('data-uber-stage') === 'rides' && typeof window.setUberBookStage === 'function') {
+                window.setUberBookStage('plan');
+                return;
+              }
+            }
+
+            if (tabHistory.length > 1) {
+              tabHistory.pop();
+              const prevTab = tabHistory[tabHistory.length - 1] || ctx.rootTab;
+              if (typeof window.switchTab === 'function' && prevTab !== activeTab) {
+                window.switchTab(prevTab);
+                return;
+              }
+            } else if (activeTab !== ctx.rootTab && typeof window.switchTab === 'function') {
+              window.switchTab(ctx.rootTab);
+              return;
+            }
+          }
+
+          // Root of authenticated portal: require 2nd Back tap within 2.2s so accidental Back never closes workspace
+          const isPortalPage = Boolean(ctx || document.getElementById('drv-trips-container'));
+          if (isPortalPage) {
+            const now = Date.now();
+            if (now - lastPortalExitBackAt < 2200) {
+              return;
+            }
+            lastPortalExitBackAt = now;
+            try {
+              window.history.pushState({ __rownaaLayer: 'portal-guard', ts: now }, '');
+            } catch (_) {}
+            if (typeof window.rownaaToast === 'function') {
+              window.rownaaToast('Press back again to exit portal');
+            }
+          }
+        } finally {
+          setTimeout(() => { isHandlingPopstate = false; }, 0);
+        }
+      });
+    }
+
+    if (ctx) {
+      // Also observe panel active attribute changes directly
+      const panels = document.querySelectorAll('.panel[id^="pnl-"], .tab-panel[id^="pnl-"]');
+      if (panels.length && typeof MutationObserver !== 'undefined') {
+        const pObs = new MutationObserver(() => syncAppShell());
+        panels.forEach((p) => pObs.observe(p, { attributes: true, attributeFilter: ['class'] }));
+      }
+      syncAppShell();
+    }
   }
 
   // 6. Auto-Enhance Standard Modal Overlays with Bottom-Sheet Classes on Mobile
