@@ -966,6 +966,7 @@ body {
   .filter-bar input[type="text"],
   .filter-bar input[type="search"],
   .filter-bar .f-search-wrap,
+  .filter-bar > select:last-child:nth-child(2),
   .fleet-filter-bar .fleet-search-wrap,
   .filter-bar [style*="grid-column"],
   .filter-bar .btn-add,
@@ -974,6 +975,7 @@ body {
   .filter-bar .m-compact-pill-btn {
     grid-column: 1 / -1 !important;
     width: 100% !important;
+    max-width: none !important;
   }
 
   /* Compact controls inside filter bars (no truncated select labels) */
@@ -3890,17 +3892,19 @@ body {
     pointer-events: none !important;
   }
 
-  /* 1. 2-Line App List Rows for Tables + Full Key-Value Sheet View inside #m-app-sheet */
+  /* 1. App List Cards for Tables + Full Key-Value Sheet View inside #m-app-sheet */
   table.mobile-card-table tr.m-app-list-tr {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto 24px !important;
+    grid-template-columns: minmax(0, 1fr) 28px !important;
     grid-template-areas:
-      "primary summary chev"
-      "sub summary chev" !important;
-    align-items: center !important;
-    gap: 3px 10px !important;
+      "primary chev"
+      "sub sub"
+      "summary summary" !important;
+    align-items: start !important;
+    gap: 7px 8px !important;
     padding: 13px 14px !important;
     border-radius: 14px !important;
+    overflow: hidden !important;
     cursor: pointer !important;
     transition: background 0.15s ease, transform 0.15s ease !important;
   }
@@ -3916,10 +3920,12 @@ body {
 
   table.mobile-card-table tr.m-app-list-tr td.m-primary-cell {
     grid-area: primary !important;
+    grid-column: auto !important;
     display: flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 6px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
@@ -3927,50 +3933,85 @@ body {
     font-size: 0.9rem !important;
     font-weight: 700 !important;
     color: #fff !important;
-    width: auto !important;
+    width: 100% !important;
     min-width: 0 !important;
-    flex-direction: row !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+
+  table.mobile-card-table tr.m-app-list-tr td.m-primary-cell .user-meta,
+  table.mobile-card-table tr.m-app-list-tr td.m-sub-cell .user-meta {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+  }
+
+  table.mobile-card-table tr.m-app-list-tr td.m-primary-cell .um-name,
+  table.mobile-card-table tr.m-app-list-tr td.m-primary-cell .um-sub,
+  table.mobile-card-table tr.m-app-list-tr td.m-sub-cell .um-name,
+  table.mobile-card-table tr.m-app-list-tr td.m-sub-cell .um-sub {
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    white-space: normal !important;
   }
 
   table.mobile-card-table tr.m-app-list-tr td.m-sub-cell {
     grid-area: sub !important;
+    grid-column: 1 / -1 !important;
     display: block !important;
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
     background: transparent !important;
-    font-size: 0.76rem !important;
-    color: rgba(255, 255, 255, 0.58) !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    width: auto !important;
+    font-size: 0.78rem !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    width: 100% !important;
+    min-width: 0 !important;
   }
 
   table.mobile-card-table tr.m-app-list-tr td.m-summary-cell {
     grid-area: summary !important;
+    grid-column: 1 / -1 !important;
     display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    background: transparent !important;
-    width: auto !important;
-    text-align: right !important;
     flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 0 0 0 !important;
+    margin: 2px 0 0 0 !important;
+    border: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  table.mobile-card-table tr.m-app-list-tr td.m-summary-cell > * {
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
 
   table.mobile-card-table tr.m-app-list-tr td.m-row-chevron-cell {
     grid-area: chev !important;
+    grid-column: auto !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-end !important;
+    align-self: center !important;
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
     background: transparent !important;
-    width: 24px !important;
+    width: 28px !important;
   }
 
   .m-row-open-btn {

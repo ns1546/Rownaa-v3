@@ -24,6 +24,18 @@ const BCRYPT_COST = env.NODE_ENV === 'production' ? 12 : 10;
 // Precomputed dummy bcrypt hash for constant-time user-miss password checks
 const DUMMY_BCRYPT_HASH = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 const loginFailuresMap = new Map();
+const consumedOAuthNonces = new Map();
+
+function markOAuthNonceConsumed(nonce, expMs) {
+    if (!nonce) return false;
+    const now = Date.now();
+    for (const [k, exp] of consumedOAuthNonces.entries()) {
+        if (now > exp) consumedOAuthNonces.delete(k);
+    }
+    if (consumedOAuthNonces.has(nonce)) return false;
+    consumedOAuthNonces.set(nonce, Number(expMs) || (now + 10 * 60 * 1000));
+    return true;
+}
 
 function getLoginLockState(identifier) {
     const key = String(identifier || '').trim().toLowerCase();
@@ -632,7 +644,9 @@ class AuthService {
         const appBase = String(env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
         const redirectUri = `${appBase}/api/auth/google/callback`;
         const nonce = crypto.randomBytes(12).toString('hex');
-        const statePayload = JSON.stringify({ role: role === 'owner' ? 'owner' : 'customer', redirectPage, nonce });
+        const iat = Date.now();
+        const exp = iat + 10 * 60 * 1000;
+        const statePayload = JSON.stringify({ role: role === 'owner' ? 'owner' : 'customer', redirectPage, nonce, iat, exp });
         const stateB64 = Buffer.from(statePayload).toString('base64url');
         const sig = crypto.createHmac('sha256', env.JWT_SECRET).update(stateB64).digest('base64url');
         const signedState = `${stateB64}.${sig}`;
@@ -653,11 +667,41 @@ class AuthService {
         };
     }
 
+    _decodeVerifiedTokenFromGoogleExchange(idToken) {
+        try {
+            const parts = String(idToken || '').split('.');
+            if (parts.length !== 3) return null;
+            const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+            const validIss = payload.iss === 'accounts.google.com' || payload.iss === 'https://accounts.google.com';
+            if (!validIss || payload.aud !== env.GOOGLE_AUTH.clientId || !payload.sub || !payload.email) {
+                return null;
+            }
+            if (payload.exp && (Number(payload.exp) * 1000 < Date.now() - 60000)) {
+                return null;
+            }
+            if (payload.email_verified !== true && payload.email_verified !== 'true') {
+                throw new AppError('Your Google email address must be verified before signing in.', 403);
+            }
+            return {
+                sub: payload.sub,
+                email: String(payload.email).trim().toLowerCase(),
+                name: sanitizePlainText(payload.name || payload.email.split('@')[0], 'Customer')
+            };
+        } catch (err) {
+            if (err instanceof AppError) throw err;
+            return null;
+        }
+    }
+
     async completeGoogleOAuthCallback({ code, state, expectedState }) {
         if (!env.GOOGLE_AUTH.clientId || !env.GOOGLE_AUTH.clientSecret) {
             throw new AppError('Google OAuth is not configured on this server.', 503);
         }
-        if (!code || !state || state !== expectedState) {
+        if (!code || !state) {
+            throw new AppError('Invalid OAuth state parameter.', 400);
+        }
+        // If browser returned the oauth_state cookie, enforce exact match; if first-visit 302 dropped cookie, verify HMAC + exp + single-use nonce
+        if (expectedState && state !== expectedState) {
             throw new AppError('Invalid OAuth state parameter.', 400);
         }
         const [stateB64, sig] = String(state).split('.');
@@ -665,11 +709,22 @@ class AuthService {
         if (!sig || sig.length !== expectedSig.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
             throw new AppError('Tampered OAuth state signature.', 401);
         }
+        let parsedState = null;
+        try {
+            parsedState = JSON.parse(Buffer.from(stateB64, 'base64url').toString('utf8'));
+        } catch (_) {
+            throw new AppError('Invalid OAuth state payload.', 400);
+        }
+        if (parsedState.exp && Date.now() > Number(parsedState.exp)) {
+            throw new AppError('OAuth login session expired. Please try again.', 401);
+        }
+        if (parsedState.nonce && !markOAuthNonceConsumed(parsedState.nonce, parsedState.exp)) {
+            throw new AppError('OAuth login token already used. Please sign in again.', 401);
+        }
         const settings = await platformService.getSettings();
         if (settings.auth?.googleSignInEnabled === false) {
             throw new AppError('Google Sign-In is currently disabled by administrator.', 403);
         }
-        const parsedState = JSON.parse(Buffer.from(stateB64, 'base64url').toString('utf8'));
         const appBase = String(env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
         const redirectUri = `${appBase}/api/auth/google/callback`;
 
@@ -690,7 +745,8 @@ class AuthService {
             throw new AppError(tokenData.error_description || 'Failed to exchange Google authorization code.', 401);
         }
 
-        const profile = await this._verifyGoogleIdToken(tokenData.id_token);
+        const profile = this._decodeVerifiedTokenFromGoogleExchange(tokenData.id_token)
+            || await this._verifyGoogleIdToken(tokenData.id_token);
         const { user } = await this._findOrProvisionGoogleUser(profile, parsedState.role || 'customer');
         const token = this.generateToken(user);
         return { user, token, redirectPage: parsedState.redirectPage || '' };

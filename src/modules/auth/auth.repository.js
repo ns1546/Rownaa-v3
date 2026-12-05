@@ -24,7 +24,8 @@ function formatAuthUser(r) {
 
 class AuthRepository {
     async findByUsername(username) {
-        return await db.queryOne('SELECT * FROM users WHERE username = ?', [username]);
+        if (!username) return null;
+        return await db.queryOne('SELECT * FROM users WHERE LOWER(username) = LOWER(?)', [String(username).trim()]);
     }
 
     async findByEmail(email) {

@@ -1801,7 +1801,13 @@ window.triggerDriveAnimation = triggerDriveAnimation;
     }
   };
 
-  window.startGoogleAuth = function() {
+  window.startGoogleAuth = async function() {
+    if (!authProvidersCache) {
+      try {
+        const res = await fetch('/api/auth/providers');
+        if (res.ok) authProvidersCache = await res.json();
+      } catch (_) {}
+    }
     if (!authProvidersCache || !authProvidersCache.googleEnabled) {
       alert('Google Sign-In is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env and enable Google Sign-In in Admin Portal.');
       return;

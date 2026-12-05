@@ -982,7 +982,7 @@
       pointer-events: none;
     }
 
-    .rn-tracker-top-overlay > * {
+    .rn-tracker-top-overlay>* {
       pointer-events: auto;
     }
 
@@ -2981,7 +2981,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="css/mobile-app.css?v=6" />
+  <link rel="stylesheet" href="css/mobile-app.css?v=7" />
   <script src="js/mobile-ux.js?v=3" defer></script>
 </head>
 
@@ -3393,10 +3393,12 @@
               style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.14);background:#161922;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;"><i
                 class="ph-bold ph-arrow-left"></i></button>
             <span
-              style="font-family:var(--font-display);font-size:1.12rem;font-weight:800;color:#fff;white-space:nowrap;">Plan your ride</span>
+              style="font-family:var(--font-display);font-size:1.12rem;font-weight:800;color:#fff;white-space:nowrap;">Plan
+              your ride</span>
           </div>
           <button type="button" onclick="setUberBookStage('rides')"
-            style="border:none;background:#f8fafc;color:#09090b;padding:7px 14px;border-radius:999px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;">Done ✓</button>
+            style="border:none;background:#f8fafc;color:#09090b;padding:7px 14px;border-radius:999px;font-size:0.75rem;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;">Done
+            ✓</button>
         </div>
 
         <!-- Mobile Stage 2 Quick Route Trigger Inside Bottom Sheet -->
@@ -3493,10 +3495,13 @@
                 <div class="uber-loc-inputs">
                   <div class="uber-loc-row" id="uber-row-pickup">
                     <input type="text" id="uber-pickup-input" class="uber-loc-input"
-                      aria-label="Pickup location address" placeholder="Enter pickup location" value="Gulshan 2 Circle, Dhaka"
-                      onfocus="setCustomerHeroPinMode('pickup')" oninput="onUberLocationTyped('pickup', this.value)"
+                      aria-label="Pickup location address" placeholder="Enter pickup location"
+                      value="Gulshan 2 Circle, Dhaka" onfocus="setCustomerHeroPinMode('pickup')"
+                      oninput="onUberLocationTyped('pickup', this.value)"
                       onchange="onUberLocationTyped('pickup', this.value)" />
-                    <button type="button" class="uber-pin-chip" onclick="clearUberLocationInput('pickup')" aria-label="Clear pickup" title="Clear pickup" style="background:transparent;color:#94a3b8;padding:4px 6px;">
+                    <button type="button" class="uber-pin-chip" onclick="clearUberLocationInput('pickup')"
+                      aria-label="Clear pickup" title="Clear pickup"
+                      style="background:transparent;color:#94a3b8;padding:4px 6px;">
                       <i class="ph-bold ph-x"></i>
                     </button>
                     <button type="button" class="uber-pin-chip" onclick="detectCustomerHeroGPS()"
@@ -3510,7 +3515,9 @@
                       value="Hazrat Shahjalal (DAC) Terminal 1" onfocus="setCustomerHeroPinMode('dropoff')"
                       oninput="onUberLocationTyped('dropoff', this.value)"
                       onchange="onUberLocationTyped('dropoff', this.value)" />
-                    <button type="button" class="uber-pin-chip" onclick="clearUberLocationInput('dropoff')" aria-label="Clear destination" title="Clear destination" style="background:transparent;color:#94a3b8;padding:4px 6px;">
+                    <button type="button" class="uber-pin-chip" onclick="clearUberLocationInput('dropoff')"
+                      aria-label="Clear destination" title="Clear destination"
+                      style="background:transparent;color:#94a3b8;padding:4px 6px;">
                       <i class="ph-bold ph-x"></i>
                     </button>
                   </div>
@@ -3546,7 +3553,8 @@
               </div>
               <button type="button" class="uber-sugg-row"
                 onclick="openCustomerRouteModalForActive(_lastUberFocusedTarget || 'dropoff')">
-                <span class="uber-sugg-ico" style="background:rgba(212,255,0,0.14);color:var(--accent);"><i class="ph-fill ph-map-pin"></i></span>
+                <span class="uber-sugg-ico" style="background:rgba(212,255,0,0.14);color:var(--accent);"><i
+                    class="ph-fill ph-map-pin"></i></span>
                 <span style="flex:1;min-width:0;">
                   <div style="font-weight:800;font-size:0.88rem;color:#fff;">Set location on map</div>
                   <div style="font-size:0.72rem;color:#94a3b8;">Drag Google Map pin to choose exact street</div>
@@ -4400,7 +4408,8 @@
           style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
           <div class="tabs animate-slide d-1" id="cust-trip-tabs" style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="trip-tab-pill active" data-trip-status=""
-              onclick="filterCustomerTrips('', this)">All <span class="trip-tab-count" id="ctab-all-count">0</span></button>
+              onclick="filterCustomerTrips('', this)">All <span class="trip-tab-count"
+                id="ctab-all-count">0</span></button>
             <button type="button" class="trip-tab-pill" data-trip-status="Ongoing"
               onclick="filterCustomerTrips('Ongoing', this)">Ongoing <span class="trip-tab-count"
                 id="ctab-ongoing-count">0</span></button>
@@ -4419,8 +4428,7 @@
           </div>
           <div class="cust-trips-controls">
             <div class="cust-trips-search-wrap">
-              <input type="text" id="cust-trips-search" class="f-input"
-                placeholder="Search trips..."
+              <input type="text" id="cust-trips-search" class="f-input" placeholder="Search trips..."
                 aria-label="Search trips by destination, car, or ID" oninput="onCustomerTripSearch(this.value)" />
               <i class="ph ph-magnifying-glass"></i>
             </div>
@@ -8220,7 +8228,7 @@
             const ampm = hh >= 12 ? 'PM' : 'AM';
             const hr12 = hh % 12 || 12;
             timePart = `${hr12}:${mmStr || '00'} ${ampm}`;
-          } catch (_) {}
+          } catch (_) { }
           schedTxt.textContent = `${datePart} · ${timePart}`;
         }
       }
@@ -9516,18 +9524,25 @@
     });
   </script>
   <!-- LIVE UBER TRIP TRACKER MODAL (#custTripTrackerModal) -->
-  <div id="custTripTrackerModal" class="rn-tracker-backdrop" onclick="if(event.target===this) closeCustomerTripTracker()">
+  <div id="custTripTrackerModal" class="rn-tracker-backdrop"
+    onclick="if(event.target===this) closeCustomerTripTracker()">
     <div class="rn-tracker-shell">
       <div class="rn-tracker-map-wrap">
         <div class="rn-tracker-top-overlay">
-          <button type="button" class="rn-tracker-icon-btn" onclick="closeCustomerTripTracker()" aria-label="Back to trips">
+          <button type="button" class="rn-tracker-icon-btn" onclick="closeCustomerTripTracker()"
+            aria-label="Back to trips">
             <i class="ph-bold ph-arrow-left"></i>
           </button>
           <div class="rn-tracker-top-pill">
-            <div id="tracker-trip-title" style="font-weight:700;color:#fff;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Live Trip Tracking</div>
-            <div id="tracker-trip-sub" style="font-size:0.7rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Loading trip route...</div>
+            <div id="tracker-trip-title"
+              style="font-weight:700;color:#fff;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              Live Trip Tracking</div>
+            <div id="tracker-trip-sub"
+              style="font-size:0.7rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Loading
+              trip route...</div>
           </div>
-          <button type="button" class="rn-tracker-icon-btn" onclick="recenterCustomerTrackerMap()" aria-label="Recenter map route" title="Recenter route">
+          <button type="button" class="rn-tracker-icon-btn" onclick="recenterCustomerTrackerMap()"
+            aria-label="Recenter map route" title="Recenter route">
             <i class="ph-bold ph-crosshair"></i>
           </button>
         </div>

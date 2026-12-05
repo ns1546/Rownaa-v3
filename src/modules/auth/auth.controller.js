@@ -153,6 +153,7 @@ class AuthController {
             const dest = sanitizeSafeRedirect(redirectPage) || fallback;
             res.redirect(302, `/${dest}`);
         } catch (err) {
+            console.error('[Auth] Google OAuth callback failed:', err?.message || err);
             const safeReason = err.statusCode && err.statusCode < 500
                 ? 'Google sign-in failed. Please verify your account or try again.'
                 : 'Google sign-in service is temporarily unavailable.';

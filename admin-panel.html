@@ -25,9 +25,9 @@
     }
   </script>
 
-  <link rel="stylesheet" href="css/mobile-app.css?v=3" />
+  <link rel="stylesheet" href="css/mobile-app.css?v=7" />
   <link rel="stylesheet" href="css/corbel-admin.css?v=1" />
-  <script src="js/mobile-ux.js?v=3" defer></script>
+  <script src="js/mobile-ux.js?v=5" defer></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1548,8 +1548,13 @@
         padding: 10px 12px !important;
       }
 
-      .filter-bar .f-search-wrap {
+      .filter-bar .f-search-wrap,
+      .filter-bar > input[type="text"],
+      .filter-bar > input[type="search"],
+      .filter-bar > select:last-child:nth-child(2) {
         grid-column: 1 / -1 !important;
+        width: 100% !important;
+        max-width: none !important;
       }
 
       .filter-bar .btn-add,
@@ -8133,7 +8138,7 @@
           dispatchPct = 80; dispatchLabel = '80% · Assigned (Await Confirm)'; dispatchColor = '#38bdf8';
         }
         const dispatchMeterHtml = `
-          <div style="margin-top:6px;min-width:145px;">
+          <div style="margin-top:6px;flex:1 1 130px;min-width:0;max-width:100%;">
             <div style="font-size:0.68rem;font-weight:700;color:${dispatchColor};margin-bottom:3px;">${dispatchLabel}</div>
             <div style="height:4px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;">
               <div style="height:100%;width:${dispatchPct}%;background:${dispatchColor};transition:width 0.3s ease;"></div>
